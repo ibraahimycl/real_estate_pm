@@ -3,7 +3,8 @@ import "server-only";
 import { yoneticiIstemcisi } from "@/lib/supabase/admin";
 import { aiIstemcisi, aiModeli } from "./openai";
 import { gunlukKotaDoldu } from "./limitler";
-import { MESAJ_TALIMATI } from "./prompts";
+import { mesajTalimati } from "./prompts";
+import { isyeriGetir } from "@/modules/isyeri/queries";
 import { para } from "@/lib/bicim";
 import { EMLAK_TURU, ISINMA_TURU, ISLEM_TURU } from "@/lib/etiketler";
 import type { Emlak, Talep } from "@/types/database";
@@ -138,7 +139,12 @@ export function ilanOzeti(emlak: Emlak): string {
 }
 
 /** AI anahtarı yokken kullanılan şablon mesaj. */
-function sablonMesaj(talep: Talep, emlak: Emlak, gerekceler: string[]): string {
+function sablonMesaj(
+  talep: Talep,
+  emlak: Emlak,
+  gerekceler: string[],
+  unvan: string,
+): string {
   const ad = talep.ad_soyad.split(" ")[0];
   return [
     `Merhaba ${ad},`,
@@ -148,7 +154,7 @@ function sablonMesaj(talep: Talep, emlak: Emlak, gerekceler: string[]): string {
     `Kriterlerinize uyan yeni bir ilan girdi: ${emlak.baslik} — ${emlak.oda_sayisi}, ${emlak.m2_brut} m², ${para(emlak.fiyat)}.`,
     gerekceler.length ? `(${gerekceler.slice(0, 3).join(", ")})` : "",
     `İncelemek isterseniz ilana göz atabilirsiniz.`,
-    `Başkent Emlak`,
+    unvan,
   ]
     .filter(Boolean)
     .join(" ");
@@ -159,10 +165,11 @@ async function mesajUret(
   talep: Talep,
   emlak: Emlak,
   gerekceler: string[],
+  unvan: string,
 ): Promise<{ icerik: string; model: string | null }> {
   const istemci = (await gunlukKotaDoldu()) ? null : aiIstemcisi();
   if (!istemci) {
-    return { icerik: sablonMesaj(talep, emlak, gerekceler), model: null };
+    return { icerik: sablonMesaj(talep, emlak, gerekceler, unvan), model: null };
   }
 
   try {
@@ -171,7 +178,7 @@ async function mesajUret(
       temperature: 0.7,
       max_tokens: 300,
       messages: [
-        { role: "system", content: MESAJ_TALIMATI },
+        { role: "system", content: mesajTalimati(unvan) },
         {
           role: "user",
           content: [
@@ -195,7 +202,7 @@ async function mesajUret(
     return { icerik, model: aiModeli() };
   } catch {
     // AI erişilemezse sistem durmaz, şablon mesaj gönderilir.
-    return { icerik: sablonMesaj(talep, emlak, gerekceler), model: null };
+    return { icerik: sablonMesaj(talep, emlak, gerekceler, unvan), model: null };
   }
 }
 
@@ -235,6 +242,8 @@ export async function yeniIlaniEslestir(emlakId: string): Promise<number> {
   }
 
   const talepler = (talepKayitlari ?? []) as Talep[];
+  const ofis = await isyeriGetir();
+  const unvan = ofis?.unvan?.trim() || "Emlak Ofisi";
   let uretilen = 0;
 
   for (const talep of talepler) {
@@ -245,7 +254,7 @@ export async function yeniIlaniEslestir(emlakId: string): Promise<number> {
     // Eşleşme yine de emlakçı panelinde görünür.
     if (!talep.bildirim_izni) continue;
 
-    const { icerik, model } = await mesajUret(talep, emlak, gerekceler);
+    const { icerik, model } = await mesajUret(talep, emlak, gerekceler, unvan);
 
     const { error } = await admin.from("mesajlar").insert({
       talep_id: talep.id,

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { gerektirGiris } from "@/lib/auth";
 import { mesajlarim } from "@/modules/mesaj/queries";
+import { isyeriGetir } from "@/modules/isyeri/queries";
 import { Kart, KartGovde } from "@/components/ui/Kart";
 import { BosDurum } from "@/components/ui/BosDurum";
 import { BagButon } from "@/components/ui/Buton";
@@ -12,7 +13,11 @@ export const metadata: Metadata = { title: "Mesajlarım" };
 
 export default async function MesajlarimSayfasi() {
   const profil = await gerektirGiris("/hesabim/mesajlarim");
-  const mesajlar = await mesajlarim(profil.id);
+  const [mesajlar, ofis] = await Promise.all([
+    mesajlarim(profil.id),
+    isyeriGetir(),
+  ]);
+  const unvan = ofis?.unvan?.trim() || "Emlak Ofisi";
 
   return (
     <>
@@ -42,7 +47,7 @@ export default async function MesajlarimSayfasi() {
                       </span>
                       <div>
                         <p className="text-sm font-medium text-metin">
-                          Başkent Emlak
+                          {unvan}
                         </p>
                         <p className="text-xs text-metin-silik">
                           {gorece(m.gonderim_zamani)}

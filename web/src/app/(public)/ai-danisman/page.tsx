@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { aiKullanilabilir } from "@/lib/ai/openai";
+import { isyeriGetir } from "@/modules/isyeri/queries";
 import { SohbetPaneli } from "./SohbetPaneli";
 import { Kart, KartGovde } from "@/components/ui/Kart";
 import { Uyari } from "@/components/ui/Uyari";
@@ -11,8 +12,10 @@ export const metadata: Metadata = { title: "AI Emlak Danışmanı" };
  * Danışman, veri tabanındaki ilanları sorgular ve müşteri onay verirse
  * talebini kaydeder.
  */
-export default function AiDanismanSayfasi() {
+export default async function AiDanismanSayfasi() {
   const aiAktif = aiKullanilabilir();
+  const ofis = await isyeriGetir();
+  const unvan = ofis?.unvan?.trim() || "Emlak Ofisi";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -26,7 +29,7 @@ export default function AiDanismanSayfasi() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem] items-start">
-        <SohbetPaneli aiAktif={aiAktif} />
+        <SohbetPaneli aiAktif={aiAktif} unvan={unvan} />
 
         <aside className="space-y-4">
           {!aiAktif && (

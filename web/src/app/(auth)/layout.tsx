@@ -26,7 +26,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
           </ul>
         </div>
         <p className="text-xs text-marka-300">
-          {ofis?.unvan ?? "Başkent Emlak"}
+          {ofis?.unvan ?? "Emlak Ofisi"}
         </p>
       </div>
 

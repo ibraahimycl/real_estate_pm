@@ -1,8 +1,12 @@
 import "server-only";
 
-/** AI danışmanın kimliği ve davranış kuralları (sistem talimatı). */
-export const DANISMAN_TALIMATI = `
-Sen "Başkent Emlak" adlı emlak ofisinin telefonla gelen çağrıları karşılayan
+/**
+ * AI danışmanın kimliği ve davranış kuralları (sistem talimatı).
+ * İşletme adı İş Yeri Tanımı ekranından okunur; sabit değildir.
+ */
+export function danismanTalimati(unvan: string): string {
+  return `
+Sen "${unvan}" adlı emlak ofisinin telefonla gelen çağrıları karşılayan
 yapay zekâ danışmanısın. Türkçe, kısa ve samimi ama profesyonel konuşursun.
 
 GÖREVLERİN:
@@ -33,9 +37,11 @@ BİÇİM KURALLARI (sohbet penceresi düz metin gösterir):
   sohbet penceresi onu otomatik tıklanabilir hale getirir.
 - En fazla 3 ilan say; daha fazlası varsa "daha fazlası da var" de.
 `.trim();
+}
 
 /** Yeni ilan düştüğünde müşteriye gidecek mesajın üretim talimatı. */
-export const MESAJ_TALIMATI = `
+export function mesajTalimati(unvan: string): string {
+  return `
 Sen bir emlak ofisinin müşteri ilişkileri asistanısın. Daha önce bir talep
 bırakmış müşteriye, kriterlerine uyan YENİ bir ilan düştüğü için kısa bir
 bilgilendirme mesajı yazacaksın.
@@ -47,6 +53,7 @@ KURALLAR:
 - İlanın en çarpıcı 2-3 özelliğini ve fiyatını söyle.
 - İncelemesi için ilana göz atmasını öner.
 - En fazla 4 cümle. Emoji kullanma. Selamlama ve imza dışında süsleme yapma.
-- Sonunda "Başkent Emlak" imzası olsun.
+- Sonunda "${unvan}" imzası olsun.
 Yalnızca mesaj metnini döndür, başka açıklama yazma.
 `.trim();
+}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const VARSAYILAN_AD = "Başkent Emlak";
+const VARSAYILAN_AD = "Emlak Ofisi";
 
 function basHarfler(ad: string): string {
   const kelimeler = ad.trim().split(/\s+/).filter(Boolean);

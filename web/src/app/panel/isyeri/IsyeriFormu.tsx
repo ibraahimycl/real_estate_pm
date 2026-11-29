@@ -30,7 +30,7 @@ export function IsyeriFormu({ ofis }: { ofis: Ofis | null }) {
             <div className="grid sm:grid-cols-2 gap-4">
               <Alan etiket="İşletme Unvanı" htmlFor="unvan" zorunlu hata={h?.unvan}>
                 <Girdi id="unvan" name="unvan" defaultValue={ofis?.unvan ?? ""}
-                  placeholder="Örn: Başkent Emlak Yönetim Ltd. Şti."
+                  placeholder="Örn: Wemax Emlak Yönetim Ltd. Şti."
                   hatali={Boolean(h?.unvan)} required />
               </Alan>
               <Alan etiket="Yetkili Adı Soyadı" htmlFor="yetkili_ad" zorunlu hata={h?.yetkili_ad}>

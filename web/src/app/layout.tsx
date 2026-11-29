@@ -8,7 +8,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export async function generateMetadata(): Promise<Metadata> {
   const ofis = await isyeriGetir();
-  const unvan = ofis?.unvan?.trim() || "Başkent Emlak";
+  const unvan = ofis?.unvan?.trim() || "Emlak Yönetim Platformu";
   return {
     title: {
       default: `${unvan} — Emlak Yönetim Platformu`,

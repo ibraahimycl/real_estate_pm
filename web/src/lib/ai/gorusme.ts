@@ -2,7 +2,8 @@ import "server-only";
 
 import type OpenAI from "openai";
 import { aiIstemcisi, aiModeli } from "./openai";
-import { DANISMAN_TALIMATI } from "./prompts";
+import { danismanTalimati } from "./prompts";
+import { isyeriGetir } from "@/modules/isyeri/queries";
 import {
   ARAC_TANIMLARI,
   ilanAra,
@@ -42,8 +43,11 @@ export async function gorusmeTuru(
     return { ...yedek, aiKullanildi: false };
   }
 
+  const ofis = await isyeriGetir();
+  const unvan = ofis?.unvan?.trim() || "Emlak Ofisi";
+
   const mesajlar: OpenAI.Chat.ChatCompletionMessageParam[] = [
-    { role: "system", content: DANISMAN_TALIMATI },
+    { role: "system", content: danismanTalimati(unvan) },
     ...gecmis.map((m) => ({
       role: m.rol === "user" ? ("user" as const) : ("assistant" as const),
       content: m.icerik,

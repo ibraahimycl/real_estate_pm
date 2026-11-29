@@ -65,7 +65,7 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
           <div>
             <Marka boyut="sm" unvan={ofis?.unvan} />
             <p className="mt-3 text-sm text-metin-ikincil leading-relaxed">
-              {ofis?.unvan ?? "Başkent Emlak"} — portföy, talep ve randevu
+              {ofis?.unvan ?? "Emlak Ofisi"} — portföy, talep ve randevu
               yönetimini tek sistemde toplayan emlak platformu.
             </p>
           </div>
@@ -109,7 +109,7 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
         <div className="border-t border-cizgi px-4 py-4 text-center text-xs text-metin-silik sm:px-6">
-          © {new Date().getFullYear()} {ofis?.unvan ?? "Başkent Emlak"} · Tüm
+          © {new Date().getFullYear()} {ofis?.unvan ?? "Emlak Ofisi"} · Tüm
           hakları saklıdır.
         </div>
       </footer>

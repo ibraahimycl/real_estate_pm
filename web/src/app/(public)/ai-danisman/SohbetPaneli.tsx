@@ -37,13 +37,15 @@ function MetinParcalari({ metin }: { metin: string }) {
   );
 }
 
-const ACILIS_MESAJI: Mesaj = {
+function acilisMesaji(unvan: string): Mesaj {
+  return {
   rol: "assistant",
   icerik:
-    "Merhaba, Başkent Emlak'a hoş geldiniz. Ben ofisin yapay zekâ danışmanıyım. " +
+    `Merhaba, ${unvan}'a hoş geldiniz. Ben ofisin yapay zekâ danışmanıyım. ` +
     "Aradığınız evi veya iş yerini anlatın; portföyümüzde uygun kayıt varsa hemen söyleyeyim. " +
     "Bulamazsak, isterseniz kriterlerinizi kaydedip uygun ilan düştüğünde size haber verelim.",
-};
+  };
+}
 
 const ORNEK_SORULAR = [
   "Gölbaşı'nda 2+1 kiralık ev arıyorum, bütçem 25 bin TL.",
@@ -51,8 +53,14 @@ const ORNEK_SORULAR = [
   "3 numaralı ilanın fiyatı ne kadar?",
 ];
 
-export function SohbetPaneli({ aiAktif }: { aiAktif: boolean }) {
-  const [mesajlar, setMesajlar] = useState<Mesaj[]>([ACILIS_MESAJI]);
+export function SohbetPaneli({
+  aiAktif,
+  unvan,
+}: {
+  aiAktif: boolean;
+  unvan: string;
+}) {
+  const [mesajlar, setMesajlar] = useState<Mesaj[]>([acilisMesaji(unvan)]);
   const [girdi, setGirdi] = useState("");
   const [bekliyor, setBekliyor] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
