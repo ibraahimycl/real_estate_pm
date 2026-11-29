@@ -131,11 +131,21 @@ export default async function IlanCiktisiSayfasi({
           </div>
         )}
 
-        {/* Ofis içi bölüm: ziyaretçiye gösterilen sayfada yer almaz */}
-        <div className="mt-6 pt-4 border-t border-cizgi">
-          <p className="text-xs font-semibold uppercase tracking-wide text-metin-silik mb-2">
-            Ofis İçi Bilgiler
-          </p>
+        {/*
+          Ofis içi bölüm — YAZDIRMADA ÇIKMAZ (yazdirma-gizle).
+          Bu föy müşteriye veriliyor; ev sahibinin adı ve telefonu kâğıda
+          basılırsa müşteri doğrudan ona ulaşıp ofisi devre dışı bırakabilir.
+          Danışman bilgiyi ekranda görür, müşteriye giden nüshada yer almaz.
+        */}
+        <div className="mt-6 pt-4 border-t border-cizgi yazdirma-gizle">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-metin-silik">
+              Ofis İçi Bilgiler
+            </p>
+            <span className="rounded-full bg-uyari-100 px-2 py-0.5 text-[11px] font-medium text-uyari-600">
+              Yazdırılmaz
+            </span>
+          </div>
           <dl className="text-sm">
             <Satir
               etiket="Emlak Sahibi"
