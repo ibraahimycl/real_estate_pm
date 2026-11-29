@@ -11,7 +11,7 @@ import { Sayfalama } from "@/components/ui/Sayfalama";
 import { Girdi } from "@/components/ui/Alanlar";
 import { Tablo, TabloSarmal, Td, Th, Tr } from "@/components/ui/Tablo";
 import { ROL } from "@/lib/etiketler";
-import { tarih, telefon } from "@/lib/bicim";
+import { kimlikMaskele, tarih, telefon } from "@/lib/bicim";
 
 export const metadata: Metadata = { title: "Müşteri Tanımı" };
 
@@ -103,7 +103,11 @@ export default async function MusterilerSayfasi({
                       <Td className="rakam whitespace-nowrap">
                         {telefon(m.cep_telefon)}
                       </Td>
-                      <Td className="rakam">{m.tckn ?? "—"}</Td>
+                      <Td className="rakam">
+                        <span title="Tam numara düzenleme ekranında görünür">
+                          {kimlikMaskele(m.tckn)}
+                        </span>
+                      </Td>
                       <Td>
                         <Rozet ton={m.rol === "musteri" ? "notr" : "marka"}>
                           {ROL[m.rol]}

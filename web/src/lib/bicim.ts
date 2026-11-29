@@ -82,6 +82,20 @@ export function telefon(deger: string | null | undefined): string {
   return deger;
 }
 
+/**
+ * Kimlik numarasını listelerde maskeler: yalnızca ilk ve son hane görünür.
+ *
+ * Listeleme ekranlarında numaranın tamamını basmak gereksiz bir ifşadır;
+ * danışmanın kaydı ayırt etmesi için ilk ve son hane yeterlidir. Tam numara
+ * yalnızca düzenleme formunda ve resmî sözleşme çıktısında gösterilir.
+ */
+export function kimlikMaskele(deger: string | null | undefined): string {
+  if (!deger) return "—";
+  const t = deger.trim();
+  if (t.length < 4) return "•".repeat(t.length);
+  return `${t[0]}${"•".repeat(t.length - 2)}${t[t.length - 1]}`;
+}
+
 /** Bugünün tarihini <input type="date"> biçiminde döndürür. */
 export function bugunISO(): string {
   return new Date().toISOString().slice(0, 10);

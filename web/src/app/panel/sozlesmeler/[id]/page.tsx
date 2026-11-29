@@ -9,7 +9,7 @@ import { Uyari } from "@/components/ui/Uyari";
 import { BagButon } from "@/components/ui/Buton";
 import { OnayButonu } from "@/components/sozlesme/OnayButonu";
 import { SOZLESME_DURUMU } from "@/lib/etiketler";
-import { para, tarih, tarihSaat, telefon } from "@/lib/bicim";
+import { kimlikMaskele, para, tarih, tarihSaat, telefon } from "@/lib/bicim";
 
 export const metadata: Metadata = { title: "Sözleşme Detayı" };
 
@@ -118,7 +118,7 @@ export default async function SozlesmeDetaySayfasi({
                     {kisi ? `${kisi.ad} ${kisi.soyad}` : "—"}
                   </p>
                   <p className="rakam text-sm text-metin-ikincil">
-                    TCKN: {kisi?.tckn ?? "—"}
+                    TCKN: {kimlikMaskele(kisi?.tckn)}
                   </p>
                   <p className="rakam text-sm text-metin-ikincil">
                     {kisi ? telefon(kisi.cep_telefon) : "—"}
