@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { kimlikNoGecerli } from "@/lib/kimlik";
 
 /**
  * Modül 1 — İş Yeri Tanımı doğrulama kuralları.
- * İlgili iş kuralları: BR-ISY-101 (zorunlu alanlar), BR-ISY-102 (format).
+ * İlgili iş kuralları: BR-ISY-101 (zorunlu alanlar),
+ * BR-ISY-102 (vergi numarası sağlama algoritması).
  */
 export const isyeriSemasi = z.object({
   unvan: z
@@ -14,9 +16,14 @@ export const isyeriSemasi = z.object({
     .min(2, "Yetkili adı en az 2 karakter olmalıdır.")
     .max(100),
   vergi_dairesi: z.string().max(100).nullable(),
+  // Şahıs işletmelerinde vergi numarası yerine TCKN kullanıldığı için
+  // 10 haneli VKN de 11 haneli TCKN de kabul edilir.
   vergi_no: z
     .string()
-    .regex(/^[0-9]{10,11}$/, "Vergi numarası 10 veya 11 haneli olmalıdır.")
+    .refine(
+      kimlikNoGecerli,
+      "Geçerli bir vergi numarası (10 hane) veya TCKN (11 hane) giriniz.",
+    )
     .nullable(),
   adres: z.string().min(10, "Adres en az 10 karakter olmalıdır."),
   il: z.string().min(2, "İl alanı zorunludur."),

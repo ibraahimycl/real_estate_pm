@@ -42,7 +42,7 @@ export function IsyeriFormu({ ofis }: { ofis: Ofis | null }) {
                   defaultValue={ofis?.vergi_dairesi ?? ""} hatali={Boolean(h?.vergi_dairesi)} />
               </Alan>
               <Alan etiket="Vergi Numarası" htmlFor="vergi_no" hata={h?.vergi_no}
-                yardim="10 veya 11 haneli, yalnızca rakam.">
+                yardim="Vergi numarası (10 hane) veya şahıs işletmesiyseniz TCKN (11 hane). Numara doğrulama algoritmasından geçirilir.">
                 <Girdi id="vergi_no" name="vergi_no" inputMode="numeric" maxLength={11}
                   defaultValue={ofis?.vergi_no ?? ""} hatali={Boolean(h?.vergi_no)} />
               </Alan>

@@ -26,20 +26,20 @@ on conflict (id) do nothing;
 -- hesap doğrudan 'emlakci' rolüyle açılır.
 -- ---------------------------------------------------------------------
 insert into profiller (id, ad, soyad, tckn, eposta, cep_telefon, ev_telefon, rol, il, ilce, kayit_kaynagi) values
- ('b0000000-0000-4000-8000-000000000001','Erdal','Türk','10000000002','emlakci@baskentemlak.com','05321110001','03124445566','emlakci','Ankara','Çankaya','emlakci'),
- ('b0000000-0000-4000-8000-000000000002','Beyzanur','Gürpınar','10000000003','yonetici@baskentemlak.com','05321110002',null,'yonetici','Ankara','Çankaya','emlakci'),
- ('b0000000-0000-4000-8000-000000000003','Fatih Enes','Şenol','10000000004','fatih@baskentemlak.com','05321110003',null,'emlakci','Ankara','Çankaya','emlakci'),
- ('b0000000-0000-4000-8000-000000000004','İbrahim','Yücel','10000000005','ibrahim@baskentemlak.com','05321110004',null,'emlakci','Ankara','Çankaya','emlakci'),
+ ('b0000000-0000-4000-8000-000000000001','Erdal','Türk','10000000078','emlakci@baskentemlak.com','05321110001','03124445566','emlakci','Ankara','Çankaya','emlakci'),
+ ('b0000000-0000-4000-8000-000000000002','Beyzanur','Gürpınar','10000000146','yonetici@baskentemlak.com','05321110002',null,'yonetici','Ankara','Çankaya','emlakci'),
+ ('b0000000-0000-4000-8000-000000000003','Fatih Enes','Şenol','10000000214','fatih@baskentemlak.com','05321110003',null,'emlakci','Ankara','Çankaya','emlakci'),
+ ('b0000000-0000-4000-8000-000000000004','İbrahim','Yücel','10000000382','ibrahim@baskentemlak.com','05321110004',null,'emlakci','Ankara','Çankaya','emlakci'),
  -- Satıcı / kiraya veren müşteriler (ilan sahipleri)
- ('b0000000-0000-4000-8000-000000000011','Ayşe','Demir','12345678902','ayse.demir@example.com','05331110011','03122220011','musteri','Ankara','Çankaya','emlakci'),
- ('b0000000-0000-4000-8000-000000000012','Mehmet','Kaya','23456789013','mehmet.kaya@example.com','05331110012',null,'musteri','Ankara','Keçiören','emlakci'),
- ('b0000000-0000-4000-8000-000000000013','Fatma','Şahin','34567890124','fatma.sahin@example.com','05331110013',null,'musteri','Ankara','Yenimahalle','emlakci'),
- ('b0000000-0000-4000-8000-000000000014','Ali','Yıldız','45678901235','ali.yildiz@example.com','05331110014',null,'musteri','Ankara','Gölbaşı','emlakci'),
- ('b0000000-0000-4000-8000-000000000015','Zeynep','Arslan','56789012346','zeynep.arslan@example.com','05331110015',null,'musteri','Ankara','Etimesgut','emlakci'),
+ ('b0000000-0000-4000-8000-000000000011','Ayşe','Demir','12345678950','ayse.demir@example.com','05331110011','03122220011','musteri','Ankara','Çankaya','emlakci'),
+ ('b0000000-0000-4000-8000-000000000012','Mehmet','Kaya','23456789060','mehmet.kaya@example.com','05331110012',null,'musteri','Ankara','Keçiören','emlakci'),
+ ('b0000000-0000-4000-8000-000000000013','Fatma','Şahin','34567890170','fatma.sahin@example.com','05331110013',null,'musteri','Ankara','Yenimahalle','emlakci'),
+ ('b0000000-0000-4000-8000-000000000014','Ali','Yıldız','45678901280','ali.yildiz@example.com','05331110014',null,'musteri','Ankara','Gölbaşı','emlakci'),
+ ('b0000000-0000-4000-8000-000000000015','Zeynep','Arslan','56789012390','zeynep.arslan@example.com','05331110015',null,'musteri','Ankara','Etimesgut','emlakci'),
  -- Alıcı / kiracı müşteriler
- ('b0000000-0000-4000-8000-000000000021','İbrahim','Yücel','67890123457','ibrahim.yucel@example.com','05341110021',null,'musteri','Ankara','Çankaya','emlakci'),
- ('b0000000-0000-4000-8000-000000000022','Elif','Koç','78901234568','elif.koc@example.com','05341110022',null,'musteri','Ankara','Gölbaşı','emlakci'),
- ('b0000000-0000-4000-8000-000000000023','Fatih Enes','Şenol','89012345679','fatih.senol@example.com','05341110023',null,'musteri','Ankara','Mamak','emlakci')
+ ('b0000000-0000-4000-8000-000000000021','İbrahim','Yücel','67890123400','ibrahim.yucel@example.com','05341110021',null,'musteri','Ankara','Çankaya','emlakci'),
+ ('b0000000-0000-4000-8000-000000000022','Elif','Koç','78901234510','elif.koc@example.com','05341110022',null,'musteri','Ankara','Gölbaşı','emlakci'),
+ ('b0000000-0000-4000-8000-000000000023','Fatih Enes','Şenol','89012345620','fatih.senol@example.com','05341110023',null,'musteri','Ankara','Mamak','emlakci')
 on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------

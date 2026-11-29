@@ -24,6 +24,76 @@ create type sozlesme_durumu    as enum ('taslak','emlakci_onayladi','musteri_ona
 create type islem_kaydi_turu   as enum ('kiralama','satis');
 
 -- ---------------------------------------------------------------------
+-- Kimlik numarası doğrulama (TCKN / VKN sağlama algoritmaları)
+-- Yalnızca uzunluk kontrolü yetmez: son hane(ler) önceki hanelerden
+-- hesaplanır. Aynı kurallar uygulamada da vardır (web/src/lib/kimlik.ts).
+-- ---------------------------------------------------------------------
+create or replace function tckn_gecerli(deger text)
+returns boolean language plpgsql immutable as $$
+declare
+  h   int[];
+  i   int;
+  tek int := 0;
+  cft int := 0;
+  ilk_on int := 0;
+begin
+  if deger is null then return true; end if;              -- NULL serbest
+  if deger !~ '^[1-9][0-9]{10}$' then return false; end if;
+
+  for i in 1..11 loop
+    h[i] := substr(deger, i, 1)::int;
+  end loop;
+
+  tek := h[1] + h[3] + h[5] + h[7] + h[9];
+  cft := h[2] + h[4] + h[6] + h[8];
+
+  -- 10. hane: (tek toplamı × 7 − çift toplamı) mod 10
+  if ((tek * 7 - cft) % 10 + 10) % 10 <> h[10] then
+    return false;
+  end if;
+
+  for i in 1..10 loop
+    ilk_on := ilk_on + h[i];
+  end loop;
+
+  -- 11. hane: ilk on hanenin toplamının mod 10'u
+  return ilk_on % 10 = h[11];
+end $$;
+
+create or replace function vkn_gecerli(deger text)
+returns boolean language plpgsql immutable as $$
+declare
+  h       int[];
+  i       int;
+  gecici  int;
+  basamak int;
+  toplam  int := 0;
+begin
+  if deger is null then return true; end if;
+  if deger !~ '^[0-9]{10}$' then return false; end if;
+
+  for i in 1..10 loop
+    h[i] := substr(deger, i, 1)::int;
+  end loop;
+
+  for i in 1..9 loop
+    gecici := (h[i] + (10 - i)) % 10;
+    if gecici <> 0 then
+      basamak := (gecici * (2 ^ (10 - i))::int) % 9;
+      toplam  := toplam + case when basamak = 0 then 9 else basamak end;
+    end if;
+  end loop;
+
+  return (10 - (toplam % 10)) % 10 = h[10];
+end $$;
+
+comment on function tckn_gecerli(text) is
+  'T.C. Kimlik Numarası sağlama doğrulaması. NULL değer geçerli sayılır.';
+comment on function vkn_gecerli(text) is
+  'Vergi Kimlik Numarası (10 hane) sağlama doğrulaması. NULL geçerli sayılır.';
+
+
+-- ---------------------------------------------------------------------
 -- Ortak: updated_at otomatik güncelleme
 -- ---------------------------------------------------------------------
 create or replace function set_updated_at()
@@ -41,7 +111,9 @@ create table ofis (
   unvan           text        not null check (char_length(unvan) between 2 and 150),
   yetkili_ad      text        not null check (char_length(yetkili_ad) between 2 and 100),
   vergi_dairesi   text,
-  vergi_no        varchar(11) unique check (vergi_no ~ '^[0-9]{10,11}$'),
+  -- Şahıs işletmelerinde VKN yerine TCKN kullanılabildiği için ikisi de kabul edilir.
+  vergi_no        varchar(11) unique check (
+                    vergi_no is null or vkn_gecerli(vergi_no) or tckn_gecerli(vergi_no)),
   adres           text        not null,
   il              text        not null,
   ilce            text        not null,
@@ -69,7 +141,7 @@ create table profiller (
   auth_user_id    uuid unique references auth.users(id) on delete set null,
   ad              text        not null check (char_length(ad) between 2 and 50),
   soyad           text        not null check (char_length(soyad) between 2 and 50),
-  tckn            char(11)    unique check (tckn ~ '^[1-9][0-9]{10}$'),
+  tckn            char(11)    unique check (tckn_gecerli(tckn)),
   eposta          citext      not null unique check (eposta ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
   ev_telefon      varchar(11) check (ev_telefon ~ '^[0-9]{10,11}$'),
   cep_telefon     varchar(11) not null check (cep_telefon ~ '^[0-9]{10,11}$'),

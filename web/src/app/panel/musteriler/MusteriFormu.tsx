@@ -39,7 +39,7 @@ export function MusteriFormu({ musteri }: { musteri?: Profil }) {
                 hatali={Boolean(h?.soyad)} required />
             </Alan>
             <Alan etiket="TC Kimlik No" htmlFor="tckn" hata={h?.tckn}
-              yardim="11 haneli. Sözleşme düzenlenecekse zorunludur.">
+              yardim="Sözleşme düzenlenecekse zorunludur. Numara doğrulama algoritmasından geçirilir.">
               <Girdi id="tckn" name="tckn" inputMode="numeric" maxLength={11}
                 defaultValue={musteri?.tckn ?? ""} hatali={Boolean(h?.tckn)} />
             </Alan>

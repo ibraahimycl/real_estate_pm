@@ -141,7 +141,8 @@ Ziyaretçi ilanları yalnızca `ilanlar_public` görünümünden okur; bu görü
 ev sahibi kimliğini ve açık adresi içermez. İlan sahibi kendi ilanını görebilir
 ama **güncelleyemez** — bunu sağlayan bir `UPDATE` politikası yoktur.
 
-İş kuralları (TCKN 11 hane, fiyat/m² > 0, net ≤ brüt alan, kat ≤ bina kat sayısı,
+İş kuralları (TCKN ve vergi numarası sağlama algoritması, fiyat/m² > 0,
+net ≤ brüt alan, kat ≤ bina kat sayısı,
 geçmiş güne randevu yok, sözleşme bitiş > başlangıç) hem Zod şemalarında hem
 veri tabanı `CHECK` kısıtlarında tanımlıdır.
 

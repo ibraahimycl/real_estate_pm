@@ -37,7 +37,7 @@ export function ProfilFormu({ profil }: { profil: Profil }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Alan etiket="TC Kimlik No" htmlFor="tckn" hata={h?.tckn}
-              yardim="Kira sözleşmesi düzenlenebilmesi için gereklidir.">
+              yardim="Kira sözleşmesi düzenlenebilmesi için gereklidir. Numara doğrulama algoritmasından geçirilir.">
               <Girdi id="tckn" name="tckn" inputMode="numeric" maxLength={11}
                 defaultValue={profil.tckn ?? ""} hatali={Boolean(h?.tckn)} />
             </Alan>
