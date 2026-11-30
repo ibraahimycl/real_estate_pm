@@ -25,12 +25,13 @@ import {
 } from "lucide-react";
 import { IlanKarti } from "@/components/ilan/IlanKarti";
 import { FiltreModal } from "@/components/ilan/FiltreModal";
-import { AnkaraHaritasi } from "@/components/ilan/AnkaraHaritasi";
+import { TurkiyeHaritasi } from "@/components/ilan/TurkiyeHaritasi";
 import { KrediHesaplayici } from "@/components/ilan/KrediHesaplayici";
 import { BosDurum } from "@/components/ui/BosDurum";
 import { BagButon } from "@/components/ui/Buton";
 import { HERO_FOTOGRAF } from "@/lib/fotograf";
 import { EMLAK_TURU, ISLEM_TURU } from "@/lib/etiketler";
+import { TURKIYE_ILLERI } from "@/lib/turkiye";
 import { para } from "@/lib/bicim";
 import type { AramaFiltresi } from "@/modules/arama/schema";
 import type { IlanPublic } from "@/types/database";
@@ -115,7 +116,7 @@ export function VitrinDeneyimi({
   const [vurguluId, setVurguluId] = useState<string | null>(null);
 
   // Hero arama çubuğu yerel state'i
-  const [heroIlce, setHeroIlce] = useState(filtre.ilce ?? "");
+  const [heroIl, setHeroIl] = useState(filtre.il ?? "");
   const [heroIslem, setHeroIslem] = useState(filtre.islem_turu ?? "");
   const [heroOda, setHeroOda] = useState(filtre.oda_sayilari?.[0] ?? "");
 
@@ -126,7 +127,7 @@ export function VitrinDeneyimi({
   function heroAra(e: React.FormEvent) {
     e.preventDefault();
     const p = new URLSearchParams();
-    if (heroIlce) p.set("ilce", heroIlce);
+    if (heroIl) p.set("il", heroIl);
     if (heroIslem) p.set("islem", heroIslem);
     if (heroOda) p.append("oda", heroOda);
     const q = p.toString();
@@ -210,7 +211,7 @@ export function VitrinDeneyimi({
                   Doğru Ev.
                 </h1>
                 <p className="mt-3 max-w-lg text-[15px] sm:text-[17px] font-medium text-white/90 drop-shadow-xs">
-                  Ankara&apos;nın seçkin konut, villa ve ticari portföyünü harita ve yapay zekâ danışmanıyla keşfedin.
+                  Türkiye&apos;nin 81 ilinde seçkin konut, villa ve ticari portföyü etkileşimli harita ve yapay zekâ danışmanıyla keşfedin.
                 </p>
 
                 {/* Airbnb + Zillow Yüzer Arama Kapsülü */}
@@ -218,22 +219,22 @@ export function VitrinDeneyimi({
                   onSubmit={heroAra}
                   className="mt-6 flex flex-col gap-2 rounded-2xl bg-white p-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.24)] sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:p-2"
                 >
-                  {/* Segment 1: Konum */}
+                  {/* Segment 1: Konum (81 İl) */}
                   <div className="flex-1 rounded-xl px-4 py-2 hover:bg-yuzey-alt sm:rounded-full transition-colors">
                     <label
-                      htmlFor="hero-ilce"
+                      htmlFor="hero-il"
                       className="block text-[11px] font-bold uppercase tracking-[0.04em] text-metin"
                     >
                       Konum
                     </label>
                     <select
-                      id="hero-ilce"
-                      value={heroIlce}
-                      onChange={(e) => setHeroIlce(e.target.value)}
+                      id="hero-il"
+                      value={heroIl}
+                      onChange={(e) => setHeroIl(e.target.value)}
                       className="mt-0.5 w-full bg-transparent text-[14px] font-medium text-metin-ikincil focus:outline-none cursor-pointer"
                     >
-                      <option value="">Ankara — Tüm ilçeler</option>
-                      {ilceler.map((i) => (
+                      <option value="">Tüm Türkiye (81 il)</option>
+                      {TURKIYE_ILLERI.map((i) => (
                         <option key={i} value={i}>
                           {i}
                         </option>
@@ -413,7 +414,7 @@ export function VitrinDeneyimi({
                   <span className="rakam">{toplam}</span> ilan bulundu
                 </>
               ) : (
-                <>Ankara&apos;da öne çıkan ilanlar</>
+                <>Türkiye genelinde öne çıkan ilanlar</>
               )}
             </h2>
             <p className="mt-0.5 text-[13.5px] text-metin-silik">
@@ -522,7 +523,7 @@ export function VitrinDeneyimi({
               {sayfalama}
             </div>
             <div className="lg:sticky lg:top-[164px] h-[380px] lg:h-[calc(100dvh-188px)] lg:min-h-[540px] order-first lg:order-none">
-              <AnkaraHaritasi
+              <TurkiyeHaritasi
                 ilanlar={ilanlar}
                 vurguluId={vurguluId}
                 onPinHover={setVurguluId}
@@ -621,7 +622,7 @@ export function VitrinDeneyimi({
                     ikon: Home,
                     baslik: "Ev satın alın",
                     aciklama:
-                      "Çankaya, Gölbaşı, Etimesgut ve Yenimahalle'de krediye uygun, tapusu doğrulanmış satılık konut ve villaları inceleyin.",
+                      "Türkiye'nin 81 ilinde krediye uygun, tapusu doğrulanmış satılık konut, residence ve villaları inceleyin.",
                     cta: "Satılık ilanları keşfet",
                     href: "/?islem=satilik#ilan-sonuclari",
                   },

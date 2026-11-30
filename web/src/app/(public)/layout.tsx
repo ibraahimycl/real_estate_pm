@@ -9,12 +9,12 @@ import { isyeriGetir } from "@/modules/isyeri/queries";
 import { telefon } from "@/lib/bicim";
 
 const POPULER_ARAMALAR = [
-  { baslik: "Çankaya", alt: "Kiralık daireler", href: "/?islem=kiralik&ilce=%C3%87ankaya#ilan-sonuclari" },
-  { baslik: "Gölbaşı", alt: "Satılık villalar", href: "/?islem=satilik&tur=villa&ilce=G%C3%B6lba%C5%9F%C4%B1#ilan-sonuclari" },
-  { baslik: "Etimesgut", alt: "Satılık residence", href: "/?islem=satilik&tur=residence&ilce=Etimesgut#ilan-sonuclari" },
-  { baslik: "Yenimahalle", alt: "Satılık 3+1 daire", href: "/?islem=satilik&ilce=Yenimahalle&oda=3%2B1#ilan-sonuclari" },
-  { baslik: "Keçiören", alt: "Satılık 2+1 daire", href: "/?islem=satilik&ilce=Ke%C3%A7i%C3%B6ren&oda=2%2B1#ilan-sonuclari" },
-  { baslik: "Ticari Alanlar", alt: "Kiralık ofis ve dükkan", href: "/?islem=kiralik&tur=ofis#ilan-sonuclari" },
+  { baslik: "İstanbul", alt: "Satılık ve kiralık ilanlar", href: "/?il=%C4%B0stanbul#ilan-sonuclari" },
+  { baslik: "Ankara", alt: "Tüm aktif portföy", href: "/?il=Ankara#ilan-sonuclari" },
+  { baslik: "İzmir", alt: "Konut ve yazlıklar", href: "/?il=%C4%B0zmir#ilan-sonuclari" },
+  { baslik: "Antalya", alt: "Villa ve residence", href: "/?il=Antalya#ilan-sonuclari" },
+  { baslik: "Bursa", alt: "Satılık 3+1 daireler", href: "/?il=Bursa#ilan-sonuclari" },
+  { baslik: "Muğla", alt: "Müstakil ve sahil mülkleri", href: "/?il=Mu%C4%9Fla#ilan-sonuclari" },
 ];
 
 export default async function PublicLayout({ children }: LayoutProps<"/">) {
@@ -56,7 +56,7 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
         {/* Popüler Bölge Aramaları (Airbnb footer üst ilham şeridi) */}
         <div className="mx-auto max-w-[1440px] border-b border-cizgi-koyu px-4 py-10 sm:px-6 lg:px-10">
           <h2 className="font-display text-[18px] font-bold tracking-[-0.01em] text-metin">
-            Ankara&apos;da popüler aramalar
+            Türkiye&apos;de popüler aramalar
           </h2>
           <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
             {POPULER_ARAMALAR.map((item) => (

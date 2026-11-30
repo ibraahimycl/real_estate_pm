@@ -2,6 +2,7 @@ import { Alan, Girdi, OnayKutusu, Secim } from "@/components/ui/Alanlar";
 import { BagButon, Buton } from "@/components/ui/Buton";
 import { EMLAK_TURU, ISLEM_TURU, secenekler } from "@/lib/etiketler";
 import { ODA_ON_TANIMLI } from "@/lib/oda";
+import { TURKIYE_ILLERI } from "@/lib/turkiye";
 import { para } from "@/lib/bicim";
 import { butceGecerli, type AramaFiltresi } from "@/modules/arama/schema";
 
@@ -26,7 +27,9 @@ export function FiltrePaneli({
 }) {
   const butceHatali = !butceGecerli(filtre);
   const odaSecenekleri = [...new Set([...ODA_ON_TANIMLI, ...(filtre.oda_sayilari ?? [])])];
-  const ilSecenekleri = filtre.il && !iller.includes(filtre.il) ? [filtre.il, ...iller] : iller;
+  const ilSecenekleri = Array.from(
+    new Set([...TURKIYE_ILLERI, ...iller, ...(filtre.il ? [filtre.il] : [])]),
+  ).sort((a, b) => a.localeCompare(b, "tr"));
   const ilceSecenekleri = filtre.ilce && !ilceler.includes(filtre.ilce) ? [filtre.ilce, ...ilceler] : ilceler;
   const ozet = [
     filtre.islem_turu && ISLEM_TURU[filtre.islem_turu],

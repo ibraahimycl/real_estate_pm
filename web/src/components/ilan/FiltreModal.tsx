@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { EMLAK_TURU } from "@/lib/etiketler";
 import { ODA_ON_TANIMLI } from "@/lib/oda";
+import { TURKIYE_ILLERI } from "@/lib/turkiye";
 import type { AramaFiltresi } from "@/modules/arama/schema";
 import type { EmlakTuru, IslemTuru } from "@/types/database";
 
@@ -161,6 +162,9 @@ export function FiltreModal({
   }
 
   const odaSecenekleri = [...new Set([...ODA_ON_TANIMLI, ...odalar])];
+  const ilSecenekleri = Array.from(
+    new Set([...TURKIYE_ILLERI, ...iller, ...(il ? [il] : [])]),
+  ).sort((a, b) => a.localeCompare(b, "tr"));
 
   return (
     <div
@@ -247,8 +251,8 @@ export function FiltreModal({
                   onChange={(e) => setIl(e.target.value)}
                   className="min-h-11 w-full rounded-xl border border-[#b0b0b0] bg-white px-3.5 py-2.5 text-[14px] text-metin focus:border-metin focus:outline-none cursor-pointer"
                 >
-                  <option value="">Tüm İller</option>
-                  {iller.map((i) => (
+                  <option value="">Tüm Türkiye (81 İl)</option>
+                  {ilSecenekleri.map((i) => (
                     <option key={i} value={i}>
                       {i}
                     </option>

@@ -27,7 +27,7 @@ import { isyeriGetir } from "@/modules/isyeri/queries";
 import { GaleriBento } from "@/components/ilan/GaleriBento";
 import { IlanEylemCubugu } from "@/components/ilan/IlanEylemCubugu";
 import { KrediHesaplayici } from "@/components/ilan/KrediHesaplayici";
-import { AnkaraHaritasi } from "@/components/ilan/AnkaraHaritasi";
+import { TurkiyeHaritasi } from "@/components/ilan/TurkiyeHaritasi";
 import { Rozet } from "@/components/ui/Rozet";
 import { RandevuFormu } from "./RandevuFormu";
 import { EMLAK_TURU, ISINMA_TURU, ISLEM_TURU } from "@/lib/etiketler";
@@ -157,7 +157,14 @@ export default async function IlanDetaySayfasi({
         </Link>
         <ChevronRight className="size-3.5" />
         <Link
-          href={`/?ilce=${encodeURIComponent(ilan.ilce)}#ilan-sonuclari`}
+          href={`/?il=${encodeURIComponent(ilan.il)}#ilan-sonuclari`}
+          className="hover:underline"
+        >
+          {ilan.il}
+        </Link>
+        <ChevronRight className="size-3.5" />
+        <Link
+          href={`/?il=${encodeURIComponent(ilan.il)}&ilce=${encodeURIComponent(ilan.ilce)}#ilan-sonuclari`}
           className="hover:underline"
         >
           {ilan.ilce}
@@ -425,7 +432,7 @@ export default async function IlanDetaySayfasi({
               {ilan.ilce} · {ilan.il} (Açık adres randevu onayında paylaşılır)
             </p>
             <div className="mt-4 h-[340px]">
-              <AnkaraHaritasi ilanlar={[ilan]} vurguluId={ilan.id} />
+              <TurkiyeHaritasi ilanlar={[ilan]} vurguluId={ilan.id} />
             </div>
           </section>
 

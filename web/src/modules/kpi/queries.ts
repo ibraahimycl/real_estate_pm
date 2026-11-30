@@ -67,6 +67,7 @@ export type AnalitikIslem = {
   tutar: number;
   komisyon: number;
   tarih: string;
+  il: string;
   ilce: string;
   ilan_baslik: string;
 };
@@ -79,6 +80,7 @@ export type AnalitikRandevu = {
   tercih_gun: string;
   durum: RandevuDurumu;
   created_at: string;
+  il: string;
   ilce: string;
   islem_turu: IslemTuru;
   ilan_baslik: string;
@@ -357,6 +359,7 @@ export async function panelAnalitikVerisi(): Promise<PanelAnalitik> {
       tutar: Number(i.tutar),
       komisyon: Number(i.komisyon),
       tarih: i.tarih,
+      il: e?.il ?? "Diğer",
       ilce: e?.ilce ?? "Diğer",
       ilan_baslik: e?.baslik ?? "Emlak kaydı",
     };
@@ -376,6 +379,7 @@ export async function panelAnalitikVerisi(): Promise<PanelAnalitik> {
     const e = emlakHarita.get(r.emlak_id);
     return {
       ...r,
+      il: e?.il ?? "Diğer",
       ilce: e?.ilce ?? "Diğer",
       islem_turu: e?.islem_turu ?? "kiralik",
       ilan_baslik: e?.baslik ?? "Emlak ilanı",

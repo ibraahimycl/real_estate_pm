@@ -30,6 +30,7 @@ import { SparklineKpi } from "@/components/panel/analitik/SparklineKpi";
 import { KomisyonSimulatoru } from "@/components/panel/analitik/KomisyonSimulatoru";
 import {
   PanelHaritaIstihbarati,
+  type IlIstihbarat,
   type IlceIstihbarat,
 } from "@/components/panel/analitik/PanelHaritaIstihbarati";
 import { Rozet, durumTonu } from "@/components/ui/Rozet";
@@ -85,6 +86,7 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
   const router = useRouter();
 
   // Birleşik Cross-Filtering Durumu
+  const [seciliIl, setSeciliIl] = useState<string | null>(null);
   const [seciliIlce, setSeciliIlce] = useState<string | null>(null);
   const [islemFiltre, setIslemFiltre] = useState<IslemFiltre>("tumu");
   const [donem, setDonem] = useState<Donem>("30g");
@@ -100,17 +102,78 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
 
   const kesimTarihi = useMemo(() => donemBaslangici(donem), [donem]);
 
-  // Tüm ilçe listesi (filtre dropdown'ı ve harita için)
-  const tumIlceler = useMemo(() => {
+  // Tüm il ve ilçe listeleri (cross-filter dropdown ve Türkiye haritası için)
+  const tumIller = useMemo(() => {
     const set = new Set<string>();
-    for (const e of veri.emlaklar) if (e.ilce) set.add(e.ilce);
-    for (const a of veri.sonucsuzAramalar) if (a.ilce) set.add(a.ilce);
-    for (const t of veri.talepler) if (t.ilce) set.add(t.ilce);
+    for (const e of veri.emlaklar) if (e.il) set.add(e.il);
+    for (const a of veri.sonucsuzAramalar) if (a.il) set.add(a.il);
+    for (const t of veri.talepler) if (t.il) set.add(t.il);
     return [...set].sort((a, b) => a.localeCompare(b, "tr"));
   }, [veri]);
 
-  // 1) İlçe HARİÇ filtrelenmiş veri (Harita ve Fırsat Matrisi tüm ilçeleri karşılaştırabilsin diye)
+  const ilceIlHaritasi = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const e of veri.emlaklar) {
+      if (e.ilce && e.il && !map.has(e.ilce)) map.set(e.ilce, e.il);
+    }
+    for (const a of veri.sonucsuzAramalar) {
+      if (a.ilce && a.il && !map.has(a.ilce)) map.set(a.ilce, a.il);
+    }
+    for (const t of veri.talepler) {
+      if (t.ilce && t.il && !map.has(t.ilce)) map.set(t.ilce, t.il);
+    }
+    return map;
+  }, [veri]);
+
+  const tumIlceler = useMemo(() => {
+    const set = new Set<string>();
+    for (const e of veri.emlaklar) {
+      if (e.ilce && (!seciliIl || e.il === seciliIl)) set.add(e.ilce);
+    }
+    for (const a of veri.sonucsuzAramalar) {
+      if (a.ilce && (!seciliIl || a.il === seciliIl)) set.add(a.ilce);
+    }
+    for (const t of veri.talepler) {
+      if (t.ilce && (!seciliIl || t.il === seciliIl)) set.add(t.ilce);
+    }
+    return [...set].sort((a, b) => a.localeCompare(b, "tr"));
+  }, [veri, seciliIl]);
+
+  // 1) İlçe HARİÇ filtrelenmiş veri (Harita ve Fırsat Matrisi tüm bölgeleri karşılaştırabilsin diye)
   const donemVeIslemEmlaklar = useMemo(
+    () =>
+      veri.emlaklar.filter(
+        (e) =>
+          (islemFiltre === "tumu" || e.islem_turu === islemFiltre) &&
+          (!seciliIl || e.il === seciliIl),
+      ),
+    [veri.emlaklar, islemFiltre, seciliIl],
+  );
+
+  const donemVeIslemSonucsuz = useMemo(
+    () =>
+      veri.sonucsuzAramalar.filter((a) => {
+        if (seciliIl && a.il !== seciliIl) return false;
+        if (islemFiltre !== "tumu" && a.islem_turu && a.islem_turu !== islemFiltre)
+          return false;
+        if (kesimTarihi && new Date(a.created_at) < kesimTarihi) return false;
+        return true;
+      }),
+    [veri.sonucsuzAramalar, seciliIl, islemFiltre, kesimTarihi],
+  );
+
+  const donemVeIslemTalepler = useMemo(
+    () =>
+      veri.talepler.filter((t) => {
+        if (seciliIl && t.il !== seciliIl) return false;
+        if (islemFiltre !== "tumu" && t.islem_turu !== islemFiltre) return false;
+        return true;
+      }),
+    [veri.talepler, seciliIl, islemFiltre],
+  );
+
+  // İl seçimi için ülke geneli (il filtresi uygulanmamış) dönem/işlem kümeleri
+  const ulkeGeneliEmlaklar = useMemo(
     () =>
       veri.emlaklar.filter(
         (e) => islemFiltre === "tumu" || e.islem_turu === islemFiltre,
@@ -118,7 +181,7 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
     [veri.emlaklar, islemFiltre],
   );
 
-  const donemVeIslemSonucsuz = useMemo(
+  const ulkeGeneliSonucsuz = useMemo(
     () =>
       veri.sonucsuzAramalar.filter((a) => {
         if (islemFiltre !== "tumu" && a.islem_turu && a.islem_turu !== islemFiltre)
@@ -129,16 +192,15 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
     [veri.sonucsuzAramalar, islemFiltre, kesimTarihi],
   );
 
-  const donemVeIslemTalepler = useMemo(
+  const ulkeGeneliTalepler = useMemo(
     () =>
-      veri.talepler.filter((t) => {
-        if (islemFiltre !== "tumu" && t.islem_turu !== islemFiltre) return false;
-        return true;
-      }),
+      veri.talepler.filter(
+        (t) => islemFiltre === "tumu" || t.islem_turu === islemFiltre,
+      ),
     [veri.talepler, islemFiltre],
   );
 
-  // 2) İlçe DAHİL tam cross-filtered veri
+  // 2) İl & İlçe DAHİL tam cross-filtered veri
   const filtreliEmlaklar = useMemo(
     () =>
       donemVeIslemEmlaklar.filter((e) => !seciliIlce || e.ilce === seciliIlce),
@@ -153,6 +215,7 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
   const filtreliIslemler = useMemo(
     () =>
       veri.islemler.filter((i) => {
+        if (seciliIl && i.il !== seciliIl) return false;
         if (seciliIlce && i.ilce !== seciliIlce) return false;
         if (
           islemFiltre !== "tumu" &&
@@ -163,18 +226,19 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
         if (kesimTarihi && new Date(i.tarih) < kesimTarihi) return false;
         return true;
       }),
-    [veri.islemler, seciliIlce, islemFiltre, kesimTarihi],
+    [veri.islemler, seciliIl, seciliIlce, islemFiltre, kesimTarihi],
   );
 
   const filtreliRandevular = useMemo(
     () =>
       veri.randevular.filter((r) => {
+        if (seciliIl && r.il !== seciliIl) return false;
         if (seciliIlce && r.ilce !== seciliIlce) return false;
         if (islemFiltre !== "tumu" && r.islem_turu !== islemFiltre) return false;
         if (kesimTarihi && new Date(r.created_at) < kesimTarihi) return false;
         return true;
       }),
-    [veri.randevular, seciliIlce, islemFiltre, kesimTarihi],
+    [veri.randevular, seciliIl, seciliIlce, islemFiltre, kesimTarihi],
   );
 
   const filtreliSonucsuz = useMemo(
@@ -244,6 +308,32 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
     };
   }, [filtreliIslemler, veri.islemler]);
 
+  // İl İstihbarat Özeti (Türkiye Geneli Harita Görünümü için)
+  const ilIstihbarati = useMemo<IlIstihbarat[]>(() => {
+    return tumIller.map((il) => {
+      const aktifler = ulkeGeneliEmlaklar.filter(
+        (e) => e.il === il && (e.durum === "aktif" || e.durum === "rezerve"),
+      );
+      const sonucsuz = ulkeGeneliSonucsuz.filter((a) => a.il === il).length;
+      const talep = ulkeGeneliTalepler.filter(
+        (t) => t.il === il && t.durum === "aktif",
+      ).length;
+      const m2Fiyatlari = aktifler
+        .filter((e) => e.m2_brut > 0)
+        .map((e) => e.fiyat / e.m2_brut);
+
+      return {
+        il,
+        aktifPortfoy: aktifler.length,
+        sonucsuzArama: sonucsuz,
+        aktifTalep: talep,
+        talepBaskisi: sonucsuz + talep * 2,
+        ortFiyatM2: m2Fiyatlari.length ? Math.round(medyan(m2Fiyatlari)) : null,
+        toplamGoruntulenme: aktifler.reduce((t, e) => t + e.goruntulenme, 0),
+      };
+    });
+  }, [tumIller, ulkeGeneliEmlaklar, ulkeGeneliSonucsuz, ulkeGeneliTalepler]);
+
   // İlçe İstihbarat Özeti (Harita + 4-Bölgeli Fırsat Matrisi)
   const ilceIstihbarati = useMemo<IlceIstihbarat[]>(() => {
     return tumIlceler.map((ilce) => {
@@ -259,6 +349,7 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
         .map((e) => e.fiyat / e.m2_brut);
 
       return {
+        il: seciliIl ?? ilceIlHaritasi.get(ilce) ?? tumIller[0] ?? "Türkiye",
         ilce,
         aktifPortfoy: aktifler.length,
         sonucsuzArama: sonucsuz,
@@ -268,31 +359,62 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
         toplamGoruntulenme: aktifler.reduce((t, e) => t + e.goruntulenme, 0),
       };
     });
-  }, [tumIlceler, donemVeIslemEmlaklar, donemVeIslemSonucsuz, donemVeIslemTalepler]);
+  }, [
+    tumIlceler,
+    donemVeIslemEmlaklar,
+    donemVeIslemSonucsuz,
+    donemVeIslemTalepler,
+    seciliIl,
+    ilceIlHaritasi,
+    tumIller,
+  ]);
+
+  const ilBazliMod = !seciliIl && ilIstihbarati.length > 1;
 
   // =====================================================================
-  // ECHARTS 1: 4-BÖLGELİ EMLAK FIRSAT MATRİSİ
+  // ECHARTS 1: 4-BÖLGELİ EMLAK FIRSAT MATRİSİ (Türkiye'de İl, İl seçilince İlçe)
   // =====================================================================
   const firsatMatrisiOption = useMemo<EChartsCoreOption>(() => {
+    const kaynak = ilBazliMod
+      ? [...ilIstihbarati]
+          .sort(
+            (a, b) =>
+              b.talepBaskisi * 2 + b.aktifPortfoy - (a.talepBaskisi * 2 + a.aktifPortfoy),
+          )
+          .slice(0, 14)
+          .map((p) => ({
+            ad: p.il,
+            aktifPortfoy: p.aktifPortfoy,
+            sonucsuzArama: p.sonucsuzArama,
+            aktifTalep: p.aktifTalep,
+            talepBaskisi: p.talepBaskisi,
+          }))
+      : ilceIstihbarati.map((d) => ({
+          ad: d.ilce,
+          aktifPortfoy: d.aktifPortfoy,
+          sonucsuzArama: d.sonucsuzArama,
+          aktifTalep: d.aktifTalep,
+          talepBaskisi: d.talepBaskisi,
+        }));
+
     const arzMedyan = Math.max(
       1.5,
-      medyan(ilceIstihbarati.map((d) => d.aktifPortfoy)),
+      medyan(kaynak.map((d) => d.aktifPortfoy)),
     );
     const talepMedyan = Math.max(
       2,
-      medyan(ilceIstihbarati.map((d) => d.talepBaskisi)),
+      medyan(kaynak.map((d) => d.talepBaskisi)),
     );
-    const maxArz = Math.max(4, ...ilceIstihbarati.map((d) => d.aktifPortfoy)) + 1;
-    const hamMaxTalep = Math.max(6, ...ilceIstihbarati.map((d) => d.talepBaskisi));
+    const maxArz = Math.max(4, ...kaynak.map((d) => d.aktifPortfoy)) + 2;
+    const hamMaxTalep = Math.max(6, ...kaynak.map((d) => d.talepBaskisi));
     const maxTalep = Math.ceil(hamMaxTalep * 1.25);
 
     const xTekrarSayaci = new Map<number, number>();
-    const noktalar = ilceIstihbarati.map((d) => {
+    const noktalar = kaynak.map((d) => {
       const acilFirsat = d.aktifPortfoy <= arzMedyan && d.talepBaskisi >= talepMedyan;
-      const secili = seciliIlce === d.ilce;
+      const secili = ilBazliMod ? seciliIl === d.ad : seciliIlce === d.ad;
       const ayniXSira = xTekrarSayaci.get(d.aktifPortfoy) ?? 0;
       xTekrarSayaci.set(d.aktifPortfoy, ayniXSira + 1);
-      // Aynı X eksenindeki düşük talep balonlarının etiketlerini sola/sağa ayır
       const pozisyon =
         d.talepBaskisi <= 4
           ? ayniXSira % 2 === 0
@@ -301,9 +423,9 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
           : "top";
 
       return {
-        name: d.ilce,
+        name: d.ad,
         value: [d.aktifPortfoy, d.talepBaskisi, d.sonucsuzArama, d.aktifTalep],
-        symbolSize: Math.max(22, Math.min(54, 18 + d.talepBaskisi * 1.9)),
+        symbolSize: Math.max(20, Math.min(48, 16 + Math.sqrt(d.talepBaskisi) * 4.5)),
         label: {
           position: pozisyon,
           distance: 7,
@@ -314,7 +436,7 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
             : acilFirsat
               ? ANALITIK_RENKLER.rausch
               : ANALITIK_RENKLER.marka,
-          opacity: seciliIlce && !secili ? 0.35 : 0.88,
+          opacity: (ilBazliMod ? seciliIl : seciliIlce) && !secili ? 0.35 : 0.88,
           borderColor: "#FFFFFF",
           borderWidth: secili ? 3 : 2,
           shadowBlur: secili ? 14 : 6,
@@ -385,7 +507,7 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
             fontWeight: 600,
           },
           labelLayout: {
-            hideOverlap: false,
+            hideOverlap: true,
             moveOverlap: "shiftY",
           },
           markLine: {
@@ -420,7 +542,7 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
         },
       ],
     };
-  }, [ilceIstihbarati, seciliIlce]);
+  }, [ilBazliMod, ilIstihbarati, ilceIstihbarati, seciliIl, seciliIlce]);
 
   // =====================================================================
   // ECHARTS 2: GELİR VE İŞLEM AKIŞI (30 Günlük / 6 Aylık Combo Grafik)
@@ -703,6 +825,7 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
   // =====================================================================
   const scatterAnalizi = useMemo(() => {
     const adaylar = veri.emlaklar.filter((e) => {
+      if (seciliIl && e.il !== seciliIl) return false;
       if (seciliIlce && e.ilce !== seciliIlce) return false;
       if (e.islem_turu !== aktifScatterIslem) return false;
       if (e.m2_brut <= 0 || e.fiyat <= 0) return false;
@@ -846,43 +969,52 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
     };
 
     return { option, adet: adaylar.length, yeterliEmsal, medyanBirim };
-  }, [veri.emlaklar, seciliIlce, aktifScatterIslem]);
+  }, [veri.emlaklar, seciliIl, seciliIlce, aktifScatterIslem]);
 
   // =====================================================================
-  // ECHARTS 5: PORTFÖY DAĞILIMI TREEMAP (İlçe → Emlak Türü)
+  // ECHARTS 5: PORTFÖY DAĞILIMI TREEMAP (Türkiye'de İl, İl seçilince İlçe → Emlak Türü)
   // =====================================================================
   const treemapOption = useMemo<EChartsCoreOption>(() => {
-    const ilceGruplari = new Map<
+    const gruplar = new Map<
       string,
-      Map<string, { adet: number; hacim: number }>
+      { toplam: number; turler: Map<string, { adet: number; hacim: number }> }
     >();
 
     for (const e of donemVeIslemEmlaklar) {
-      if (!ilceGruplari.has(e.ilce)) ilceGruplari.set(e.ilce, new Map());
-      const turMap = ilceGruplari.get(e.ilce)!;
+      const bolge = ilBazliMod ? e.il : e.ilce;
+      if (!gruplar.has(bolge)) {
+        gruplar.set(bolge, { toplam: 0, turler: new Map() });
+      }
+      const g = gruplar.get(bolge)!;
       const turAd = EMLAK_TURU[e.emlak_turu];
-      const mevcut = turMap.get(turAd) ?? { adet: 0, hacim: 0 };
+      const mevcut = g.turler.get(turAd) ?? { adet: 0, hacim: 0 };
       mevcut.adet++;
       mevcut.hacim += e.fiyat;
-      turMap.set(turAd, mevcut);
+      g.turler.set(turAd, mevcut);
+      g.toplam += treemapMetrik === "adet" ? 1 : e.fiyat;
     }
 
-    const veriler = [...ilceGruplari.entries()].map(([ilce, turMap], idx) => ({
-      name: ilce,
-      ilce,
+    const sirali = [...gruplar.entries()].sort((a, b) => b[1].toplam - a[1].toplam);
+    const gorunen = ilBazliMod ? sirali.slice(0, 12) : sirali;
+
+    const veriler = gorunen.map(([bolge, g], idx) => ({
+      name: bolge,
+      bolge,
+      ilBazli: ilBazliMod,
       itemStyle: {
         color:
-          seciliIlce && seciliIlce !== ilce
+          !ilBazliMod && seciliIlce && seciliIlce !== bolge
             ? "#CBD5E1"
             : TREEMAP_PALETI[idx % TREEMAP_PALETI.length],
         borderColor: "#FFFFFF",
         borderWidth: 2,
         gapWidth: 2,
       },
-      children: [...turMap.entries()].map(([turAd, s]) => ({
-        name: `${ilce}\n${turAd} (${s.adet})`,
+      children: [...g.turler.entries()].map(([turAd, s]) => ({
+        name: `${bolge}\n${turAd} (${s.adet})`,
         turAd,
-        ilce,
+        bolge,
+        ilBazli: ilBazliMod,
         adet: s.adet,
         hacim: s.hacim,
         value: treemapMetrik === "adet" ? s.adet : s.hacim,
@@ -895,16 +1027,16 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
         formatter: (params: unknown) => {
           const p = params as {
             name: string;
-            data?: { ilce?: string; adet?: number; hacim?: number };
+            data?: { bolge?: string; turAd?: string; adet?: number; hacim?: number; ilBazli?: boolean };
             value?: number;
           };
           const d = p.data;
           if (d?.adet != null && d?.hacim != null) {
             return `
-              <div style="font-weight:700;margin-bottom:4px;">${d.ilce} · ${p.name}</div>
+              <div style="font-weight:700;margin-bottom:4px;">${d.bolge} · ${d.turAd ?? p.name}</div>
               <div>İlan adedi: <b>${d.adet}</b></div>
               <div>Toplam fiyat hacmi: <b>${tamTL(d.hacim)}</b></div>
-              <div style="margin-top:6px;font-size:11px;color:#93c1ff;">İlçeyi filtrelemek için tıklayın</div>
+              <div style="margin-top:6px;font-size:11px;color:#93c1ff;">${d.ilBazli ? "İli" : "İlçeyi"} filtrelemek için tıklayın</div>
             `;
           }
           return `<div style="font-weight:700;">${p.name}</div>`;
@@ -956,7 +1088,7 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
         },
       ],
     };
-  }, [donemVeIslemEmlaklar, treemapMetrik, seciliIlce]);
+  }, [donemVeIslemEmlaklar, treemapMetrik, seciliIlce, ilBazliMod]);
 
   // Sparkline verileri (son 30 günün 6 dilimi, tamamen gerçek tarihlerden)
   const sparkPortfoy = useMemo(
@@ -985,15 +1117,31 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
     [filtreliAktifEmlaklar],
   );
 
-  const aktifFiltreVar = Boolean(seciliIlce || islemFiltre !== "tumu" || donem !== "30g");
+  const aktifFiltreVar = Boolean(
+    seciliIl || seciliIlce || islemFiltre !== "tumu" || donem !== "30g",
+  );
+  const seciliKonumEtiketi = seciliIlce
+    ? seciliIl
+      ? `${seciliIlce} / ${seciliIl}`
+      : seciliIlce
+    : seciliIl ?? "Tüm Türkiye";
+
   const filtreEtiketi = [
-    seciliIlce ?? "Tüm Ankara",
+    seciliKonumEtiketi,
     islemFiltre === "tumu" ? "Tüm İşlemler" : ISLEM_TURU[islemFiltre],
     donem === "30g" ? "Son 30 Gün" : donem === "6a" ? "Son 6 Ay" : "Tüm Zamanlar",
   ].join(" · ");
 
+  function ilDegistir(yeniIl: string | null) {
+    setSeciliIl(yeniIl);
+    setSeciliIlce(null);
+  }
+
   function firsatTikla(params: EChartClickEvent) {
-    if (params.name) {
+    if (!params.name) return;
+    if (ilBazliMod) {
+      ilDegistir(seciliIl === params.name ? null : params.name);
+    } else {
       setSeciliIlce((prev) => (prev === params.name ? null : params.name!));
     }
   }
@@ -1006,10 +1154,13 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
   }
 
   function treemapTikla(params: EChartClickEvent) {
-    const d = params.data as { ilce?: string } | undefined;
-    const ilce = d?.ilce ?? params.name;
-    if (ilce && tumIlceler.includes(ilce)) {
-      setSeciliIlce((prev) => (prev === ilce ? null : ilce));
+    const d = params.data as { bolge?: string; ilBazli?: boolean } | undefined;
+    const bolge = d?.bolge ?? params.name;
+    if (!bolge) return;
+    if (ilBazliMod && tumIller.includes(bolge)) {
+      ilDegistir(seciliIl === bolge ? null : bolge);
+    } else if (tumIlceler.includes(bolge)) {
+      setSeciliIlce((prev) => (prev === bolge ? null : bolge));
     }
   }
 
@@ -1022,6 +1173,21 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
             <Filter className="size-3.5 text-marka-600" />
             Canlı Filtre
           </span>
+
+          {/* İl seçimi (Türkiye geneli) */}
+          <select
+            aria-label="İl filtresi"
+            value={seciliIl ?? ""}
+            onChange={(e) => ilDegistir(e.target.value || null)}
+            className="min-h-9 rounded-full border border-cizgi-koyu bg-yuzey-alt px-3.5 py-1.5 text-[13px] font-semibold text-metin hover:border-metin focus:border-metin focus:outline-none cursor-pointer"
+          >
+            <option value="">Tüm Türkiye ({tumIller.length} İl)</option>
+            {tumIller.map((il) => (
+              <option key={il} value={il}>
+                {il}
+              </option>
+            ))}
+          </select>
 
           {/* İlçe seçimi */}
           <select
@@ -1088,16 +1254,17 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
         </div>
 
         <div className="flex items-center gap-2.5">
-          {seciliIlce && (
+          {(seciliIl || seciliIlce) && (
             <span className="inline-flex items-center gap-1 rounded-full bg-marka-50 border border-marka-100 px-3 py-1 text-[12px] font-semibold text-marka-600">
               <MapPin className="size-3" />
-              {seciliIlce}
+              {seciliKonumEtiketi}
             </span>
           )}
           {aktifFiltreVar && (
             <button
               type="button"
               onClick={() => {
+                setSeciliIl(null);
                 setSeciliIlce(null);
                 setIslemFiltre("tumu");
                 setDonem("30g");
@@ -1306,7 +1473,7 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
                         <p className="truncate text-[13.5px] font-semibold text-metin">
                           {t.ad_soyad} ·{" "}
                           <span className="text-marka-600">
-                            {t.ilce ?? t.il ?? "Ankara"} · {ISLEM_TURU[t.islem_turu]}
+                            {t.ilce ?? t.il ?? "Türkiye"} · {ISLEM_TURU[t.islem_turu]}
                           </span>
                         </p>
                         <p className="rakam text-[12px] text-metin-silik">
@@ -1332,8 +1499,8 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
       {/* 3. COĞRAFİ & FIRSAT İSTİHBARATI (HARİTA + 4 BÖLGELİ FIRSAT MATRİSİ) */}
       <div className="grid gap-5 xl:grid-cols-2">
         <GrafikKarti
-          baslik="Ankara Arz–Talep İstihbarat Haritası"
-          altBaslik="İlçeye tıklayarak tüm grafikleri ve tabloları anlık filtreleyin"
+          baslik="Türkiye Arz–Talep İstihbarat Haritası"
+          altBaslik="81 il ve ilçelerde portföy ve talep boşluğu — tıklayarak tüm paneli anlık filtreleyin"
           rozet={
             <Link
               href="/panel/talep-analizi"
@@ -1342,19 +1509,25 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
               Boşluk Matrisi →
             </Link>
           }
-          dipnot="Mavi rozet: aktif portföy · Kırmızı rozet: sonuçsuz aramalar + aktif talepler. Nabız atan ilçeler yüksek fırsat bölgesidir."
+          dipnot="Mavi rozet: aktif portföy · Kırmızı rozet: sonuçsuz aramalar + aktif talepler. Türkiye (İller) ve İlçe Detayı arasında tek tıkla geçebilirsiniz."
           buyutulmusIcerik={
             <PanelHaritaIstihbarati
+              iller={ilIstihbarati}
               ilceler={ilceIstihbarati}
+              seciliIl={seciliIl}
               seciliIlce={seciliIlce}
+              onIlSec={ilDegistir}
               onIlceSec={setSeciliIlce}
               yukseklik={540}
             />
           }
         >
           <PanelHaritaIstihbarati
+            iller={ilIstihbarati}
             ilceler={ilceIstihbarati}
+            seciliIl={seciliIl}
             seciliIlce={seciliIlce}
+            onIlSec={ilDegistir}
             onIlceSec={setSeciliIlce}
             yukseklik={340}
           />
@@ -1471,7 +1644,7 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
       <div className="grid gap-5 xl:grid-cols-2">
         <GrafikKarti
           baslik="Portföy Fiyatlandırma Zekâsı (Fiyat / m²)"
-          altBaslik={`${seciliIlce ?? "Tüm Ankara"} · ${ISLEM_TURU[aktifScatterIslem]} ilanlarda metrekare bazlı dağılım`}
+          altBaslik={`${seciliKonumEtiketi} · ${ISLEM_TURU[aktifScatterIslem]} ilanlarda metrekare bazlı dağılım`}
           eylem={
             islemFiltre === "tumu" ? (
               <div className="inline-flex rounded-full border border-cizgi-koyu bg-yuzey-alt p-0.5">
@@ -1571,7 +1744,7 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
           <div>
             <h2 className="font-display text-[15.5px] font-bold text-metin">
               En Yüksek Etkileşimli İlanlar ·{" "}
-              <span className="text-marka-600">{seciliIlce ?? "Tüm Ankara"}</span>
+              <span className="text-marka-600">{seciliKonumEtiketi}</span>
             </h2>
             <p className="text-[12.5px] text-metin-silik">
               Görüntülenme, kaydetme ve randevu ilgisine göre seçili filtrenin öne çıkan portföy kayıtları
@@ -1639,7 +1812,10 @@ export function KomutaMerkezi({ veri }: { veri: PanelAnalitik }) {
                       </div>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-metin-ikincil">
-                      <span className="font-medium text-metin">{e.ilce}</span>
+                      <span className="font-medium text-metin">
+                        {e.ilce}
+                        <span className="font-normal text-metin-silik"> / {e.il}</span>
+                      </span>
                       <span className="rakam block text-[12px] text-metin-silik">
                         {e.oda_sayisi} · {e.m2_brut} m²
                       </span>

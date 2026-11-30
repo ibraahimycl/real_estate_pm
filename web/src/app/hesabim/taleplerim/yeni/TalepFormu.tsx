@@ -15,6 +15,7 @@ import { Uyari } from "@/components/ui/Uyari";
 import { Kart, KartGovde } from "@/components/ui/Kart";
 import { EMLAK_TURU, ISLEM_TURU, secenekler } from "@/lib/etiketler";
 import { ODA_ON_TANIMLI } from "@/lib/oda";
+import { TURKIYE_ILLERI } from "@/lib/turkiye";
 
 const ILK_DURUM: Awaited<ReturnType<typeof talepOlustur>> = BOS_SONUC;
 
@@ -105,10 +106,17 @@ export function TalepFormu({
               </Secim>
             </Alan>
             <Alan etiket="İl" htmlFor="il" hata={h?.il}>
-              <Girdi id="il" name="il" defaultValue={deger("il", "Ankara")} hatali={Boolean(h?.il)} />
+              <Secim id="il" name="il" defaultValue={deger("il")} hatali={Boolean(h?.il)}>
+                <option value="">Tüm Türkiye (Fark etmez)</option>
+                {TURKIYE_ILLERI.map((ilAdi) => (
+                  <option key={ilAdi} value={ilAdi}>
+                    {ilAdi}
+                  </option>
+                ))}
+              </Secim>
             </Alan>
             <Alan etiket="İlçe" htmlFor="ilce" hata={h?.ilce}>
-              <Girdi id="ilce" name="ilce" placeholder="Örn: Gölbaşı" defaultValue={deger("ilce")}
+              <Girdi id="ilce" name="ilce" placeholder="Örn: Kadıköy, Çankaya, Karşıyaka" defaultValue={deger("ilce")}
                 hatali={Boolean(h?.ilce)} />
             </Alan>
           </div>

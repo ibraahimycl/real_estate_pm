@@ -16,6 +16,7 @@ import {
   secenekler,
 } from "@/lib/etiketler";
 import { odaAyir } from "@/lib/oda";
+import { TURKIYE_ILLERI } from "@/lib/turkiye";
 import type { Emlak, IslemTuru } from "@/types/database";
 
 export type EmlakOnDoldurma = {
@@ -226,8 +227,20 @@ export function EmlakFormu({
           <h2 className="font-semibold text-metin">Konum</h2>
           <div className="grid sm:grid-cols-3 gap-4">
             <Alan etiket="İl" htmlFor="il" zorunlu hata={h?.il}>
-              <Girdi id="il" name="il" defaultValue={emlak?.il ?? onDoldurma?.il ?? "Ankara"}
-                hatali={Boolean(h?.il)} required />
+              <Secim
+                id="il"
+                name="il"
+                defaultValue={emlak?.il ?? onDoldurma?.il ?? ""}
+                hatali={Boolean(h?.il)}
+                required
+              >
+                <option value="">İl seçin (81 İl)</option>
+                {TURKIYE_ILLERI.map((ilAdi) => (
+                  <option key={ilAdi} value={ilAdi}>
+                    {ilAdi}
+                  </option>
+                ))}
+              </Secim>
             </Alan>
             <Alan etiket="İlçe" htmlFor="ilce" zorunlu hata={h?.ilce}>
               <Girdi id="ilce" name="ilce" defaultValue={emlak?.ilce ?? onDoldurma?.ilce ?? ""}

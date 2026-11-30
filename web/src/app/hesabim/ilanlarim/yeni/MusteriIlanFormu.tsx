@@ -20,6 +20,7 @@ import {
   ISLEM_TURU,
   secenekler,
 } from "@/lib/etiketler";
+import { TURKIYE_ILLERI } from "@/lib/turkiye";
 
 export function MusteriIlanFormu() {
   const [durum, eylem] = useActionState(musteriIlanTalebiGonder, BOS_SONUC);
@@ -338,13 +339,14 @@ export function MusteriIlanFormu() {
           <h2 className="font-semibold text-metin">Konum</h2>
           <div className="grid sm:grid-cols-3 gap-4">
             <Alan etiket="İl" htmlFor="il" zorunlu hata={h?.il}>
-              <Girdi
-                id="il"
-                name="il"
-                defaultValue="Ankara"
-                hatali={Boolean(h?.il)}
-                required
-              />
+              <Secim id="il" name="il" defaultValue="" hatali={Boolean(h?.il)} required>
+                <option value="">İl seçin (81 İl)</option>
+                {TURKIYE_ILLERI.map((ilAdi) => (
+                  <option key={ilAdi} value={ilAdi}>
+                    {ilAdi}
+                  </option>
+                ))}
+              </Secim>
             </Alan>
             <Alan etiket="İlçe" htmlFor="ilce" zorunlu hata={h?.ilce}>
               <Girdi id="ilce" name="ilce" hatali={Boolean(h?.ilce)} required />

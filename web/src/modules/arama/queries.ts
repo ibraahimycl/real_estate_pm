@@ -5,7 +5,7 @@ import { yoneticiIstemcisi } from "@/lib/supabase/admin";
 import type { IlanPublic } from "@/types/database";
 import { butceGecerli, type AramaFiltresi } from "./schema";
 
-export const SAYFA_BOYUTU = 12;
+export const SAYFA_BOYUTU = 24;
 
 export type AramaSonucu = {
   ilanlar: IlanPublic[];

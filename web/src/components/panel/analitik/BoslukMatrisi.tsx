@@ -46,19 +46,44 @@ export function BoslukMatrisi({
   aktifTalepler: AnalitikTalep[];
 }) {
   const [islemFiltre, setIslemFiltre] = useState<IslemTuru>("kiralik");
+  const [seciliIl, setSeciliIl] = useState<string>("");
+
+  const iller = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of satirlar) if (s.il) set.add(s.il);
+    return [...set].sort((a, b) => a.localeCompare(b, "tr"));
+  }, [satirlar]);
 
   const filtreliSatirlar = useMemo(
-    () => satirlar.filter((s) => s.islem_turu === islemFiltre),
-    [satirlar, islemFiltre],
+    () =>
+      satirlar.filter(
+        (s) =>
+          s.islem_turu === islemFiltre &&
+          (!seciliIl || s.il === seciliIl),
+      ),
+    [satirlar, islemFiltre, seciliIl],
   );
 
-  // İlçe ve oda eksenleri (gerçek verideki tüm ilçeler + standart oda sütunları)
+  // İlçe ve oda eksenleri (yüksek boşluklu ilçeler öncelikli, en fazla 12 satır okunaklılık için)
   const ilceler = useMemo(() => {
-    const set = new Set<string>();
-    for (const s of satirlar) if (s.ilce) set.add(s.ilce);
-    for (const e of aktifEmlaklar) if (e.ilce) set.add(e.ilce);
-    return [...set].sort((a, b) => a.localeCompare(b, "tr"));
-  }, [satirlar, aktifEmlaklar]);
+    const toplamlar = new Map<string, number>();
+    for (const s of filtreliSatirlar) {
+      if (!s.ilce) continue;
+      toplamlar.set(s.ilce, (toplamlar.get(s.ilce) ?? 0) + s.arama_sayisi);
+    }
+    if (toplamlar.size === 0) {
+      for (const e of aktifEmlaklar) {
+        if (e.ilce && (!seciliIl || e.il === seciliIl)) {
+          toplamlar.set(e.ilce, toplamlar.get(e.ilce) ?? 0);
+        }
+      }
+    }
+    return [...toplamlar.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "tr"))
+      .slice(0, 12)
+      .map(([ilce]) => ilce)
+      .reverse();
+  }, [filtreliSatirlar, aktifEmlaklar, seciliIl]);
 
   const odalar = useMemo(() => {
     const set = new Set<string>(STANDART_ODALAR);
@@ -67,6 +92,18 @@ export function BoslukMatrisi({
     }
     return [...set];
   }, [satirlar]);
+
+  // İlçe -> İl eşleştirme haritası (hardcoded il olmadan gerçek veriden)
+  const ilceIlHaritasi = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const s of satirlar) {
+      if (s.ilce && s.il && !map.has(s.ilce)) map.set(s.ilce, s.il);
+    }
+    for (const e of aktifEmlaklar) {
+      if (e.ilce && e.il && !map.has(e.ilce)) map.set(e.ilce, e.il);
+    }
+    return map;
+  }, [satirlar, aktifEmlaklar]);
 
   // Hücre bazlı gerçek sonuçsuz arama toplamı + mevcut portföy sayısı
   const matrisVerisi = useMemo(() => {
@@ -106,12 +143,13 @@ export function BoslukMatrisi({
         const a = aramaHarita.get(key);
         const aramaSayisi = a?.sayi ?? 0;
         const arzSayisi = arzHarita.get(key) ?? 0;
+        const ilAdi = a?.il ?? ilceIlHaritasi.get(ilce) ?? "";
         if (aramaSayisi > enYuksek) enYuksek = aramaSayisi;
         if (aramaSayisi > enKritikSayi) {
           enKritikSayi = aramaSayisi;
           enKritik = {
             ilce,
-            il: a?.il ?? "Ankara",
+            il: ilAdi,
             oda,
             islem: islemFiltre,
           };
@@ -119,14 +157,14 @@ export function BoslukMatrisi({
         hucreler.push({
           value: [xi, yi, aramaSayisi, arzSayisi],
           ilce,
-          il: a?.il ?? "Ankara",
+          il: ilAdi,
           oda,
         });
       });
     });
 
     return { hucreler, enYuksek, enKritik, aramaHarita, arzHarita };
-  }, [filtreliSatirlar, aktifEmlaklar, ilceler, odalar, islemFiltre]);
+  }, [filtreliSatirlar, aktifEmlaklar, ilceler, odalar, islemFiltre, ilceIlHaritasi]);
 
   const [elleSecim, setElleSecim] = useState<SeciliHucre | null>(null);
 
@@ -268,7 +306,7 @@ export function BoslukMatrisi({
     if (d?.ilce && d?.oda) {
       setElleSecim({
         ilce: d.ilce,
-        il: d.il ?? "Ankara",
+        il: d.il ?? ilceIlHaritasi.get(d.ilce) ?? "",
         oda: d.oda,
         islem: islemFiltre,
       });
@@ -284,21 +322,38 @@ export function BoslukMatrisi({
             baslik="Portföy Boşluğu Isı Matrisi (İlçe × Oda)"
             altBaslik="Sonuç dönmeyen aramaların (arama_loglari) ilçe ve oda düzenine göre yoğunluğu"
             eylem={
-              <div className="inline-flex rounded-full border border-cizgi-koyu bg-yuzey-alt p-0.5">
-                {(["kiralik", "satilik"] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setIslemFiltre(t)}
-                    className={`rounded-full px-3.5 py-1 text-[12.5px] font-semibold transition-all cursor-pointer ${
-                      islemFiltre === t
-                        ? "bg-metin text-white shadow-xs"
-                        : "text-metin-silik hover:text-metin"
-                    }`}
+              <div className="flex flex-wrap items-center gap-2">
+                {iller.length > 1 && (
+                  <select
+                    aria-label="Boşluk matrisi il filtresi"
+                    value={seciliIl}
+                    onChange={(e) => setSeciliIl(e.target.value)}
+                    className="min-h-8 rounded-full border border-cizgi-koyu bg-yuzey-alt px-3 py-1 text-[12px] font-semibold text-metin cursor-pointer"
                   >
-                    {ISLEM_TURU[t]}
-                  </button>
-                ))}
+                    <option value="">Tüm Türkiye (İlk 12)</option>
+                    {iller.map((il) => (
+                      <option key={il} value={il}>
+                        {il}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <div className="inline-flex rounded-full border border-cizgi-koyu bg-yuzey-alt p-0.5">
+                  {(["kiralik", "satilik"] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setIslemFiltre(t)}
+                      className={`rounded-full px-3.5 py-1 text-[12.5px] font-semibold transition-all cursor-pointer ${
+                        islemFiltre === t
+                          ? "bg-metin text-white shadow-xs"
+                          : "text-metin-silik hover:text-metin"
+                      }`}
+                    >
+                      {ISLEM_TURU[t]}
+                    </button>
+                  ))}
+                </div>
               </div>
             }
             dipnot="Herhangi bir hücreye tıklayarak sağdaki aksiyon kartında eşleşen müşteri taleplerini görün ve önceden doldurulmuş ilan formunu açın."
@@ -337,7 +392,8 @@ export function BoslukMatrisi({
                 </div>
 
                 <h2 className="mt-3 font-display text-[22px] font-extrabold tracking-[-0.02em] text-metin">
-                  {seciliOzet.ilce} · {seciliOzet.oda} · {ISLEM_TURU[seciliOzet.islem]}
+                  {seciliOzet.ilce}
+                  {seciliOzet.il ? ` / ${seciliOzet.il}` : ""} · {seciliOzet.oda} · {ISLEM_TURU[seciliOzet.islem]}
                 </h2>
 
                 <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-cizgi bg-white p-4">
