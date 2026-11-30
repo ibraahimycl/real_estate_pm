@@ -9,7 +9,7 @@ export function Kart({
 }) {
   return (
     <div
-      className={`bg-yuzey border border-cizgi rounded-kart shadow-[0_1px_2px_rgba(28,27,24,0.04)] ${className}`}
+      className={`bg-white border border-cizgi-koyu rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04)] ${className}`}
     >
       {children}
     </div>
@@ -26,11 +26,13 @@ export function KartBaslik({
   eylem?: ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-cizgi">
+    <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 border-b border-cizgi">
       <div>
-        <h2 className="font-semibold text-metin">{baslik}</h2>
+        <h2 className="font-display text-[16px] font-bold tracking-[-0.01em] text-metin">
+          {baslik}
+        </h2>
         {aciklama && (
-          <p className="text-sm text-metin-ikincil mt-0.5">{aciklama}</p>
+          <p className="text-[13px] text-metin-silik mt-0.5">{aciklama}</p>
         )}
       </div>
       {eylem}

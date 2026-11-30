@@ -1,73 +1,117 @@
 @import "tailwindcss";
 
-/* =====================================================================
-   EMLAK YÖNETİM PLATFORMU — TASARIM BELİRTEÇLERİ
-   Renk yönü: nötr taş zemin + derin çam yeşili kurumsal vurgu +
-   dikkat çekmesi gereken eylemler için bakır.
-   ===================================================================== */
-@theme {
-  --color-zemin: #faf9f7;
+/*
+ * Zillow + Airbnb Hybrid Design System Tokens
+ * Derived from direct inspection of zillow.com and airbnb.com.tr:
+ * - Pure #FFFFFF canvas + #F7F7F7 secondary surfaces (Airbnb)
+ * - #222222 primary ink, #6A6A6A/#717171 muted ink, #EBEBEB/#DDDDDD hairline borders
+ * - #006AFF / #0041D9 Zillow real estate blue primary accents
+ * - #FF385C Airbnb Rausch reserved strictly for saved/favorite heart & micro-accents
+ */
+@theme static {
+  --color-zemin: #ffffff;
   --color-yuzey: #ffffff;
-  --color-yuzey-alt: #f4f2ee;
-  --color-cizgi: #e4e0d8;
-  --color-cizgi-koyu: #d2cdc2;
+  --color-yuzey-alt: #f7f7f7;
+  --color-yuzey-yuksek: #ffffff;
+  --color-cizgi: #ebebeb;
+  --color-cizgi-koyu: #dddddd;
+  --color-metin: #222222;
+  --color-metin-ikincil: #555859;
+  --color-metin-silik: #717171;
 
-  --color-metin: #1c1b18;
-  --color-metin-ikincil: #57534a;
-  --color-metin-silik: #8a857a;
+  /* Zillow Real Estate Blue Scale */
+  --color-marka-50: #eef5ff;
+  --color-marka-100: #dceaff;
+  --color-marka-300: #93c1ff;
+  --color-marka-500: #006aff;
+  --color-marka-600: #0041d9;
+  --color-marka-700: #0033ab;
+  --color-marka-900: #001962;
 
-  --color-marka-50: #eef4f1;
-  --color-marka-100: #d6e5dd;
-  --color-marka-300: #8fb6a4;
-  --color-marka-500: #3f7a60;
-  --color-marka-600: #2f6049;
-  --color-marka-700: #244c3a;
-  --color-marka-900: #16301f;
+  /* Airbnb Rausch Accent (favorites, highlights) */
+  --color-vurgu-100: #fff0f3;
+  --color-vurgu-500: #ff385c;
+  --color-vurgu-600: #e00b41;
 
-  --color-vurgu-100: #fbeadb;
-  --color-vurgu-500: #c2703a;
-  --color-vurgu-600: #a85c2b;
+  /* Semantic Status Colors */
+  --color-basari-100: #e8f5ee;
+  --color-basari-600: #007a45;
+  --color-uyari-100: #fff6e5;
+  --color-uyari-600: #b25e09;
+  --color-hata-100: #fef2f2;
+  --color-hata-500: #c13515;
+  --color-hata-600: #a0260d;
+  --color-bilgi-100: #e2f2ff;
+  --color-bilgi-600: #0041d9;
+  --color-odak: #0041d9;
 
-  --color-basari-100: #ddf0e3;
-  --color-basari-600: #2f7d4f;
-  --color-uyari-100: #fcf0d4;
-  --color-uyari-600: #96701a;
-  --color-hata-100: #fbe2e0;
-  --color-hata-500: #c0392b;
-  --color-hata-600: #9c2d21;
+  --color-pasif-zemin: #f2f2f2;
+  --color-pasif-metin: #717171;
+  --color-grafik-kiralik: #006aff;
+  --color-grafik-satilik: #222222;
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --radius-kart: 0.75rem;
 }
 
+:root {
+  --shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-pill-hover: 0 2px 4px rgba(0, 0, 0, 0.16);
+  --shadow-kart: 0 2px 19px -4px rgba(1, 1, 63, 0.1);
+  --shadow-float: 0 6px 16px rgba(0, 0, 0, 0.12);
+  --shadow-modal: 0 8px 28px rgba(0, 0, 0, 0.24);
+}
+
 html {
   color-scheme: light;
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--color-zemin);
   color: var(--color-metin);
   font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.43;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Rakam hizalaması: fiyat ve KPI tablolarında sütunlar kaymasın */
+/* Rakam hizalaması: fiyat, metrekare ve KPI tablolarında sütunlar kaymasın */
 .rakam {
   font-variant-numeric: tabular-nums;
 }
 
-/* Klavye ile gezinenler için görünür odak halkası (NFR: erişilebilirlik) */
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-marka-500);
+/* Airbnb / Zillow temiz yatay kaydırma çubuğu gizleme (kategori şeridi vb.) */
+.kaydirma-gizle {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.kaydirma-gizle::-webkit-scrollbar {
+  display: none;
+}
+
+/* Klavye ile gezinenler için görünür odak halkası */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-odak);
   outline-offset: 2px;
-  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* =====================================================================
    YAZICI ÇIKTISI — Modül 4 "yazıcı çıktısı alınabilecektir" gereksinimi
    ===================================================================== */
+@page { size: A4; margin: 14mm; }
+
 @media print {
   body {
     background: #fff;

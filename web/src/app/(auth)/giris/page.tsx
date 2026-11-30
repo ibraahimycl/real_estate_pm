@@ -9,20 +9,21 @@ export default async function GirisSayfasi({ searchParams }: PageProps<"/giris">
 
   return (
     <>
-      <h1 className="text-2xl font-semibold text-metin">Giriş yap</h1>
-      <p className="text-sm text-metin-ikincil mt-1 mb-7">
-        Hesabınıza girerek ilanlarınızı, taleplerinizi ve randevularınızı
-        yönetin.
+      <h1 className="font-display text-[24px] font-extrabold tracking-[-0.02em] text-metin">
+        Tekrar hoş geldiniz
+      </h1>
+      <p className="mt-1.5 mb-6 text-[14px] text-metin-silik">
+        Kaydettiğiniz ilanlara, randevularınıza ve mesajlarınıza erişmek için giriş yapın.
       </p>
 
       <GirisFormu devam={typeof devam === "string" ? devam : undefined} />
 
-      <p className="text-sm text-metin-ikincil mt-6 text-center">
+      <div className="mt-6 border-t border-cizgi pt-5 text-center text-[14px] text-metin-ikincil">
         Hesabınız yok mu?{" "}
-        <Link href="/kayit" className="text-marka-600 font-medium hover:underline">
+        <Link href="/kayit" className="font-semibold text-marka-600 hover:underline">
           Kayıt olun
         </Link>
-      </p>
+      </div>
     </>
   );
 }

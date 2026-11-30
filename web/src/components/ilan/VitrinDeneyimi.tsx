@@ -1,0 +1,683 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import {
+  ArrowRight,
+  Building,
+  Building2,
+  Home,
+  KeyRound,
+  Landmark,
+  LayoutGrid,
+  Map as MapIcon,
+  Printer,
+  Search,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sofa,
+  Sparkles,
+  Store,
+  Trees,
+  X,
+} from "lucide-react";
+import { IlanKarti } from "@/components/ilan/IlanKarti";
+import { FiltreModal } from "@/components/ilan/FiltreModal";
+import { AnkaraHaritasi } from "@/components/ilan/AnkaraHaritasi";
+import { KrediHesaplayici } from "@/components/ilan/KrediHesaplayici";
+import { BosDurum } from "@/components/ui/BosDurum";
+import { BagButon } from "@/components/ui/Buton";
+import { HERO_FOTOGRAF } from "@/lib/fotograf";
+import { EMLAK_TURU, ISLEM_TURU } from "@/lib/etiketler";
+import { para } from "@/lib/bicim";
+import type { AramaFiltresi } from "@/modules/arama/schema";
+import type { IlanPublic } from "@/types/database";
+
+const KATEGORILER = [
+  { id: "tumu", etiket: "Tümü", ikon: LayoutGrid, parametre: {} },
+  { id: "satilik", etiket: "Satılık", ikon: Home, parametre: { islem: "satilik" } },
+  { id: "kiralik", etiket: "Kiralık", ikon: KeyRound, parametre: { islem: "kiralik" } },
+  { id: "daire", etiket: "Daire", ikon: Building2, parametre: { tur: "daire" } },
+  { id: "villa", etiket: "Villa", ikon: Trees, parametre: { tur: "villa" } },
+  { id: "residence", etiket: "Residence", ikon: Building, parametre: { tur: "residence" } },
+  { id: "ofis", etiket: "Ofis", ikon: Landmark, parametre: { tur: "ofis" } },
+  { id: "dukkan", etiket: "Dükkan", ikon: Store, parametre: { tur: "dukkan" } },
+  { id: "esyali", etiket: "Eşyalı", ikon: Sofa, parametre: { esyali: "1" } },
+  { id: "site_icinde", etiket: "Site İçi", ikon: ShieldCheck, parametre: { site_icinde: "1" } },
+  { id: "krediye_uygun", etiket: "Krediye Uygun", ikon: Landmark, parametre: { krediye_uygun: "1" } },
+] as const;
+
+const SIRALAMA_SECENEKLERI = [
+  { deger: "yeni", etiket: "Önerilen (En yeni)" },
+  { deger: "fiyat_artan", etiket: "Fiyat: Düşükten yükseğe" },
+  { deger: "fiyat_azalan", etiket: "Fiyat: Yüksekten düşüğe" },
+  { deger: "m2_azalan", etiket: "Alan: Büyükten küçüğe" },
+] as const;
+
+function aktifFiltreSayisi(f: AramaFiltresi): number {
+  let n = 0;
+  if (f.islem_turu) n++;
+  if (f.emlak_turu) n++;
+  if (f.il) n++;
+  if (f.ilce) n++;
+  if (f.min_fiyat != null || f.max_fiyat != null) n++;
+  if (f.min_m2 != null) n++;
+  if (f.max_bina_yasi != null) n++;
+  if (f.oda_sayilari?.length) n++;
+  if (f.asansor) n++;
+  if (f.otopark) n++;
+  if (f.esyali) n++;
+  if (f.site_icinde) n++;
+  if (f.krediye_uygun) n++;
+  return n;
+}
+
+function aktifKategoriBul(f: AramaFiltresi): string {
+  if (f.emlak_turu === "daire") return "daire";
+  if (f.emlak_turu === "villa") return "villa";
+  if (f.emlak_turu === "residence") return "residence";
+  if (f.emlak_turu === "ofis") return "ofis";
+  if (f.emlak_turu === "dukkan") return "dukkan";
+  if (f.esyali) return "esyali";
+  if (f.site_icinde) return "site_icinde";
+  if (f.krediye_uygun) return "krediye_uygun";
+  if (f.islem_turu === "satilik") return "satilik";
+  if (f.islem_turu === "kiralik") return "kiralik";
+  return "tumu";
+}
+
+export function VitrinDeneyimi({
+  ilanlar,
+  toplam,
+  filtre,
+  aramaYapildi,
+  iller,
+  ilceler,
+  favoriIdler,
+  ciktiYolu,
+  sayfalama,
+}: {
+  ilanlar: IlanPublic[];
+  toplam: number;
+  filtre: AramaFiltresi;
+  aramaYapildi: boolean;
+  iller: string[];
+  ilceler: string[];
+  favoriIdler: string[];
+  ciktiYolu: string;
+  sayfalama: React.ReactNode;
+}) {
+  const router = useRouter();
+  const [modalAcik, setModalAcik] = useState(false);
+  const [haritaAcik, setHaritaAcik] = useState(aramaYapildi);
+  const [vurguluId, setVurguluId] = useState<string | null>(null);
+
+  // Hero arama çubuğu yerel state'i
+  const [heroIlce, setHeroIlce] = useState(filtre.ilce ?? "");
+  const [heroIslem, setHeroIslem] = useState(filtre.islem_turu ?? "");
+  const [heroOda, setHeroOda] = useState(filtre.oda_sayilari?.[0] ?? "");
+
+  const favoriSet = new Set(favoriIdler);
+  const filtreSayisi = aktifFiltreSayisi(filtre);
+  const aktifKategori = aktifKategoriBul(filtre);
+
+  function heroAra(e: React.FormEvent) {
+    e.preventDefault();
+    const p = new URLSearchParams();
+    if (heroIlce) p.set("ilce", heroIlce);
+    if (heroIslem) p.set("islem", heroIslem);
+    if (heroOda) p.append("oda", heroOda);
+    const q = p.toString();
+    router.push(q ? `/?${q}#ilan-sonuclari` : "/#ilan-sonuclari");
+  }
+
+  function kategoriSec(parametre: Record<string, string>) {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(parametre)) {
+      p.set(k, v);
+    }
+    const q = p.toString();
+    router.push(q ? `/?${q}#ilan-sonuclari` : "/#ilan-sonuclari");
+  }
+
+  function siralamaDegistir(yeniSirala: string) {
+    const p = new URLSearchParams();
+    if (filtre.islem_turu) p.set("islem", filtre.islem_turu);
+    if (filtre.emlak_turu) p.set("tur", filtre.emlak_turu);
+    if (filtre.il) p.set("il", filtre.il);
+    if (filtre.ilce) p.set("ilce", filtre.ilce);
+    if (filtre.min_fiyat != null) p.set("min_fiyat", String(filtre.min_fiyat));
+    if (filtre.max_fiyat != null) p.set("max_fiyat", String(filtre.max_fiyat));
+    if (filtre.min_m2 != null) p.set("min_m2", String(filtre.min_m2));
+    if (filtre.max_bina_yasi != null) p.set("max_bina_yasi", String(filtre.max_bina_yasi));
+    for (const o of filtre.oda_sayilari ?? []) p.append("oda", o);
+    if (filtre.asansor) p.set("asansor", "1");
+    if (filtre.otopark) p.set("otopark", "1");
+    if (filtre.esyali) p.set("esyali", "1");
+    if (filtre.site_icinde) p.set("site_icinde", "1");
+    if (filtre.krediye_uygun) p.set("krediye_uygun", "1");
+    if (yeniSirala !== "yeni") p.set("sirala", yeniSirala);
+    const q = p.toString();
+    router.push(q ? `/?${q}#ilan-sonuclari` : "/#ilan-sonuclari");
+  }
+
+  // Aktif filtre etiketleri
+  const aktifCipListesi: string[] = [
+    filtre.islem_turu ? ISLEM_TURU[filtre.islem_turu] : "",
+    filtre.emlak_turu ? EMLAK_TURU[filtre.emlak_turu] : "",
+    filtre.il ?? "",
+    filtre.ilce ?? "",
+    filtre.min_fiyat != null ? `Min ${para(filtre.min_fiyat)}` : "",
+    filtre.max_fiyat != null ? `Max ${para(filtre.max_fiyat)}` : "",
+    ...(filtre.oda_sayilari ?? []),
+    filtre.min_m2 != null ? `${filtre.min_m2}+ m²` : "",
+    filtre.max_bina_yasi != null ? `≤ ${filtre.max_bina_yasi} yaş` : "",
+    filtre.asansor ? "Asansör" : "",
+    filtre.otopark ? "Otopark" : "",
+    filtre.esyali ? "Eşyalı" : "",
+    filtre.site_icinde ? "Site içinde" : "",
+    filtre.krediye_uygun ? "Krediye uygun" : "",
+  ].filter(Boolean);
+
+  return (
+    <div>
+      {/* 1. ZILLOW FULL-BLEED ARCHITECTURAL HERO + AIRBNB FLOATING SEARCH PILL */}
+      {!aramaYapildi && (
+        <section className="relative overflow-hidden bg-metin">
+          <div className="relative flex min-h-[480px] sm:h-[470px] w-full items-center py-10 sm:py-0">
+            <Image
+              src={HERO_FOTOGRAF}
+              alt="Modern mimari konut dış görünümü"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-center"
+              unoptimized
+            />
+            {/* Zillow tarzı sol okunaklılık gradyanı */}
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/45 to-black/15"
+            />
+
+            <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
+              <div className="max-w-[700px]">
+                <h1 className="font-display text-[36px] sm:text-[52px] lg:text-[58px] font-extrabold leading-[1.06] tracking-[-0.03em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+                  Satılık. Kiralık.
+                  <br />
+                  Doğru Ev.
+                </h1>
+                <p className="mt-3 max-w-lg text-[15px] sm:text-[17px] font-medium text-white/90 drop-shadow-xs">
+                  Ankara&apos;nın seçkin konut, villa ve ticari portföyünü harita ve yapay zekâ danışmanıyla keşfedin.
+                </p>
+
+                {/* Airbnb + Zillow Yüzer Arama Kapsülü */}
+                <form
+                  onSubmit={heroAra}
+                  className="mt-6 flex flex-col gap-2 rounded-2xl bg-white p-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.24)] sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:p-2"
+                >
+                  {/* Segment 1: Konum */}
+                  <div className="flex-1 rounded-xl px-4 py-2 hover:bg-yuzey-alt sm:rounded-full transition-colors">
+                    <label
+                      htmlFor="hero-ilce"
+                      className="block text-[11px] font-bold uppercase tracking-[0.04em] text-metin"
+                    >
+                      Konum
+                    </label>
+                    <select
+                      id="hero-ilce"
+                      value={heroIlce}
+                      onChange={(e) => setHeroIlce(e.target.value)}
+                      className="mt-0.5 w-full bg-transparent text-[14px] font-medium text-metin-ikincil focus:outline-none cursor-pointer"
+                    >
+                      <option value="">Ankara — Tüm ilçeler</option>
+                      {ilceler.map((i) => (
+                        <option key={i} value={i}>
+                          {i}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="hidden h-8 w-px bg-cizgi-koyu sm:block" aria-hidden />
+
+                  {/* Segment 2: İşlem */}
+                  <div className="sm:w-44 rounded-xl px-4 py-2 hover:bg-yuzey-alt sm:rounded-full transition-colors">
+                    <label
+                      htmlFor="hero-islem"
+                      className="block text-[11px] font-bold uppercase tracking-[0.04em] text-metin"
+                    >
+                      İşlem türü
+                    </label>
+                    <select
+                      id="hero-islem"
+                      value={heroIslem}
+                      onChange={(e) => setHeroIslem(e.target.value)}
+                      className="mt-0.5 w-full bg-transparent text-[14px] font-medium text-metin-ikincil focus:outline-none cursor-pointer"
+                    >
+                      <option value="">Satılık &amp; Kiralık</option>
+                      <option value="satilik">Satılık</option>
+                      <option value="kiralik">Kiralık</option>
+                    </select>
+                  </div>
+
+                  <div className="hidden h-8 w-px bg-cizgi-koyu sm:block" aria-hidden />
+
+                  {/* Segment 3: Oda */}
+                  <div className="sm:w-36 rounded-xl px-4 py-2 hover:bg-yuzey-alt sm:rounded-full transition-colors">
+                    <label
+                      htmlFor="hero-oda"
+                      className="block text-[11px] font-bold uppercase tracking-[0.04em] text-metin"
+                    >
+                      Oda sayısı
+                    </label>
+                    <select
+                      id="hero-oda"
+                      value={heroOda}
+                      onChange={(e) => setHeroOda(e.target.value)}
+                      className="mt-0.5 w-full bg-transparent text-[14px] font-medium text-metin-ikincil focus:outline-none cursor-pointer"
+                    >
+                      <option value="">Tüm odalar</option>
+                      <option value="1+1">1+1</option>
+                      <option value="2+1">2+1</option>
+                      <option value="3+1">3+1</option>
+                      <option value="4+1">4+1</option>
+                    </select>
+                  </div>
+
+                  {/* Dairesel Arama Butonu (Airbnb 48x48 + Zillow Blue) */}
+                  <button
+                    type="submit"
+                    aria-label="İlanları ara"
+                    className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-marka-600 px-5 text-[14px] font-bold text-white shadow-sm hover:bg-marka-700 transition-colors sm:size-12 sm:rounded-full sm:px-0 cursor-pointer"
+                  >
+                    <Search className="size-5 stroke-[2.5]" />
+                    <span className="sm:hidden">İlanları Ara</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 2. AIRBNB KATEGORİ ŞERİDİ + FİLTRELER & HARİTA KONTROL ÇUBUĞU */}
+      <div className="sticky top-20 z-30 border-b border-cizgi bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+          {/* Yatay kategori ikon sekmeleri */}
+          <div className="kaydirma-gizle flex items-center gap-6 overflow-x-auto py-3">
+            {KATEGORILER.map(({ id, etiket, ikon: Ikon, parametre }) => {
+              const aktif = aktifKategori === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => kategoriSec(parametre)}
+                  className={`group relative flex shrink-0 flex-col items-center gap-1.5 pb-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
+                    aktif
+                      ? "text-metin"
+                      : "text-metin-silik hover:text-metin"
+                  }`}
+                >
+                  <Ikon
+                    className={`size-5 transition-transform group-hover:scale-105 ${
+                      aktif ? "stroke-[2.1] text-metin" : "stroke-[1.6]"
+                    }`}
+                  />
+                  <span className="whitespace-nowrap">{etiket}</span>
+                  <span
+                    aria-hidden
+                    className={`absolute inset-x-0 -bottom-3 h-[2px] rounded-full transition-opacity ${
+                      aktif ? "bg-metin opacity-100" : "bg-cizgi-koyu opacity-0 group-hover:opacity-100"
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Sağ aksiyonlar: Airbnb Filtreler kapsülü + Harita/Liste geçişi */}
+          <div className="flex shrink-0 items-center gap-2 py-2.5">
+            <button
+              type="button"
+              onClick={() => setModalAcik(true)}
+              className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-all cursor-pointer ${
+                filtreSayisi > 0
+                  ? "border-2 border-metin bg-yuzey-alt text-metin"
+                  : "border-cizgi-koyu bg-white text-metin hover:border-metin"
+              }`}
+            >
+              <SlidersHorizontal className="size-4" />
+              <span>Filtreler</span>
+              {filtreSayisi > 0 && (
+                <span className="rakam grid size-5 place-items-center rounded-full bg-metin text-[11px] font-bold text-white">
+                  {filtreSayisi}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setHaritaAcik((v) => !v);
+                document
+                  .getElementById("ilan-sonuclari")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className={`inline-flex h-10 items-center gap-2 rounded-full border px-3.5 sm:px-4 text-[13px] font-semibold transition-all cursor-pointer ${
+                haritaAcik
+                  ? "border-metin bg-metin text-white hover:bg-black"
+                  : "border-cizgi-koyu bg-white text-metin hover:border-metin"
+              }`}
+            >
+              {haritaAcik ? (
+                <>
+                  <LayoutGrid className="size-4" />
+                  <span className="hidden sm:inline">Izgara</span>
+                </>
+              ) : (
+                <>
+                  <MapIcon className="size-4" />
+                  <span className="hidden sm:inline">Harita</span>
+                </>
+              )}
+            </button>
+
+            <Link
+              href="/hesabim/taleplerim/yeni"
+              className="hidden sm:inline-flex h-10 items-center rounded-lg bg-marka-600 px-4 text-[13px] font-bold text-white hover:bg-marka-700 transition-colors"
+            >
+              Aramayı kaydet
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. İLAN SONUÇLARI VE HARİTA BÖLÜNMÜŞ GÖRÜNÜMÜ */}
+      <section
+        id="ilan-sonuclari"
+        aria-labelledby="ilan-sonuclari-baslik"
+        className="mx-auto max-w-[1440px] px-4 py-7 sm:px-6 lg:px-10"
+      >
+        {/* Sonuç başlığı, sıralama, aktif filtreler ve yazdırma çıktısı */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2
+              id="ilan-sonuclari-baslik"
+              className="font-display text-[20px] sm:text-[22px] font-bold tracking-[-0.02em] text-metin"
+            >
+              {aramaYapildi ? (
+                <>
+                  <span className="rakam">{toplam}</span> ilan bulundu
+                </>
+              ) : (
+                <>Ankara&apos;da öne çıkan ilanlar</>
+              )}
+            </h2>
+            <p className="mt-0.5 text-[13.5px] text-metin-silik">
+              {aramaYapildi
+                ? "Seçili kriterlere göre güncel portföy sonuçları"
+                : `Yayında toplam ${toplam} doğrulanmış satılık ve kiralık emlak`}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label className="sr-only" htmlFor="vitrin-sirala">
+              Sıralama
+            </label>
+            <select
+              id="vitrin-sirala"
+              value={filtre.siralama ?? "yeni"}
+              onChange={(e) => siralamaDegistir(e.target.value)}
+              className="min-h-10 rounded-full border border-cizgi-koyu bg-white px-4 py-2 text-[13px] font-semibold text-metin hover:border-metin focus:border-metin focus:outline-none cursor-pointer"
+            >
+              {SIRALAMA_SECENEKLERI.map((s) => (
+                <option key={s.deger} value={s.deger}>
+                  {s.etiket}
+                </option>
+              ))}
+            </select>
+
+            {toplam > 0 && (
+              <Link
+                href={ciktiYolu}
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-cizgi-koyu bg-white px-4 text-[13px] font-semibold text-metin hover:border-metin hover:bg-yuzey-alt transition-colors"
+              >
+                <Printer className="size-4 text-metin-silik" />
+                <span className="hidden sm:inline">Yazdır / PDF</span>
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* Aktif Filtre Çipleri */}
+        {aktifCipListesi.length > 0 && (
+          <div className="mb-6 flex flex-wrap items-center gap-2">
+            {aktifCipListesi.map((cip) => (
+              <span
+                key={cip}
+                className="inline-flex items-center rounded-full bg-yuzey-alt border border-cizgi-koyu px-3 py-1 text-[12.5px] font-semibold text-metin"
+              >
+                {cip}
+              </span>
+            ))}
+            <Link
+              href="/#ilan-sonuclari"
+              className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12.5px] font-semibold text-marka-600 hover:bg-marka-50 transition-colors"
+            >
+              <X className="size-3.5" />
+              Filtreleri temizle
+            </Link>
+          </div>
+        )}
+
+        {/* Sonuç Listesi veya Boş Durum */}
+        {ilanlar.length === 0 ? (
+          <div className="rounded-2xl border border-cizgi-koyu bg-white">
+            <BosDurum
+              baslik={
+                aramaYapildi
+                  ? "Kriterlerinize uygun ilan bulunamadı"
+                  : "Henüz yayında ilan bulunmuyor"
+              }
+              aciklama={
+                aramaYapildi
+                  ? "Fiyat aralığını veya ilçeyi esnetebilir ya da arama talebi bırakarak uygun ilan düştüğünde anında haberdar olabilirsiniz."
+                  : "Aradığınız emlağı tarif eden bir talep oluşturabilirsiniz."
+              }
+              eylem={
+                <div className="flex flex-wrap justify-center gap-3">
+                  {aramaYapildi && (
+                    <BagButon href="/" gorunum="ikincil">
+                      Tüm ilanları göster
+                    </BagButon>
+                  )}
+                  <BagButon href="/hesabim/taleplerim/yeni">
+                    Arama talebi oluştur
+                  </BagButon>
+                  <BagButon href="/ai-danisman" gorunum="koyu">
+                    AI danışmana sor
+                  </BagButon>
+                </div>
+              }
+            />
+          </div>
+        ) : haritaAcik ? (
+          /* Zillow + Airbnb Split View: Sol 2 sütun ilanlar + Sağ yapışkan harita */
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_44%] items-start">
+            <div>
+              <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2">
+                {ilanlar.map((ilan) => (
+                  <IlanKarti
+                    key={ilan.id}
+                    ilan={ilan}
+                    favori={favoriSet.has(ilan.id)}
+                    vurgulu={vurguluId === ilan.id}
+                    onHover={setVurguluId}
+                  />
+                ))}
+              </div>
+              {sayfalama}
+            </div>
+            <div className="lg:sticky lg:top-[164px] h-[380px] lg:h-[calc(100dvh-188px)] lg:min-h-[540px] order-first lg:order-none">
+              <AnkaraHaritasi
+                ilanlar={ilanlar}
+                vurguluId={vurguluId}
+                onPinHover={setVurguluId}
+              />
+            </div>
+          </div>
+        ) : (
+          /* Airbnb Ferah 4 Sütunlu Kart Izgarası */
+          <div>
+            <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {ilanlar.map((ilan) => (
+                <IlanKarti
+                  key={ilan.id}
+                  ilan={ilan}
+                  favori={favoriSet.has(ilan.id)}
+                  onHover={setVurguluId}
+                />
+              ))}
+            </div>
+            {sayfalama}
+          </div>
+        )}
+      </section>
+
+      {/* 4. ZILLOW TANITIM BANDI + BUYABILITY HESAPLAYICI + 3 SÜTUN AKSİYON KARTLARI */}
+      {!aramaYapildi && (
+        <>
+          {/* Zillow "New tools. Your way home." karşılığı: AI Danışman & Eşleştirme Bandı */}
+          <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-10">
+            <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-yuzey-alt px-6 py-8 sm:px-10 sm:py-10 lg:flex-row lg:items-center">
+              <div className="max-w-2xl">
+                <p className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.06em] text-marka-600">
+                  <Sparkles className="size-3.5" />
+                  Yapay Zekâ Destekli Portföy Eşleştirme
+                </p>
+                <h2 className="mt-2 font-display text-[26px] sm:text-[34px] font-extrabold leading-tight tracking-[-0.03em] text-metin">
+                  Yeni nesil arama.{" "}
+                  <span className="text-marka-600">Size özel eşleştirme.</span>
+                </h2>
+                <p className="mt-2 text-[15px] text-metin-ikincil leading-relaxed">
+                  Aradığınız ev portföyde henüz yoksa AI danışmanımıza kriterlerinizi anlatın; uygun ilan eklendiği anda eşleşme skoruyla ilk size haber verelim.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 shrink-0">
+                <Link
+                  href="/ai-danisman"
+                  className="inline-flex h-12 items-center gap-2 rounded-xl bg-marka-600 px-6 text-[14px] font-bold text-white hover:bg-marka-700 transition-colors"
+                >
+                  AI Danışman ile Görüş
+                  <ArrowRight className="size-4" />
+                </Link>
+                <Link
+                  href="/hesabim/taleplerim/yeni"
+                  className="inline-flex h-12 items-center rounded-xl border border-cizgi-koyu bg-white px-5 text-[14px] font-semibold text-metin hover:border-metin transition-colors"
+                >
+                  Talep Bırak
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          {/* Zillow BuyAbility Bölünmüş Konut Kredisi & Bütçe Bölümü */}
+          <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10">
+            <div className="mb-6">
+              <h2 className="font-display text-[22px] sm:text-[26px] font-extrabold tracking-[-0.02em] text-metin">
+                Bütçenize uygun evleri kolayca hesaplayın
+              </h2>
+              <p className="mt-1 text-[14px] text-metin-silik">
+                Peşinat ve vade seçerek tahmini aylık taksit tutarını anında görün, bütçenize uyan krediye uygun ilanlara geçin.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[440px_minmax(0,1fr)] items-start">
+              <KrediHesaplayici />
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {ilanlar
+                  .filter((i) => i.islem_turu === "satilik")
+                  .sort((a, b) => Number(/^deneme/i.test(a.baslik)) - Number(/^deneme/i.test(b.baslik)))
+                  .slice(0, 2)
+                  .map((ilan) => (
+                    <IlanKarti
+                      key={`kredi-${ilan.id}`}
+                      ilan={ilan}
+                      favori={favoriSet.has(ilan.id)}
+                    />
+                  ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Zillow 3 Sütunlu "Satın Al / Kirala / İlan Ver" Kart Şeridi */}
+          <section className="border-t border-cizgi bg-yuzey-alt py-14 mt-4">
+            <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                {[
+                  {
+                    ikon: Home,
+                    baslik: "Ev satın alın",
+                    aciklama:
+                      "Çankaya, Gölbaşı, Etimesgut ve Yenimahalle'de krediye uygun, tapusu doğrulanmış satılık konut ve villaları inceleyin.",
+                    cta: "Satılık ilanları keşfet",
+                    href: "/?islem=satilik#ilan-sonuclari",
+                  },
+                  {
+                    ikon: KeyRound,
+                    baslik: "Ev kiralayın",
+                    aciklama:
+                      "Eşyalı stüdyolardan bahçe katı aile dairelerine kadar güncel kiralık portföyde gün bazında hemen randevu oluşturun.",
+                    cta: "Kiralık ilanları gör",
+                    href: "/?islem=kiralik#ilan-sonuclari",
+                  },
+                  {
+                    ikon: Building2,
+                    baslik: "Mülkünüzü ilan verin",
+                    aciklama:
+                      "Satmak veya kiralamak istediğiniz mülkü birkaç dakikada iletin; danışmanlarımız onaylayıp potansiyel alıcılarla eşleştirsin.",
+                    cta: "Yeni ilan oluştur",
+                    href: "/hesabim/ilanlarim/yeni",
+                  },
+                ].map(({ ikon: Ikon, baslik, aciklama, cta, href }) => (
+                  <div
+                    key={baslik}
+                    className="flex flex-col items-center rounded-2xl border border-cizgi bg-white p-8 text-center shadow-[0_2px_19px_-4px_rgba(1,1,63,0.1)]"
+                  >
+                    <div className="grid size-14 place-items-center rounded-2xl bg-marka-50 text-marka-600">
+                      <Ikon className="size-7 stroke-[1.75]" />
+                    </div>
+                    <h3 className="mt-5 font-display text-[20px] font-extrabold tracking-[-0.02em] text-metin">
+                      {baslik}
+                    </h3>
+                    <p className="mt-2.5 flex-1 text-[14px] leading-relaxed text-metin-ikincil">
+                      {aciklama}
+                    </p>
+                    <Link
+                      href={href}
+                      className="mt-6 inline-flex h-11 items-center justify-center rounded-xl border border-marka-600 px-5 text-[14px] font-bold text-marka-600 hover:bg-marka-50 transition-colors"
+                    >
+                      {cta}
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* Airbnb Filtreler Modalı */}
+      <FiltreModal
+        acik={modalAcik}
+        kapat={() => setModalAcik(false)}
+        filtre={filtre}
+        iller={iller}
+        ilceler={ilceler}
+        toplamSonuc={toplam}
+      />
+    </div>
+  );
+}

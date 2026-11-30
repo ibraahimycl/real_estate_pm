@@ -27,17 +27,24 @@ export default async function PanelAnaSayfa() {
   ]);
 
   const eksikListesi = (eksikler as KarsilanamayanTalep[]).slice(0, 4);
+  const takip = [
+    { href: "/panel/randevular", etiket: "Yanıt bekleyen randevular", adet: ozet.bekleyenRandevu },
+    { href: "/panel/talepler", etiket: "Aktif müşteri talepleri", adet: ozet.aktifTalep },
+    { href: "/panel/mesajlar", etiket: "Okunmamış AI mesajları", adet: ozet.okunmamisMesaj },
+    { href: "/panel/talep-analizi", etiket: "Sonuçsuz aramalar", adet: ozet.karsilanamayanArama },
+  ];
 
   return (
     <>
       <SayfaBasligi
         baslik="Genel Bakış"
-        aciklama={
-          ofis
-            ? `${ofis.unvan} · son 6 aylık performans özeti`
-            : "Son 6 aylık performans özeti"
+        aciklama={ofis?.unvan}
+        eylem={
+          <>
+            <BagButon href="/panel/musteriler/yeni" gorunum="ikincil">Yeni müşteri</BagButon>
+            <BagButon href="/panel/emlaklar/yeni">Yeni ilan</BagButon>
+          </>
         }
-        eylem={<BagButon href="/panel/emlaklar/yeni">Yeni İlan</BagButon>}
       />
 
       {!ofis && (
@@ -52,7 +59,27 @@ export default async function PanelAnaSayfa() {
         </div>
       )}
 
-      {/* KPI kartları */}
+      <Kart className="mb-6">
+        <KartBaslik baslik="Günlük takip" />
+        <ul className="divide-y divide-cizgi">
+          {takip.map(({ href, etiket, adet }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="flex min-h-11 items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-yuzey-alt sm:px-5"
+              >
+                <span className="font-medium">{etiket}</span>
+                <span className="flex shrink-0 items-center gap-3">
+                  <span className="rakam font-semibold">{sayi(adet)}</span>
+                  <span aria-hidden="true" className="text-marka-700">→</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Kart>
+
+      <h2 className="mb-3 text-lg font-semibold text-metin">Aylık göstergeler</h2>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiKarti
           etiket="Aktif portföy"
@@ -80,30 +107,6 @@ export default async function PanelAnaSayfa() {
           }
           farkEtiketi="TL, geçen aya göre"
           dipnot="Komisyon geliri"
-        />
-      </div>
-
-      {/* İkincil göstergeler */}
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiKarti
-          etiket="Yanıt bekleyen randevu"
-          deger={sayi(ozet.bekleyenRandevu)}
-          dipnot={<Link href="/panel/randevular" className="hover:text-marka-600">Randevulara git →</Link>}
-        />
-        <KpiKarti
-          etiket="Aktif müşteri talebi"
-          deger={sayi(ozet.aktifTalep)}
-          dipnot={<Link href="/panel/talepler" className="hover:text-marka-600">Taleplere git →</Link>}
-        />
-        <KpiKarti
-          etiket="Okunmamış AI mesajı"
-          deger={sayi(ozet.okunmamisMesaj)}
-          dipnot={<Link href="/panel/mesajlar" className="hover:text-marka-600">Mesajlara git →</Link>}
-        />
-        <KpiKarti
-          etiket="Sonuçsuz arama"
-          deger={sayi(ozet.karsilanamayanArama)}
-          dipnot={<Link href="/panel/talep-analizi" className="hover:text-marka-600">Talep analizine git →</Link>}
         />
       </div>
 

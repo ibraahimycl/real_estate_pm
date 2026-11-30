@@ -1,12 +1,20 @@
 import type { ReactNode } from "react";
 
-/** Dar ekranlarda yatay kayan tablo sarmalayıcısı. */
 export function TabloSarmal({ children }: { children: ReactNode }) {
-  return <div className="overflow-x-auto">{children}</div>;
+  return (
+    <div
+      className="overflow-x-auto focus-visible:outline-offset-[-2px]"
+      tabIndex={0}
+      role="region"
+      aria-label="Veri tablosu"
+    >
+      {children}
+    </div>
+  );
 }
 
 export function Tablo({ children }: { children: ReactNode }) {
-  return <table className="w-full text-sm border-collapse">{children}</table>;
+  return <table className="w-full text-[14px] border-collapse">{children}</table>;
 }
 
 export function Th({
@@ -18,7 +26,8 @@ export function Th({
 }) {
   return (
     <th
-      className={`px-4 py-2.5 font-medium text-xs uppercase tracking-wide text-metin-silik border-b border-cizgi whitespace-nowrap ${
+      scope="col"
+      className={`px-4 py-3 bg-yuzey-alt font-semibold text-[12px] uppercase tracking-[0.04em] text-metin-silik border-b border-cizgi whitespace-nowrap ${
         sagaYasli ? "text-right" : "text-left"
       }`}
     >
@@ -38,7 +47,7 @@ export function Td({
 }) {
   return (
     <td
-      className={`px-4 py-3 border-b border-cizgi align-middle ${
+      className={`px-4 py-3.5 border-b border-cizgi align-middle ${
         sagaYasli ? "text-right" : ""
       } ${className}`}
     >
@@ -48,5 +57,9 @@ export function Td({
 }
 
 export function Tr({ children }: { children: ReactNode }) {
-  return <tr className="hover:bg-yuzey-alt/60 transition-colors">{children}</tr>;
+  return (
+    <tr className="hover:bg-yuzey-alt/70 focus-within:bg-yuzey-alt/70 transition-colors">
+      {children}
+    </tr>
+  );
 }

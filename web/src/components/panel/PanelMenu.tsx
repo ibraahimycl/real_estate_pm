@@ -9,34 +9,59 @@ export type MenuGrubu = { baslik: string; ogeler: MenuOgesi[] };
 export function PanelMenu({ gruplar }: { gruplar: MenuGrubu[] }) {
   const simdikiYol = usePathname();
 
+  const aktifYol = gruplar
+    .flatMap((grup) => grup.ogeler)
+    .filter(
+      ({ yol }) =>
+        simdikiYol === yol ||
+        (yol !== "/panel" &&
+          yol !== "/hesabim" &&
+          simdikiYol.startsWith(`${yol}/`)),
+    )
+    .sort((a, b) => b.yol.length - a.yol.length)[0]?.yol;
+
   return (
-    <nav className="space-y-6">
+    <nav aria-label="Çalışma alanı" className="space-y-5">
       {gruplar.map((grup) => (
         <div key={grup.baslik}>
-          <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-metin-silik">
+          <p className="px-3 mb-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-metin-silik">
             {grup.baslik}
           </p>
           <ul className="space-y-0.5">
             {grup.ogeler.map((oge) => {
-              // /panel yalnızca tam eşleşmede aktif; diğerleri alt yollarda da.
-              const aktif =
-                oge.yol === "/panel"
-                  ? simdikiYol === "/panel"
-                  : simdikiYol.startsWith(oge.yol);
+              const aktif = oge.yol === aktifYol;
               return (
                 <li key={oge.yol}>
                   <Link
                     href={oge.yol}
-                    aria-current={aktif ? "page" : undefined}
-                    className={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
+                    aria-current={
                       aktif
-                        ? "bg-marka-50 text-marka-700 font-medium"
+                        ? simdikiYol === oge.yol
+                          ? "page"
+                          : "location"
+                        : undefined
+                    }
+                    onClick={(event) => {
+                      if (
+                        event.metaKey ||
+                        event.ctrlKey ||
+                        event.shiftKey ||
+                        event.altKey
+                      )
+                        return;
+                      const menu = event.currentTarget.closest("details");
+                      menu?.removeAttribute("open");
+                      menu?.querySelector("summary")?.focus();
+                    }}
+                    className={`flex items-center justify-between gap-2 min-h-10 rounded-xl px-3 py-2 text-[14px] transition-colors ${
+                      aktif
+                        ? "bg-marka-50 text-marka-600 font-semibold"
                         : "text-metin-ikincil hover:bg-yuzey-alt hover:text-metin"
                     }`}
                   >
                     <span>{oge.etiket}</span>
                     {oge.rozet !== undefined && oge.rozet > 0 && (
-                      <span className="rakam shrink-0 rounded-full bg-vurgu-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      <span className="rakam shrink-0 rounded-full bg-marka-600 px-2 py-0.5 text-[11px] font-bold text-white">
                         {oge.rozet}
                       </span>
                     )}

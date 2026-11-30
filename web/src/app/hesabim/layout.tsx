@@ -4,15 +4,10 @@ import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { isyeriGetir } from "@/modules/isyeri/queries";
 import { Marka } from "@/components/Marka";
 import { CikisButonu } from "@/components/CikisButonu";
+import { MobilAltBar } from "@/components/MobilAltBar";
 import { PanelMenu, type MenuGrubu } from "@/components/panel/PanelMenu";
 import { BagButon } from "@/components/ui/Buton";
 
-/**
- * Müşteri hesabı kabuğu.
- * "İlanlarım", e-postası ilanın sahibiyle eşleşen kullanıcılar için
- * görünür; bu kullanıcılar ilanlarını DEĞİŞTİREMEZ, yalnızca etkileşim
- * rakamlarını görür.
- */
 export default async function HesabimLayout({
   children,
 }: LayoutProps<"/hesabim">) {
@@ -68,12 +63,21 @@ export default async function HesabimLayout({
     },
   ];
 
+  const basHarfler = `${profil.ad.charAt(0)}${profil.soyad.charAt(0)}`.toUpperCase();
+
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-cizgi bg-yuzey yazdirma-gizle">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
+    <div className="flex min-h-dvh flex-col bg-zemin">
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-metin focus:px-4 focus:py-2 focus:text-white yazdirma-gizle"
+        href="#ana-icerik"
+      >
+        İçeriğe geç
+      </a>
+
+      <header className="sticky top-0 z-40 h-20 border-b border-cizgi bg-white/95 backdrop-blur-md yazdirma-gizle">
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
           <Marka unvan={ofis?.unvan} />
-          <div className="ml-auto flex items-center gap-3">
+          <div className="flex items-center gap-3">
             {emlakciMi(profil) && (
               <BagButon href="/panel" gorunum="ikincil" boyut="sm">
                 Yönetim paneli
@@ -81,7 +85,7 @@ export default async function HesabimLayout({
             )}
             <Link
               href="/"
-              className="text-sm text-metin-ikincil hover:text-marka-600"
+              className="rounded-full px-3.5 py-2 text-[14px] font-semibold text-metin hover:bg-yuzey-alt transition-colors"
             >
               İlanlar
             </Link>
@@ -90,27 +94,39 @@ export default async function HesabimLayout({
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
-        <aside className="hidden w-60 shrink-0 lg:block yazdirma-gizle">
-          <div className="mb-4 rounded-kart border border-cizgi bg-yuzey p-4">
-            <p className="font-medium text-metin">
-              {profil.ad} {profil.soyad}
-            </p>
-            <p className="truncate text-xs text-metin-silik">{profil.eposta}</p>
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-8 px-4 py-8 pb-24 sm:px-6 lg:flex-row lg:px-10 lg:pb-10">
+        <aside className="hidden w-64 shrink-0 lg:block yazdirma-gizle">
+          <div className="mb-5 flex items-center gap-3 rounded-2xl border border-cizgi-koyu bg-white p-4">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-metin text-[13px] font-bold text-white">
+              {basHarfler}
+            </span>
+            <div className="min-w-0">
+              <p className="font-semibold text-metin truncate">
+                {profil.ad} {profil.soyad}
+              </p>
+              <p className="truncate text-[12px] text-metin-silik">
+                {profil.eposta}
+              </p>
+            </div>
           </div>
           <PanelMenu gruplar={gruplar} />
         </aside>
 
-        <div className="lg:hidden">
-          <div className="mb-4 overflow-x-auto rounded-kart border border-cizgi bg-yuzey p-2">
-            <div className="min-w-max">
-              <PanelMenu gruplar={gruplar} />
-            </div>
+        <details className="rounded-xl border border-cizgi-koyu bg-white px-4 lg:hidden yazdirma-gizle">
+          <summary className="cursor-pointer py-3.5 text-[14px] font-semibold text-metin">
+            Hesap menüsü
+          </summary>
+          <div className="pb-4">
+            <PanelMenu gruplar={gruplar} />
           </div>
-        </div>
+        </details>
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main id="ana-icerik" tabIndex={-1} className="min-w-0 flex-1">
+          {children}
+        </main>
       </div>
+
+      <MobilAltBar girisli />
     </div>
   );
 }

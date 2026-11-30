@@ -19,6 +19,27 @@ import {
 } from "@/modules/ortak/sonuc";
 import type { OdaSayisi, TalepDurumu } from "@/types/database";
 
+type TalepFormDurumu = EylemSonucu & { deneme?: number; girisler?: FormData };
+
+function talepFormHatasi(
+  sonuc: EylemSonucu,
+  form: FormData,
+  onceki: TalepFormDurumu,
+): TalepFormDurumu {
+  const girisler = new FormData();
+  const alanlar = [
+    "ad_soyad", "telefon", "eposta", "islem_turu", "emlak_turu", "il", "ilce",
+    "min_fiyat", "max_fiyat", "oda", "oda_n", "salon_n", "min_m2", "max_bina_yasi",
+    "asansor_sart", "otopark_sart", "esyali_sart", "notlar", "bildirim_izni",
+  ];
+  for (const alan of alanlar) {
+    for (const deger of form.getAll(alan)) {
+      if (typeof deger === "string") girisler.append(alan, deger);
+    }
+  }
+  return { ...sonuc, deneme: (onceki.deneme ?? 0) + 1, girisler };
+}
+
 function formdanOku(form: FormData) {
   const odalar = form.getAll("oda").filter((o) => typeof o === "string") as string[];
   // Kutucuklarda olmayan kombinasyon elle yazılmış olabilir (örn. 7+3).
@@ -46,11 +67,11 @@ function formdanOku(form: FormData) {
 }
 
 export async function talepOlustur(
-  _oncekiDurum: EylemSonucu,
+  oncekiDurum: TalepFormDurumu,
   form: FormData,
-): Promise<EylemSonucu> {
+): Promise<TalepFormDurumu> {
   const sonuc = formdanOku(form);
-  if (!sonuc.success) return zodHatalari(sonuc.error);
+  if (!sonuc.success) return talepFormHatasi(zodHatalari(sonuc.error), form, oncekiDurum);
 
   const profil = await oturumProfili();
 
@@ -62,7 +83,7 @@ export async function talepOlustur(
     kaynak: profil ? "web" : "web",
   });
 
-  if (error) return dbHatasi(error);
+  if (error) return talepFormHatasi(dbHatasi(error), form, oncekiDurum);
 
   revalidatePath("/panel/talepler");
   revalidatePath("/hesabim/taleplerim");
@@ -77,25 +98,32 @@ export async function talepOlustur(
 
 /** Emlakçının müşteri adına talep açması. */
 export async function talepOlusturDanisman(
-  _oncekiDurum: EylemSonucu,
+  oncekiDurum: TalepFormDurumu,
   form: FormData,
-): Promise<EylemSonucu> {
+): Promise<TalepFormDurumu> {
   await gerektirEmlakci();
 
+  const profilId = metin(form, "profil_id");
+  if (!profilId) {
+    return talepFormHatasi({ basarili: false, mesaj: "Müşteri kaydı seçilmedi." }, form, oncekiDurum);
+  }
+
   const sonuc = formdanOku(form);
-  if (!sonuc.success) return zodHatalari(sonuc.error);
+  if (!sonuc.success) return talepFormHatasi(zodHatalari(sonuc.error), form, oncekiDurum);
 
   const supabase = await sunucuIstemcisi();
-  const { error } = await supabase.from("talepler").insert({
+  const { data, error } = await supabase.from("talepler").insert({
     ...sonuc.data,
-    profil_id: metin(form, "profil_id"),
+    profil_id: profilId,
     kaynak: "emlakci",
-  });
+  }).select("id").single();
 
-  if (error) return dbHatasi(error);
+  if (error) return talepFormHatasi(dbHatasi(error), form, oncekiDurum);
 
   revalidatePath("/panel/talepler");
-  redirect("/panel/talepler?kayit=eklendi");
+  revalidatePath(`/panel/musteriler/${profilId}`);
+  revalidatePath("/hesabim/taleplerim");
+  redirect(`/panel/talepler/${data.id}?kayit=eklendi`);
 }
 
 export async function talepDurumGuncelle(

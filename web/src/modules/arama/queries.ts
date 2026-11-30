@@ -3,15 +3,16 @@ import "server-only";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { yoneticiIstemcisi } from "@/lib/supabase/admin";
 import type { IlanPublic } from "@/types/database";
-import type { AramaFiltresi } from "./schema";
+import { butceGecerli, type AramaFiltresi } from "./schema";
 
-export const SAYFA_BOYUTU = 9;
+export const SAYFA_BOYUTU = 12;
 
 export type AramaSonucu = {
   ilanlar: IlanPublic[];
   toplam: number;
   sayfa: number;
   sayfaSayisi: number;
+  hata?: "butce" | "baglanti";
 };
 
 /**
@@ -56,10 +57,14 @@ function filtreleriUygula(
 export async function ilanlariAra(
   filtre: AramaFiltresi,
 ): Promise<AramaSonucu> {
-  const supabase = await sunucuIstemcisi();
   const sayfa = filtre.sayfa ?? 1;
-  const baslangic = (sayfa - 1) * SAYFA_BOYUTU;
+  const bos = { ilanlar: [], toplam: 0, sayfa, sayfaSayisi: 1 };
+  if (!butceGecerli(filtre)) {
+    return { ...bos, hata: "butce" };
+  }
 
+  const supabase = await sunucuIstemcisi();
+  const baslangic = (sayfa - 1) * SAYFA_BOYUTU;
   const sorgu = filtreleriUygula(
     supabase
       .from("ilanlar_public")
@@ -68,7 +73,10 @@ export async function ilanlariAra(
     filtre,
   );
 
-  const { data, count } = await sorgu;
+  const { data, count, error } = await sorgu;
+  if (error) {
+    return { ...bos, hata: "baglanti" };
+  }
   const toplam = count ?? 0;
 
   return {

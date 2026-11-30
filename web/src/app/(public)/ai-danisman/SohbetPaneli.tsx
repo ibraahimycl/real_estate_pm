@@ -1,22 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Buton } from "@/components/ui/Buton";
+import { Send, Sparkles } from "lucide-react";
 import { Uyari } from "@/components/ui/Uyari";
 
 type Mesaj = { rol: "user" | "assistant"; icerik: string };
 
-// Bölme için global, sınama için global OLMAYAN iki ayrı desen:
-// global bir regex'te .test() çağırmak lastIndex'i ilerletir ve ardışık
-// çağrılarda dönüşümlü yanlış sonuç verir.
 const ILAN_YOLU_BOL = /(\/ilan\/[0-9a-fA-F-]{36})/g;
 const ILAN_YOLU_SINA = /^\/ilan\/[0-9a-fA-F-]{36}$/;
 
-/**
- * Danışmanın yanıtındaki ham "/ilan/<id>" yollarını tıklanabilir bağlantıya
- * çevirir. Markdown ayrıştırıcısı eklemek yerine yalnızca bu desen işlenir —
- * modele de markdown yazmaması söylendiği için fazlası gereksiz.
- */
 function MetinParcalari({ metin }: { metin: string }) {
   return (
     <>
@@ -25,9 +17,9 @@ function MetinParcalari({ metin }: { metin: string }) {
           <a
             key={i}
             href={parca}
-            className="font-medium underline underline-offset-2"
+            className="font-semibold text-marka-600 underline underline-offset-2"
           >
-            İlanı aç
+            İlanı incele →
           </a>
         ) : (
           <span key={i}>{parca}</span>
@@ -39,11 +31,11 @@ function MetinParcalari({ metin }: { metin: string }) {
 
 function acilisMesaji(unvan: string): Mesaj {
   return {
-  rol: "assistant",
-  icerik:
-    `Merhaba, ${unvan}'a hoş geldiniz. Ben ofisin yapay zekâ danışmanıyım. ` +
-    "Aradığınız evi veya iş yerini anlatın; portföyümüzde uygun kayıt varsa hemen söyleyeyim. " +
-    "Bulamazsak, isterseniz kriterlerinizi kaydedip uygun ilan düştüğünde size haber verelim.",
+    rol: "assistant",
+    icerik:
+      `Merhaba, ${unvan}'a hoş geldiniz. Ben ofisin yapay zekâ danışmanıyım. ` +
+      "Aradığınız evi veya iş yerini anlatın; portföyümüzde uygun kayıt varsa hemen söyleyeyim. " +
+      "Bulamazsak, isterseniz kriterlerinizi kaydedip uygun ilan düştüğünde size haber verelim.",
   };
 }
 
@@ -105,37 +97,40 @@ export function SohbetPaneli({
   }
 
   return (
-    <div className="flex h-[min(42rem,75dvh)] flex-col overflow-hidden rounded-kart border border-cizgi bg-yuzey">
-      {/* Başlık çubuğu */}
-      <div className="flex items-center gap-3 border-b border-cizgi px-5 py-3.5">
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-marka-600 text-sm font-bold text-white">
-          AI
+    <div className="flex h-[min(42rem,72dvh)] flex-col overflow-hidden rounded-2xl border border-cizgi-koyu bg-white shadow-[0_2px_19px_-4px_rgba(1,1,63,0.08)]">
+      {/* Üst Başlık */}
+      <div className="flex items-center gap-3 border-b border-cizgi px-5 py-4">
+        <span className="grid size-10 place-items-center rounded-full bg-marka-600 text-white">
+          <Sparkles className="size-4.5" />
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-metin">AI Emlak Danışmanı</p>
-          <p className="text-xs text-metin-silik">
-            {aiAktif ? "Çevrim içi" : "Kural tabanlı mod"}
+          <p className="font-display text-[15px] font-bold text-metin">
+            AI Emlak Danışmanı
+          </p>
+          <p className="flex items-center gap-1.5 text-[12px] text-metin-silik">
+            <span className="size-2 rounded-full bg-basari-600" />
+            {aiAktif ? "Çevrim içi · Canlı portföye bağlı" : "Kural tabanlı portföy modu"}
           </p>
         </div>
         {talepKaydedildi && (
-          <span className="ml-auto rounded-full bg-basari-100 px-2.5 py-1 text-xs font-medium text-basari-600">
+          <span className="ml-auto rounded-full bg-basari-100 px-3 py-1 text-[12px] font-semibold text-basari-600">
             Talebiniz kaydedildi
           </span>
         )}
       </div>
 
-      {/* Mesajlar */}
-      <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+      {/* Mesaj Alanı */}
+      <div className="flex-1 space-y-3.5 overflow-y-auto px-5 py-5">
         {mesajlar.map((m, i) => (
           <div
             key={i}
             className={`flex ${m.rol === "user" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+              className={`max-w-[82%] whitespace-pre-line rounded-2xl px-4 py-3 text-[14px] leading-relaxed ${
                 m.rol === "user"
                   ? "rounded-br-sm bg-marka-600 text-white"
-                  : "rounded-bl-sm bg-yuzey-alt text-metin"
+                  : "rounded-bl-sm bg-yuzey-alt text-metin border border-cizgi"
               }`}
             >
               {m.rol === "assistant" ? (
@@ -149,12 +144,12 @@ export function SohbetPaneli({
 
         {bekliyor && (
           <div className="flex justify-start">
-            <div className="rounded-2xl rounded-bl-sm bg-yuzey-alt px-4 py-3">
-              <span className="flex gap-1" aria-label="Danışman yazıyor">
+            <div className="rounded-2xl rounded-bl-sm bg-yuzey-alt border border-cizgi px-4 py-3">
+              <span className="flex gap-1.5" aria-label="Danışman yazıyor">
                 {[0, 150, 300].map((g) => (
                   <span
                     key={g}
-                    className="h-1.5 w-1.5 animate-bounce rounded-full bg-metin-silik"
+                    className="size-1.5 animate-bounce rounded-full bg-metin-silik"
                     style={{ animationDelay: `${g}ms` }}
                   />
                 ))}
@@ -167,14 +162,16 @@ export function SohbetPaneli({
 
         {mesajlar.length === 1 && (
           <div className="pt-2">
-            <p className="mb-2 text-xs text-metin-silik">Örnek sorular:</p>
+            <p className="mb-2.5 text-[12px] font-semibold text-metin-silik">
+              Hızlı başlangıç soruları
+            </p>
             <div className="flex flex-wrap gap-2">
               {ORNEK_SORULAR.map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => gonder(s)}
-                  className="rounded-full border border-cizgi-koyu px-3 py-1.5 text-xs text-metin-ikincil transition-colors hover:border-marka-300 hover:bg-marka-50 hover:text-marka-700"
+                  className="rounded-full border border-cizgi-koyu bg-white px-3.5 py-2 text-[13px] font-medium text-metin hover:border-metin hover:bg-yuzey-alt transition-colors cursor-pointer"
                 >
                   {s}
                 </button>
@@ -186,26 +183,32 @@ export function SohbetPaneli({
         <div ref={sonRef} />
       </div>
 
-      {/* Giriş */}
+      {/* Mesaj Giriş Çubuğu */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           gonder(girdi);
         }}
-        className="flex gap-2 border-t border-cizgi p-3"
+        className="flex items-center gap-2 border-t border-cizgi bg-white p-3.5"
       >
         <input
           value={girdi}
           onChange={(e) => setGirdi(e.target.value)}
-          placeholder="Nasıl bir yer arıyorsunuz?"
+          placeholder="Örn: Çankaya'da 3+1 kiralık, asansörlü daire arıyorum…"
           maxLength={1000}
           disabled={bekliyor}
           aria-label="Mesajınız"
-          className="flex-1 rounded-lg border border-cizgi-koyu bg-yuzey px-3 py-2 text-sm text-metin placeholder:text-metin-silik focus:border-marka-500 disabled:bg-yuzey-alt"
+          className="h-11 flex-1 rounded-full border border-[#b0b0b0] bg-white px-4 text-[14px] text-metin placeholder:text-metin-silik focus:border-metin focus:outline-none disabled:bg-yuzey-alt"
         />
-        <Buton type="submit" disabled={bekliyor || girdi.trim() === ""}>
-          Gönder
-        </Buton>
+        <button
+          type="submit"
+          disabled={bekliyor || girdi.trim() === ""}
+          aria-label="Gönder"
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-marka-600 px-5 text-[14px] font-semibold text-white hover:bg-marka-700 disabled:bg-pasif-zemin disabled:text-pasif-metin transition-colors cursor-pointer"
+        >
+          <Send className="size-4" />
+          <span className="hidden sm:inline">Gönder</span>
+        </button>
       </form>
     </div>
   );

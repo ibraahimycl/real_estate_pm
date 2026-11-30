@@ -4,11 +4,11 @@ type Ton = "notr" | "marka" | "basari" | "uyari" | "hata" | "vurgu";
 
 const tonlar: Record<Ton, string> = {
   notr: "bg-yuzey-alt text-metin-ikincil border-cizgi-koyu",
-  marka: "bg-marka-50 text-marka-700 border-marka-100",
+  marka: "bg-marka-50 text-marka-600 border-marka-100",
   basari: "bg-basari-100 text-basari-600 border-basari-100",
   uyari: "bg-uyari-100 text-uyari-600 border-uyari-100",
   hata: "bg-hata-100 text-hata-600 border-hata-100",
-  vurgu: "bg-vurgu-100 text-vurgu-600 border-vurgu-100",
+  vurgu: "bg-metin text-white border-metin",
 };
 
 export function Rozet({
@@ -20,7 +20,7 @@ export function Rozet({
 }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${tonlar[ton]}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[12px] font-semibold tracking-[-0.01em] ${tonlar[ton]}`}
     >
       {children}
     </span>
@@ -45,7 +45,7 @@ export function durumTonu(durum: string): Ton {
       return "notr";
     case "talep":
     case "taslak":
-      return "vurgu";
+      return "uyari";
     default:
       return "notr";
   }

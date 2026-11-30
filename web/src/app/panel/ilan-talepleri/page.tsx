@@ -8,6 +8,7 @@ import { BosDurum } from "@/components/ui/BosDurum";
 import { IlanTalebiEylemleri } from "./IlanTalebiEylemleri";
 import { EMLAK_TURU, ISINMA_TURU, ISLEM_TURU } from "@/lib/etiketler";
 import { kat, para, tarih, telefon } from "@/lib/bicim";
+import { tekFotoCoz } from "@/lib/fotograf";
 
 export const metadata: Metadata = { title: "İlan Talepleri" };
 
@@ -40,7 +41,7 @@ export default async function IlanTalepleriSayfasi() {
               ilan.krediye_uygun && "Krediye uygun",
             ].filter(Boolean) as string[];
 
-            const kapak = ilan.fotograflar[0]?.url;
+            const kapak = tekFotoCoz(ilan.fotograflar[0]?.url, ilan.id, ilan.emlak_turu, 0);
 
             return (
               <Kart key={ilan.id}>

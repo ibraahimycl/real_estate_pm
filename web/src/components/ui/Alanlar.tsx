@@ -1,17 +1,19 @@
-import type { ComponentProps, ReactNode } from "react";
+import { cloneElement, isValidElement, type ComponentProps, type ReactNode } from "react";
 
 const temelAlan =
-  "w-full rounded-lg border bg-yuzey px-3 py-2 text-sm text-metin " +
-  "placeholder:text-metin-silik transition-colors " +
-  "disabled:bg-yuzey-alt disabled:text-metin-silik";
+  "min-h-11 rounded-lg border bg-white px-3.5 py-2.5 text-[14px] text-metin " +
+  "placeholder:text-metin-silik transition-all duration-150 " +
+  "disabled:bg-pasif-zemin disabled:text-pasif-metin";
 
-const normal = "border-cizgi-koyu focus:border-marka-500";
-const hataliSinif = "border-hata-500 bg-hata-100/40";
+function genislik(className: string) {
+  return /\bw-/.test(className) ? "" : "w-full";
+}
+
+const normal = "border-[#b0b0b0] hover:border-metin focus:border-metin focus:ring-1 focus:ring-metin focus:outline-none";
+const hataliSinif = "border-hata-500 bg-hata-100/60 focus:border-hata-600 focus:ring-1 focus:ring-hata-500 focus:outline-none";
 
 /**
- * Form alanı sarmalayıcısı: etiket, zorunluluk işareti, yardım metni ve
- * hata mesajı. Hatalı alan kırmızı çerçeve ile işaretlenir
- * (FR-*-103 ve NFR-GEN-04 gereksinimleri).
+ * Form alanı sarmalayıcısı: Airbnb/Zillow yüksek kontrastlı net etiket + alan + hata metni.
  */
 export function Alan({
   etiket,
@@ -28,9 +30,30 @@ export function Alan({
   hata?: string;
   children: ReactNode;
 }) {
+  const aciklamaId = htmlFor && (hata || yardim) ? `${htmlFor}-aciklama` : undefined;
+  const kontrol =
+    isValidElement<{
+      id?: string;
+      "aria-describedby"?: string;
+      "aria-invalid"?: boolean;
+    }>(children) &&
+    htmlFor &&
+    children.props.id === htmlFor &&
+    aciklamaId
+      ? cloneElement(children, {
+          "aria-describedby": [children.props["aria-describedby"], aciklamaId]
+            .filter(Boolean)
+            .join(" "),
+          ...(hata ? { "aria-invalid": true } : {}),
+        })
+      : children;
+
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-metin">
+    <div className="min-w-0 space-y-1.5">
+      <label
+        htmlFor={htmlFor}
+        className="block text-[13px] font-semibold text-metin"
+      >
         {etiket}
         {zorunlu && (
           <span className="text-hata-500 ml-0.5" aria-hidden>
@@ -38,13 +61,15 @@ export function Alan({
           </span>
         )}
       </label>
-      {children}
+      {kontrol}
       {hata ? (
-        <p className="text-xs text-hata-600" role="alert">
+        <p id={aciklamaId} className="text-[12px] font-medium text-hata-600" role="alert">
           {hata}
         </p>
       ) : yardim ? (
-        <p className="text-xs text-metin-silik">{yardim}</p>
+        <p id={aciklamaId} className="text-[12px] text-metin-silik">
+          {yardim}
+        </p>
       ) : null}
     </div>
   );
@@ -57,7 +82,7 @@ export function Girdi({
 }: ComponentProps<"input"> & { hatali?: boolean }) {
   return (
     <input
-      className={`${temelAlan} ${hatali ? hataliSinif : normal} ${className}`}
+      className={`${temelAlan} ${genislik(className)} ${hatali ? hataliSinif : normal} ${className}`}
       aria-invalid={hatali || undefined}
       {...props}
     />
@@ -71,7 +96,7 @@ export function MetinAlani({
 }: ComponentProps<"textarea"> & { hatali?: boolean }) {
   return (
     <textarea
-      className={`${temelAlan} ${hatali ? hataliSinif : normal} ${className}`}
+      className={`${temelAlan} ${genislik(className)} ${hatali ? hataliSinif : normal} ${className}`}
       aria-invalid={hatali || undefined}
       {...props}
     />
@@ -86,7 +111,7 @@ export function Secim({
 }: ComponentProps<"select"> & { hatali?: boolean }) {
   return (
     <select
-      className={`${temelAlan} ${hatali ? hataliSinif : normal} ${className}`}
+      className={`${temelAlan} ${genislik(className)} ${hatali ? hataliSinif : normal} cursor-pointer ${className}`}
       aria-invalid={hatali || undefined}
       {...props}
     >
@@ -102,14 +127,14 @@ export function OnayKutusu({
 }: ComponentProps<"input"> & { etiket: string }) {
   return (
     <label
-      className={`flex items-center gap-2 text-sm text-metin cursor-pointer ${className}`}
+      className={`flex min-h-8 items-center gap-2.5 text-[14px] text-metin cursor-pointer select-none ${className}`}
     >
       <input
         type="checkbox"
-        className="h-4 w-4 rounded border-cizgi-koyu accent-marka-600"
+        className="h-4.5 w-4.5 rounded border-[#b0b0b0] accent-metin cursor-pointer"
         {...props}
       />
-      {etiket}
+      <span>{etiket}</span>
     </label>
   );
 }

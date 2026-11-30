@@ -1,33 +1,42 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-type Gorunum = "birincil" | "ikincil" | "sessiz" | "tehlike" | "vurgu" | "ters";
+type Gorunum = "birincil" | "ikincil" | "sessiz" | "tehlike" | "vurgu" | "ters" | "koyu";
 type Boyut = "sm" | "md" | "lg";
 
 const gorunumler: Record<Gorunum, string> = {
+  // Zillow primary CTA blue (#0041D9 -> hover #0033AB)
   birincil:
-    "bg-marka-600 text-white hover:bg-marka-700 disabled:bg-marka-300 shadow-sm",
+    "bg-marka-600 text-white hover:bg-marka-700 active:scale-[0.99] disabled:bg-pasif-zemin disabled:text-pasif-metin",
+  // Airbnb crisp dark CTA (#222222 -> hover #000000)
+  koyu:
+    "bg-metin text-white hover:bg-black active:scale-[0.99] disabled:bg-pasif-zemin disabled:text-pasif-metin",
+  // Airbnb/Zillow clean white outlined button
   ikincil:
-    "bg-yuzey text-metin border border-cizgi-koyu hover:bg-yuzey-alt disabled:text-metin-silik",
-  sessiz: "text-metin-ikincil hover:bg-yuzey-alt hover:text-metin",
-  tehlike: "bg-hata-500 text-white hover:bg-hata-600 disabled:opacity-50",
-  vurgu: "bg-vurgu-500 text-white hover:bg-vurgu-600 shadow-sm",
-  // Koyu zemin üzerinde kullanılır (tanıtım bandı gibi). Ayrı bir görünüm
-  // olarak tanımlandı: className ile bg/text ezmek Tailwind'de sınıf sırasına
-  // bağlı olduğu için güvenilir değil — buton beyaz üstüne beyaz kalabiliyor.
-  ters: "bg-transparent text-white border border-white/40 hover:bg-white/10",
+    "bg-white text-metin border border-cizgi-koyu hover:border-metin hover:bg-yuzey-alt disabled:text-metin-silik",
+  // Subtle ghost action
+  sessiz: "text-metin hover:bg-yuzey-alt",
+  // Destructive action
+  tehlike:
+    "bg-hata-500 text-white hover:bg-hata-600 disabled:bg-pasif-zemin disabled:text-pasif-metin",
+  // Airbnb Rausch highlight button
+  vurgu:
+    "bg-vurgu-500 text-white hover:bg-vurgu-600 active:scale-[0.99]",
+  // Inverse button on dark photography / banners
+  ters:
+    "bg-white/15 backdrop-blur-xs text-white border border-white/50 hover:bg-white/25 [--color-odak:white]",
 };
 
 const boyutlar: Record<Boyut, string> = {
-  sm: "h-8 px-3 text-xs gap-1.5",
-  md: "h-10 px-4 text-sm gap-2",
-  lg: "h-12 px-6 text-base gap-2",
+  sm: "min-h-9 px-3.5 py-1.5 text-[13px] gap-1.5 rounded-lg",
+  md: "min-h-11 px-5 py-2.5 text-[14px] gap-2 rounded-lg",
+  lg: "min-h-12 px-6 py-3 text-[15px] gap-2 rounded-xl",
 };
 
 function sinif(gorunum: Gorunum, boyut: Boyut, ek?: string) {
   return [
-    "inline-flex items-center justify-center rounded-lg font-medium",
-    "transition-colors disabled:cursor-not-allowed whitespace-nowrap",
+    "inline-flex items-center justify-center font-semibold tracking-[-0.01em]",
+    "transition-all duration-150 disabled:cursor-not-allowed text-center cursor-pointer",
     gorunumler[gorunum],
     boyutlar[boyut],
     ek ?? "",
