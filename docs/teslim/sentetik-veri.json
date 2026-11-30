@@ -1,0 +1,10 @@
+{
+  "aciklama": "Tamamen sentetik ve veritabanına yüklenmemiş örnekler; kimlikler test referansıdır.",
+  "ofis": {"id":"00000000-0000-4000-8000-000000000001","unvan":"Örnek Emlak","yetkili_ad":"Deniz Örnek","adres":"Örnek Mahallesi No 1","il":"Ankara","ilce":"Çankaya","telefon":"05000000001","eposta":"ofis@example.com"},
+  "profiller": [
+    {"id":"00000000-0000-4000-8000-000000000002","ad":"Ada","soyad":"Örnek","tckn":null,"eposta":"sahip@example.com","cep_telefon":"05000000002","rol":"musteri"},
+    {"id":"00000000-0000-4000-8000-000000000003","ad":"Ekin","soyad":"Örnek","tckn":null,"eposta":"kiraci@example.com","cep_telefon":"05000000003","rol":"musteri"}
+  ],
+  "emlaklar": [{"id":"00000000-0000-4000-8000-000000000004","ofis_id":"00000000-0000-4000-8000-000000000001","sahip_profil_id":"00000000-0000-4000-8000-000000000002","baslik":"Örnek kiralık daire","islem_turu":"kiralik","emlak_turu":"daire","durum":"aktif","fiyat":25000,"aidat":0,"m2_brut":120,"m2_net":100,"oda_sayisi":"3+1","bulundugu_kat":2,"bina_kat_sayisi":5,"bina_yasi":10,"isinma_turu":"dogalgaz_kombi","il":"Ankara","ilce":"Çankaya"}],
+  "arama": {"islem_turu":"kiralik","il":"Ankara","ilce":"Çankaya","oda_sayilari":["3+1"],"min_fiyat":20000,"max_fiyat":30000,"beklenen_emlak_id":"00000000-0000-4000-8000-000000000004"}
+}

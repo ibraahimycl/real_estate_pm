@@ -1,0 +1,2 @@
+# Proje çalışma talimatları
+Her görevden önce root dizindeki `PROJECT_CONTEXT.md` dosyasını oku. Oradaki kaynak ayrımı, öncelikler, akademik gereklilikler ve doğrulama kurallarını uygula. Mevcut kodu kanıt olarak incele; varsayımları gerçek diye yazma. İlk görev salt okunur repo denetimi ve dokümantasyon planıdır. Kullanıcı onayı olmadan uygulama kodunu değiştirme. Resmi yönerge varsa NotebookLM sentezinden üstündür. Türkçe dokümantasyon üret. Mevcut AGENTS.md varsa bu talimatları onunla birleştir, üzerine yazma.
