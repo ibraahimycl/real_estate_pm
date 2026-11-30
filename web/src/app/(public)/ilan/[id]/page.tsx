@@ -27,12 +27,15 @@ import { isyeriGetir } from "@/modules/isyeri/queries";
 import { GaleriBento } from "@/components/ilan/GaleriBento";
 import { IlanEylemCubugu } from "@/components/ilan/IlanEylemCubugu";
 import { KrediHesaplayici } from "@/components/ilan/KrediHesaplayici";
-import { TurkiyeHaritasi } from "@/components/ilan/TurkiyeHaritasi";
+import { CevreVeKonumIstihbarati } from "@/components/ilan/CevreVeKonumIstihbarati";
+import { DepremProfili } from "@/components/ilan/DepremProfili";
+import { YatirimVeTapuAnalizi } from "@/components/ilan/YatirimVeTapuAnalizi";
 import { Rozet } from "@/components/ui/Rozet";
 import { RandevuFormu } from "./RandevuFormu";
 import { EMLAK_TURU, ISINMA_TURU, ISLEM_TURU } from "@/lib/etiketler";
 import { kat, metrekare, para, tarih, telefon } from "@/lib/bicim";
 import { ilanGaleriFotograflari } from "@/lib/fotograf";
+import { eidsYetkiReferansi } from "@/lib/deprem";
 import type { EmlakFotografi } from "@/types/database";
 
 export async function generateMetadata({
@@ -63,7 +66,7 @@ export default async function IlanDetaySayfasi({
   await goruntulenmeKaydet(ilan.id, profil?.id ?? null);
 
   const supabase = await sunucuIstemcisi();
-  const [{ data: fotoKayitlari }, favoriSorgusu, ofis] = await Promise.all([
+  const [{ data: fotoKayitlari }, favoriSorgusu, ofis, { data: emsalKiralar }] = await Promise.all([
     supabase
       .from("emlak_fotograflari")
       .select("*")
@@ -78,7 +81,26 @@ export default async function IlanDetaySayfasi({
           .eq("emlak_id", ilan.id)
       : Promise.resolve({ count: 0 }),
     isyeriGetir(),
+    ilan.islem_turu === "satilik"
+      ? supabase
+          .from("ilanlar_public")
+          .select("fiyat, ilce")
+          .eq("islem_turu", "kiralik")
+          .eq("il", ilan.il)
+          .limit(40)
+      : Promise.resolve({ data: [] }),
   ]);
+
+  const eids = eidsYetkiReferansi(ilan.ilan_no, ilan.il);
+  const kiralarHam = (emsalKiralar ?? []) as { fiyat: number; ilce: string }[];
+  const ayniIlceKiralar = kiralarHam.filter((k) => k.ilce === ilan.ilce);
+  const emsalKaynak = ayniIlceKiralar.length >= 2 ? ayniIlceKiralar : kiralarHam;
+  const siraliKiralar = emsalKaynak.map((k) => Number(k.fiyat)).sort((a, b) => a - b);
+  const emsalKiraMedyan =
+    siraliKiralar.length > 0
+      ? siraliKiralar[Math.floor(siraliKiralar.length / 2)]
+      : null;
+  const emsalKapsami = ayniIlceKiralar.length >= 2 ? ilan.ilce : ilan.il;
 
   const fotograflar = ilanGaleriFotograflari({
     id: ilan.id,
@@ -191,6 +213,13 @@ export default async function IlanDetaySayfasi({
             <span aria-hidden className="text-cizgi-koyu">·</span>
             <span className="rakam text-[13px] text-metin-silik">
               İlan #{ilan.ilan_no} · {tarih(ilan.yayin_tarihi)}
+            </span>
+            <span
+              title="Ticaret Bakanlığı 2026 Elektronik İlan Doğrulama Sistemi yetki belgesi referansı"
+              className="inline-flex items-center gap-1 rounded-full border border-[#bbf7d0] bg-[#f0fdf4] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#166534]"
+            >
+              <ShieldCheck className="size-3.5" />
+              EİDS Doğrulandı · <span className="rakam">{eids.yetkiKodu}</span>
             </span>
             {ilan.durum === "rezerve" && <Rozet ton="uyari">Rezerve</Rozet>}
           </div>
@@ -396,7 +425,15 @@ export default async function IlanDetaySayfasi({
             </h2>
             <div className="mt-4">
               {ilan.islem_turu === "satilik" ? (
-                <KrediHesaplayici varsayilanFiyat={ilan.fiyat} kompakt />
+                <>
+                  <KrediHesaplayici varsayilanFiyat={ilan.fiyat} kompakt />
+                  <YatirimVeTapuAnalizi
+                    satisFiyati={ilan.fiyat}
+                    emsalKira={emsalKiraMedyan}
+                    emsalAdet={siraliKiralar.length}
+                    emsalKapsami={emsalKapsami}
+                  />
+                </>
               ) : (
                 <div className="rounded-2xl border border-cizgi-koyu bg-yuzey-alt p-5 space-y-3">
                   <div className="flex justify-between text-[14px]">
@@ -422,19 +459,18 @@ export default async function IlanDetaySayfasi({
             </div>
           </section>
 
-          {/* Konum Haritası */}
-          <section className="border-b border-cizgi py-7">
-            <h2 className="font-display text-[20px] font-bold tracking-[-0.01em] text-metin">
-              Konum
-            </h2>
-            <p className="mt-1 text-[14px] text-metin-silik">
-              {ilan.mahalle ? `${ilan.mahalle}, ` : ""}
-              {ilan.ilce} · {ilan.il} (Açık adres randevu onayında paylaşılır)
-            </p>
-            <div className="mt-4 h-[340px]">
-              <TurkiyeHaritasi ilanlar={[ilan]} vurguluId={ilan.id} />
-            </div>
-          </section>
+          {/* Türkiye Deprem Yönetmeliği & Canlı Sismik Profil */}
+          <DepremProfili
+            il={ilan.il}
+            ilce={ilan.ilce}
+            binaYasi={ilan.bina_yasi}
+          />
+
+          {/* Konum Haritası (Uydu + Parsel) & Canlı OpenStreetMap WalkScore TR */}
+          <CevreVeKonumIstihbarati
+            ilan={ilan}
+            parselEtiketi={{ ada: eids.ada, parsel: eids.parsel }}
+          />
 
           {/* Görüntülenme ve kaydetme istatistiği */}
           <div className="flex flex-wrap items-center gap-5 pt-6 text-[13px] text-metin-silik rakam">

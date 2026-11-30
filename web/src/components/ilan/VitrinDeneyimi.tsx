@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowRight,
   Building,
@@ -14,6 +14,7 @@ import {
   LayoutGrid,
   Map as MapIcon,
   Printer,
+  Scale,
   Search,
   ShieldCheck,
   SlidersHorizontal,
@@ -25,13 +26,14 @@ import {
 } from "lucide-react";
 import { IlanKarti } from "@/components/ilan/IlanKarti";
 import { FiltreModal } from "@/components/ilan/FiltreModal";
+import { KarsilastirmaModal } from "@/components/ilan/KarsilastirmaModal";
 import { TurkiyeHaritasi } from "@/components/ilan/TurkiyeHaritasi";
 import { KrediHesaplayici } from "@/components/ilan/KrediHesaplayici";
 import { BosDurum } from "@/components/ui/BosDurum";
 import { BagButon } from "@/components/ui/Buton";
 import { HERO_FOTOGRAF } from "@/lib/fotograf";
 import { EMLAK_TURU, ISLEM_TURU } from "@/lib/etiketler";
-import { TURKIYE_ILLERI } from "@/lib/turkiye";
+import { TURKIYE_ILLERI, konumKoordinati } from "@/lib/turkiye";
 import { para } from "@/lib/bicim";
 import type { AramaFiltresi } from "@/modules/arama/schema";
 import type { IlanPublic } from "@/types/database";
@@ -114,6 +116,10 @@ export function VitrinDeneyimi({
   const [modalAcik, setModalAcik] = useState(false);
   const [haritaAcik, setHaritaAcik] = useState(aramaYapildi);
   const [vurguluId, setVurguluId] = useState<string | null>(null);
+  const [yaricapMerkez, setYaricapMerkez] = useState<[number, number] | null>(null);
+  const [yaricapKm, setYaricapKm] = useState(75);
+  const [karsilastirmaListesi, setKarsilastirmaListesi] = useState<IlanPublic[]>([]);
+  const [karsilastirmaAcik, setKarsilastirmaAcik] = useState(false);
 
   // Hero arama çubuğu yerel state'i
   const [heroIl, setHeroIl] = useState(filtre.il ?? "");
@@ -123,6 +129,36 @@ export function VitrinDeneyimi({
   const favoriSet = new Set(favoriIdler);
   const filtreSayisi = aktifFiltreSayisi(filtre);
   const aktifKategori = aktifKategoriBul(filtre);
+
+  const gorunenIlanlar = useMemo(() => {
+    if (!yaricapMerkez) return ilanlar;
+    const [mLat, mLng] = yaricapMerkez;
+    const R = 6371;
+    return ilanlar.filter((ilan) => {
+      const [iLat, iLng] = konumKoordinati(ilan.il, ilan.ilce, 0);
+      const dLat = ((iLat - mLat) * Math.PI) / 180;
+      const dLng = ((iLng - mLng) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos((mLat * Math.PI) / 180) *
+          Math.cos((iLat * Math.PI) / 180) *
+          Math.sin(dLng / 2) ** 2;
+      const mesafeKm = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return mesafeKm <= yaricapKm;
+    });
+  }, [ilanlar, yaricapMerkez, yaricapKm]);
+
+  function karsilastirToggle(ilan: IlanPublic) {
+    setKarsilastirmaListesi((prev) => {
+      if (prev.some((x) => x.id === ilan.id)) {
+        return prev.filter((x) => x.id !== ilan.id);
+      }
+      if (prev.length >= 3) {
+        return [...prev.slice(1), ilan];
+      }
+      return [...prev, ilan];
+    });
+  }
 
   function heroAra(e: React.FormEvent) {
     e.preventDefault();
@@ -509,24 +545,51 @@ export function VitrinDeneyimi({
           /* Zillow + Airbnb Split View: Sol 2 sütun ilanlar + Sağ yapışkan harita */
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_44%] items-start">
             <div>
-              <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2">
-                {ilanlar.map((ilan) => (
-                  <IlanKarti
-                    key={ilan.id}
-                    ilan={ilan}
-                    favori={favoriSet.has(ilan.id)}
-                    vurgulu={vurguluId === ilan.id}
-                    onHover={setVurguluId}
-                  />
-                ))}
-              </div>
-              {sayfalama}
+              {gorunenIlanlar.length === 0 && yaricapMerkez ? (
+                <div className="rounded-2xl border border-cizgi-koyu bg-white p-8 text-center">
+                  <p className="font-display text-[16px] font-bold text-metin">
+                    Seçili {yaricapKm} km yarıçap içinde ilan bulunamadı
+                  </p>
+                  <p className="mt-1 text-[13.5px] text-metin-silik">
+                    Yarıçapı büyütebilir veya haritada başka bir bölgeye tıklayabilirsiniz.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setYaricapMerkez(null)}
+                    className="mt-4 inline-flex h-9 items-center rounded-full bg-marka-600 px-4 text-[13px] font-semibold text-white hover:bg-marka-700 cursor-pointer"
+                  >
+                    Yarıçap filtresini kaldır
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2">
+                  {gorunenIlanlar.map((ilan) => (
+                    <IlanKarti
+                      key={ilan.id}
+                      ilan={ilan}
+                      favori={favoriSet.has(ilan.id)}
+                      vurgulu={vurguluId === ilan.id}
+                      karsilastirmada={karsilastirmaListesi.some((x) => x.id === ilan.id)}
+                      onKarsilastirToggle={karsilastirToggle}
+                      onHover={setVurguluId}
+                    />
+                  ))}
+                </div>
+              )}
+              {!yaricapMerkez && sayfalama}
             </div>
             <div className="lg:sticky lg:top-[164px] h-[380px] lg:h-[calc(100dvh-188px)] lg:min-h-[540px] order-first lg:order-none">
               <TurkiyeHaritasi
-                ilanlar={ilanlar}
+                ilanlar={gorunenIlanlar}
                 vurguluId={vurguluId}
                 onPinHover={setVurguluId}
+                yaricapDestekli
+                yaricapMerkez={yaricapMerkez}
+                yaricapKm={yaricapKm}
+                onYaricapDegis={(merkez, km) => {
+                  setYaricapMerkez(merkez);
+                  setYaricapKm(km);
+                }}
               />
             </div>
           </div>
@@ -534,11 +597,13 @@ export function VitrinDeneyimi({
           /* Airbnb Ferah 4 Sütunlu Kart Izgarası */
           <div>
             <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {ilanlar.map((ilan) => (
+              {gorunenIlanlar.map((ilan) => (
                 <IlanKarti
                   key={ilan.id}
                   ilan={ilan}
                   favori={favoriSet.has(ilan.id)}
+                  karsilastirmada={karsilastirmaListesi.some((x) => x.id === ilan.id)}
+                  onKarsilastirToggle={karsilastirToggle}
                   onHover={setVurguluId}
                 />
               ))}
@@ -669,6 +734,68 @@ export function VitrinDeneyimi({
           </section>
         </>
       )}
+
+      {/* Yüzen Yan Yana Karşılaştırma Çubuğu */}
+      {karsilastirmaListesi.length > 0 && (
+        <div className="fixed bottom-20 lg:bottom-6 inset-x-0 z-40 flex justify-center px-4 pointer-events-none">
+          <div className="pointer-events-auto flex flex-wrap items-center gap-3 rounded-full border border-[#cfe0ff] bg-white/95 px-4 py-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.16)] backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-metin">
+              <Scale className="size-4 text-marka-600" />
+              <span className="rakam">{karsilastirmaListesi.length}/3</span> ilan seçildi
+            </span>
+            <div className="hidden sm:flex items-center gap-1.5">
+              {karsilastirmaListesi.map((i) => (
+                <span
+                  key={i.id}
+                  className="inline-flex items-center gap-1 rounded-full bg-yuzey-alt px-2.5 py-0.5 text-[11.5px] font-semibold text-metin-ikincil"
+                >
+                  {i.ilce} · {i.oda_sayisi}
+                  <button
+                    type="button"
+                    onClick={() => karsilastirToggle(i)}
+                    aria-label={`${i.baslik} çıkar`}
+                    className="hover:text-metin cursor-pointer"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+            <button
+              type="button"
+              disabled={karsilastirmaListesi.length < 2}
+              onClick={() => setKarsilastirmaAcik(true)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-marka-600 px-3.5 text-[12.5px] font-bold text-white hover:bg-marka-700 disabled:opacity-45 transition-colors cursor-pointer"
+            >
+              {karsilastirmaListesi.length < 2
+                ? "1 ilan daha seçin"
+                : "Yan Yana Karşılaştır"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setKarsilastirmaListesi([])}
+              aria-label="Karşılaştırmayı temizle"
+              className="grid size-7 place-items-center rounded-full text-metin-silik hover:bg-yuzey-alt hover:text-metin cursor-pointer"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Yan Yana Karşılaştırma Modalı */}
+      <KarsilastirmaModal
+        acik={karsilastirmaAcik}
+        kapat={() => setKarsilastirmaAcik(false)}
+        ilanlar={karsilastirmaListesi}
+        onCikar={(id) =>
+          setKarsilastirmaListesi((prev) => {
+            const kalan = prev.filter((x) => x.id !== id);
+            if (kalan.length < 2) setKarsilastirmaAcik(false);
+            return kalan;
+          })
+        }
+      />
 
       {/* Airbnb Filtreler Modalı */}
       <FiltreModal

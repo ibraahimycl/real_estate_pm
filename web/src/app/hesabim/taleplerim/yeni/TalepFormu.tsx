@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { talepOlustur, talepOlusturDanisman } from "@/modules/talep/actions";
 import { BOS_SONUC } from "@/modules/ortak/sonuc";
 import {
@@ -16,6 +16,7 @@ import { Kart, KartGovde } from "@/components/ui/Kart";
 import { EMLAK_TURU, ISLEM_TURU, secenekler } from "@/lib/etiketler";
 import { ODA_ON_TANIMLI } from "@/lib/oda";
 import { TURKIYE_ILLERI } from "@/lib/turkiye";
+import { ilIlceleri } from "@/lib/turkiyeIlceler";
 
 const ILK_DURUM: Awaited<ReturnType<typeof talepOlustur>> = BOS_SONUC;
 
@@ -41,6 +42,9 @@ export function TalepFormu({
     const giris = girisler?.get(ad);
     return typeof giris === "string" ? giris : varsayilan;
   }
+  const [seciliIl, setSeciliIl] = useState(() => deger("il"));
+  const [seciliIlce, setSeciliIlce] = useState(() => deger("ilce"));
+  const ilceListesi = ilIlceleri(seciliIl);
 
   if (durum.basarili) {
     return (
@@ -106,7 +110,16 @@ export function TalepFormu({
               </Secim>
             </Alan>
             <Alan etiket="İl" htmlFor="il" hata={h?.il}>
-              <Secim id="il" name="il" defaultValue={deger("il")} hatali={Boolean(h?.il)}>
+              <Secim
+                id="il"
+                name="il"
+                value={seciliIl}
+                onChange={(e) => {
+                  setSeciliIl(e.target.value);
+                  setSeciliIlce("");
+                }}
+                hatali={Boolean(h?.il)}
+              >
                 <option value="">Tüm Türkiye (Fark etmez)</option>
                 {TURKIYE_ILLERI.map((ilAdi) => (
                   <option key={ilAdi} value={ilAdi}>
@@ -116,8 +129,31 @@ export function TalepFormu({
               </Secim>
             </Alan>
             <Alan etiket="İlçe" htmlFor="ilce" hata={h?.ilce}>
-              <Girdi id="ilce" name="ilce" placeholder="Örn: Kadıköy, Çankaya, Karşıyaka" defaultValue={deger("ilce")}
-                hatali={Boolean(h?.ilce)} />
+              {ilceListesi.length > 0 ? (
+                <Secim
+                  id="ilce"
+                  name="ilce"
+                  value={seciliIlce}
+                  onChange={(e) => setSeciliIlce(e.target.value)}
+                  hatali={Boolean(h?.ilce)}
+                >
+                  <option value="">Tüm İlçeler ({ilceListesi.length})</option>
+                  {ilceListesi.map((ilceAdi) => (
+                    <option key={ilceAdi} value={ilceAdi}>
+                      {ilceAdi}
+                    </option>
+                  ))}
+                </Secim>
+              ) : (
+                <Girdi
+                  id="ilce"
+                  name="ilce"
+                  placeholder="Önce il seçin veya yazın"
+                  value={seciliIlce}
+                  onChange={(e) => setSeciliIlce(e.target.value)}
+                  hatali={Boolean(h?.ilce)}
+                />
+              )}
             </Alan>
           </div>
 

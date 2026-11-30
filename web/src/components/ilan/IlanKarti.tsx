@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Scale } from "lucide-react";
 import { favoriDegistir } from "@/modules/favori/actions";
 import { EMLAK_TURU, ISLEM_TURU } from "@/lib/etiketler";
 import { kat, para } from "@/lib/bicim";
@@ -21,11 +21,15 @@ export function IlanKarti({
   ilan,
   favori = false,
   vurgulu = false,
+  karsilastirmada = false,
+  onKarsilastirToggle,
   onHover,
 }: {
   ilan: IlanPublic;
   favori?: boolean;
   vurgulu?: boolean;
+  karsilastirmada?: boolean;
+  onKarsilastirToggle?: (ilan: IlanPublic) => void;
   onHover?: (id: string | null) => void;
 }) {
   const fotograflar = ilanGaleriFotograflari({
@@ -203,11 +207,32 @@ export function IlanKarti({
           {ilan.baslik}
         </h3>
 
-        {/* Konum */}
-        <p className="mt-0.5 text-[13px] text-metin-silik">
-          {ilan.mahalle ? `${ilan.mahalle}, ` : ""}
-          {ilan.ilce} · {ilan.il}
-        </p>
+        {/* Konum & Karşılaştır butonu */}
+        <div className="mt-0.5 flex items-center justify-between gap-2">
+          <p className="truncate text-[13px] text-metin-silik">
+            {ilan.mahalle ? `${ilan.mahalle}, ` : ""}
+            {ilan.ilce} · {ilan.il}
+          </p>
+          {onKarsilastirToggle && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onKarsilastirToggle(ilan);
+              }}
+              aria-pressed={karsilastirmada}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer ${
+                karsilastirmada
+                  ? "border-marka-600 bg-marka-50 text-marka-600"
+                  : "border-cizgi-koyu bg-white text-metin-silik opacity-85 hover:border-metin hover:text-metin"
+              }`}
+            >
+              {karsilastirmada ? <Check className="size-3" /> : <Scale className="size-3" />}
+              <span>{karsilastirmada ? "Seçildi" : "Kıyasla"}</span>
+            </button>
+          )}
+        </div>
       </Link>
     </article>
   );

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Globe, Minus, Plus, PlusCircle, X } from "lucide-react";
+import { Globe, Layers, Minus, Plus, PlusCircle, X } from "lucide-react";
 import type LType from "leaflet";
 import { tamTL } from "@/components/grafik/echartsTheme";
 import {
@@ -65,6 +65,7 @@ export function PanelHaritaIstihbarati({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LType.Map | null>(null);
   const leafletRef = useRef<typeof LType | null>(null);
+  const tileLayerRef = useRef<LType.LayerGroup | null>(null);
   const markersRef = useRef<LType.Marker[]>([]);
   const onIlSecRef = useRef(onIlSec);
   const onIlceSecRef = useRef(onIlceSec);
@@ -72,6 +73,7 @@ export function PanelHaritaIstihbarati({
   const [gorunum, setGorunum] = useState<"ilce" | "il">(() =>
     iller.length > 1 && !seciliIl ? "il" : "ilce",
   );
+  const [katman, setKatman] = useState<"sokak" | "uydu">("sokak");
   const [haritaHazir, setHaritaHazir] = useState(false);
 
   // Kullanıcı üst filtreden veya haritadan bir il seçtiğinde ilçe detayına otomatik odaklan
@@ -113,10 +115,7 @@ export function PanelHaritaIstihbarati({
         ],
       });
 
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap",
-        maxZoom: 19,
-      }).addTo(map);
+      tileLayerRef.current = L.layerGroup().addTo(map);
 
       mapRef.current = map;
       setHaritaHazir(true);
@@ -134,10 +133,35 @@ export function PanelHaritaIstihbarati({
         mapRef.current.remove();
         mapRef.current = null;
       }
+      tileLayerRef.current = null;
       markersRef.current = [];
       setHaritaHazir(false);
     };
   }, []);
+
+  // Sokak ↔ Uydu katmanı geçişi
+  useEffect(() => {
+    const L = leafletRef.current;
+    const grup = tileLayerRef.current;
+    if (!haritaHazir || !L || !grup) return;
+
+    grup.clearLayers();
+    if (katman === "uydu") {
+      L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        { attribution: "&copy; Esri World Imagery", maxZoom: 18 },
+      ).addTo(grup);
+      L.tileLayer(
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 18, opacity: 0.85 },
+      ).addTo(grup);
+    } else {
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap",
+        maxZoom: 19,
+      }).addTo(grup);
+    }
+  }, [haritaHazir, katman]);
 
   // Pinleri ve kamera odağını güncelle
   useEffect(() => {
@@ -270,7 +294,9 @@ export function PanelHaritaIstihbarati({
   return (
     <div
       style={{ height: `${yukseklik}px` }}
-      className="eyp-harita-analitik relative isolate w-full overflow-hidden rounded-xl border border-cizgi-koyu bg-[#eef2f6] select-none"
+      className={`eyp-harita-analitik ${
+        katman === "uydu" ? "eyp-harita-uydu" : ""
+      } relative isolate w-full overflow-hidden rounded-xl border border-cizgi-koyu bg-[#eef2f6] select-none`}
     >
       <div ref={containerRef} className="h-full w-full" />
 
@@ -316,18 +342,34 @@ export function PanelHaritaIstihbarati({
         </div>
       </div>
 
-      {/* Sağ Üst Harita Kontrolleri (Türkiye + Yakınlaştır/Uzaklaştır) */}
-      <div className="absolute top-3 right-3 z-[400] flex flex-col gap-1.5">
-        <button
-          type="button"
-          onClick={turkiyeGeneliGoster}
-          title="Tüm Türkiye görünümü"
-          aria-label="Tüm Türkiye görünümü"
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-black/10 bg-white/95 px-2.5 text-[11.5px] font-semibold text-metin shadow-xs hover:bg-white cursor-pointer"
-        >
-          <Globe className="size-3.5 text-marka-600" />
-          <span className="hidden sm:inline">Türkiye</span>
-        </button>
+      {/* Sağ Üst Harita Kontrolleri (Uydu + Türkiye + Yakınlaştır/Uzaklaştır) */}
+      <div className="absolute top-3 right-3 z-[400] flex flex-col items-end gap-1.5">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setKatman((k) => (k === "sokak" ? "uydu" : "sokak"))}
+            title="Uydu / Sokak görünümü"
+            className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold shadow-xs cursor-pointer ${
+              katman === "uydu"
+                ? "border-marka-600 bg-marka-600 text-white"
+                : "border-black/10 bg-white/95 text-metin hover:bg-white"
+            }`}
+          >
+            <Layers className="size-3.5" />
+            <span className="hidden sm:inline">{katman === "uydu" ? "Sokak" : "Uydu"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={turkiyeGeneliGoster}
+            title="Tüm Türkiye görünümü"
+            aria-label="Tüm Türkiye görünümü"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-black/10 bg-white/95 px-2.5 text-[11.5px] font-semibold text-metin shadow-xs hover:bg-white cursor-pointer"
+          >
+            <Globe className="size-3.5 text-marka-600" />
+            <span className="hidden sm:inline">Türkiye</span>
+          </button>
+        </div>
 
         <div className="ml-auto flex flex-col overflow-hidden rounded-lg border border-black/10 bg-white/95 shadow-xs">
           <button

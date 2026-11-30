@@ -20,6 +20,7 @@ import {
 import { EMLAK_TURU } from "@/lib/etiketler";
 import { ODA_ON_TANIMLI } from "@/lib/oda";
 import { TURKIYE_ILLERI } from "@/lib/turkiye";
+import { ilIlceleri } from "@/lib/turkiyeIlceler";
 import type { AramaFiltresi } from "@/modules/arama/schema";
 import type { EmlakTuru, IslemTuru } from "@/types/database";
 
@@ -165,6 +166,11 @@ export function FiltreModal({
   const ilSecenekleri = Array.from(
     new Set([...TURKIYE_ILLERI, ...iller, ...(il ? [il] : [])]),
   ).sort((a, b) => a.localeCompare(b, "tr"));
+  const ilceSecenekleri = il
+    ? Array.from(new Set([...ilIlceleri(il), ...(ilce ? [ilce] : [])])).sort((a, b) =>
+        a.localeCompare(b, "tr"),
+      )
+    : ilceler;
 
   return (
     <div
@@ -248,7 +254,10 @@ export function FiltreModal({
                 <select
                   id="m-il"
                   value={il}
-                  onChange={(e) => setIl(e.target.value)}
+                  onChange={(e) => {
+                    setIl(e.target.value);
+                    setIlce("");
+                  }}
                   className="min-h-11 w-full rounded-xl border border-[#b0b0b0] bg-white px-3.5 py-2.5 text-[14px] text-metin focus:border-metin focus:outline-none cursor-pointer"
                 >
                   <option value="">Tüm Türkiye (81 İl)</option>
@@ -261,7 +270,7 @@ export function FiltreModal({
               </div>
               <div>
                 <label htmlFor="m-ilce" className="block text-[12px] font-semibold text-metin-silik mb-1">
-                  İlçe
+                  İlçe {il ? `(${ilceSecenekleri.length})` : ""}
                 </label>
                 <select
                   id="m-ilce"
@@ -270,7 +279,7 @@ export function FiltreModal({
                   className="min-h-11 w-full rounded-xl border border-[#b0b0b0] bg-white px-3.5 py-2.5 text-[14px] text-metin focus:border-metin focus:outline-none cursor-pointer"
                 >
                   <option value="">Tüm İlçeler</option>
-                  {ilceler.map((i) => (
+                  {ilceSecenekleri.map((i) => (
                     <option key={i} value={i}>
                       {i}
                     </option>

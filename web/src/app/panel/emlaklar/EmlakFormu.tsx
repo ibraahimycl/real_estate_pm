@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { emlakEkle, emlakGuncelle } from "@/modules/emlak/actions";
 import { BOS_SONUC } from "@/modules/ortak/sonuc";
 import { Alan, Girdi, MetinAlani, OnayKutusu, Secim } from "@/components/ui/Alanlar";
@@ -17,6 +17,7 @@ import {
 } from "@/lib/etiketler";
 import { odaAyir } from "@/lib/oda";
 import { TURKIYE_ILLERI } from "@/lib/turkiye";
+import { ilIlceleri } from "@/lib/turkiyeIlceler";
 import type { Emlak, IslemTuru } from "@/types/database";
 
 export type EmlakOnDoldurma = {
@@ -51,6 +52,11 @@ export function EmlakFormu({
     BOS_SONUC,
   );
   const h = durum.alanHatalari;
+  const [seciliIl, setSeciliIl] = useState(emlak?.il ?? onDoldurma?.il ?? "");
+  const [seciliIlce, setSeciliIlce] = useState(emlak?.ilce ?? onDoldurma?.ilce ?? "");
+  const ilceListesi = Array.from(
+    new Set([...ilIlceleri(seciliIl), ...(seciliIlce ? [seciliIlce] : [])]),
+  ).sort((a, b) => a.localeCompare(b, "tr"));
 
   return (
     <form action={eylem} className="space-y-5">
@@ -230,7 +236,11 @@ export function EmlakFormu({
               <Secim
                 id="il"
                 name="il"
-                defaultValue={emlak?.il ?? onDoldurma?.il ?? ""}
+                value={seciliIl}
+                onChange={(e) => {
+                  setSeciliIl(e.target.value);
+                  setSeciliIlce("");
+                }}
                 hatali={Boolean(h?.il)}
                 required
               >
@@ -243,8 +253,33 @@ export function EmlakFormu({
               </Secim>
             </Alan>
             <Alan etiket="İlçe" htmlFor="ilce" zorunlu hata={h?.ilce}>
-              <Girdi id="ilce" name="ilce" defaultValue={emlak?.ilce ?? onDoldurma?.ilce ?? ""}
-                hatali={Boolean(h?.ilce)} required />
+              {ilceListesi.length > 0 ? (
+                <Secim
+                  id="ilce"
+                  name="ilce"
+                  value={seciliIlce}
+                  onChange={(e) => setSeciliIlce(e.target.value)}
+                  hatali={Boolean(h?.ilce)}
+                  required
+                >
+                  <option value="">İlçe seçin ({ilceListesi.length})</option>
+                  {ilceListesi.map((ilceAdi) => (
+                    <option key={ilceAdi} value={ilceAdi}>
+                      {ilceAdi}
+                    </option>
+                  ))}
+                </Secim>
+              ) : (
+                <Girdi
+                  id="ilce"
+                  name="ilce"
+                  value={seciliIlce}
+                  onChange={(e) => setSeciliIlce(e.target.value)}
+                  placeholder="Önce il seçin"
+                  hatali={Boolean(h?.ilce)}
+                  required
+                />
+              )}
             </Alan>
             <Alan etiket="Mahalle" htmlFor="mahalle" hata={h?.mahalle}>
               <Girdi id="mahalle" name="mahalle" defaultValue={emlak?.mahalle ?? ""}

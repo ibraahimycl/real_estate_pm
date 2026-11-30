@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { sozlesmeleriListele } from "@/modules/sozlesme/queries";
 import { SayfaBasligi } from "@/components/panel/SayfaBasligi";
+import { TufeKiraSimulatoru } from "@/components/panel/TufeKiraSimulatoru";
 import { Kart } from "@/components/ui/Kart";
 import { Rozet, durumTonu } from "@/components/ui/Rozet";
 import { BosDurum } from "@/components/ui/BosDurum";
@@ -89,6 +90,18 @@ export default async function SozlesmelerSayfasi() {
           </TabloSarmal>
         )}
       </Kart>
+
+      {sozlesmeler.length > 0 && (
+        <TufeKiraSimulatoru
+          sozlesmeler={sozlesmeler.map((s) => ({
+            id: s.id,
+            baslik: s.emlak?.baslik ?? `İlan #${s.emlak?.ilan_no ?? ""}`,
+            kiraciAd: s.kiraci ? `${s.kiraci.ad} ${s.kiraci.soyad}` : "Kiracı",
+            kiraBedeli: Number(s.kira_bedeli),
+            bitisTarihi: s.bitis_tarihi,
+          }))}
+        />
+      )}
     </>
   );
 }

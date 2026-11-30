@@ -204,6 +204,28 @@ body {
 .eyp-harita-analitik .leaflet-tile-pane {
   filter: grayscale(0.72) brightness(1.06) contrast(0.92);
 }
+.eyp-harita-uydu .leaflet-tile-pane {
+  filter: none !important;
+}
+.eyp-poi-pin {
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+.eyp-poi-pin--ulasim { background: #006aff; }
+.eyp-poi-pin--saglik { background: #e11d48; }
+.eyp-poi-pin--egitim { background: #7c3aed; }
+.eyp-poi-pin--yasam  { background: #059669; }
 .leaflet-control-attribution {
   font-size: 10px !important;
   background: rgba(255, 255, 255, 0.85) !important;
