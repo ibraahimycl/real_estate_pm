@@ -120,6 +120,11 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
                 </Link>
               </li>
               <li>
+                <Link href="/araclar" className="hover:underline hover:text-metin">
+                  Vergi, Tapu &amp; Finansal Araçlar
+                </Link>
+              </li>
+              <li>
                 <Link href="/hesabim/taleplerim/yeni" className="hover:underline hover:text-metin">
                   Özel arama talebi oluştur
                 </Link>
@@ -164,12 +169,27 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
               <span className="hidden sm:inline" aria-hidden>·</span>
               <span className="hidden sm:inline">Emlak Yönetim Platformu</span>
             </div>
-            <div className="flex items-center gap-4 font-semibold text-metin">
-              <span className="inline-flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px]">
+              <Link href="/hukuki/kvkk-aydinlatma" className="hover:text-metin hover:underline">
+                KVKK Aydınlatma
+              </Link>
+              <Link href="/hukuki/gizlilik-politikasi" className="hover:text-metin hover:underline">
+                Gizlilik
+              </Link>
+              <Link href="/hukuki/uyelik-sozlesmesi" className="hover:text-metin hover:underline">
+                Üyelik Sözleşmesi
+              </Link>
+              <Link href="/hukuki/kullanim-kosullari" className="hover:text-metin hover:underline">
+                Kullanım Koşulları
+              </Link>
+              <Link href="/hukuki/cerez-politikasi" className="hover:text-metin hover:underline">
+                Çerezler
+              </Link>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-metin">
                 <Globe className="size-4" />
                 Türkçe (TR)
               </span>
-              <span>₺ TRY</span>
+              <span className="font-semibold text-metin">₺ TRY</span>
             </div>
           </div>
         </div>

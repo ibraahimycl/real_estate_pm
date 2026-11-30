@@ -33,6 +33,9 @@ export default async function HesabimLayout({
       ogeler: [
         { yol: "/hesabim", etiket: "Özet" },
         { yol: "/hesabim/profilim", etiket: "Profil Bilgilerim" },
+        { yol: "/hesabim/guvenlik", etiket: "Hesap Güvenliği & 2FA" },
+        { yol: "/hesabim/gizlilik", etiket: "Gizlilik & KVKK Merkezi" },
+        { yol: "/hesabim/bildirimler", etiket: "Bildirim Merkezi" },
       ],
     },
     {

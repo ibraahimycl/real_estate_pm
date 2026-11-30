@@ -71,6 +71,13 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
         { yol: "/panel/sozlesmeler", etiket: "Sözleşmeler" },
       ],
     },
+    {
+      baslik: "Mevzuat & Finans",
+      ogeler: [
+        { yol: "/panel/vergi-analizi", etiket: "Vergi & Maliyet Analizi" },
+        { yol: "/panel/uyumluluk", etiket: "EİDS, Şablon & Ödeme" },
+      ],
+    },
   ];
 
   const basHarfler = `${profil.ad.charAt(0)}${profil.soyad.charAt(0)}`.toUpperCase();

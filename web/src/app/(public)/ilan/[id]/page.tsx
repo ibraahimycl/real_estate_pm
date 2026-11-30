@@ -215,11 +215,11 @@ export default async function IlanDetaySayfasi({
               İlan #{ilan.ilan_no} · {tarih(ilan.yayin_tarihi)}
             </span>
             <span
-              title="Ticaret Bakanlığı 2026 Elektronik İlan Doğrulama Sistemi yetki belgesi referansı"
-              className="inline-flex items-center gap-1 rounded-full border border-[#bbf7d0] bg-[#f0fdf4] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#166534]"
+              title="EİDS Yetki Doğrulama Kaydı"
+              className="inline-flex items-center gap-1 rounded-full border border-[#bfdbfe] bg-[#eff6ff] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#1d4ed8]"
             >
               <ShieldCheck className="size-3.5" />
-              EİDS Doğrulandı · <span className="rakam">{eids.yetkiKodu}</span>
+              EİDS · <span className="rakam">{eids.yetkiKodu}</span>
             </span>
             {ilan.durum === "rezerve" && <Rozet ton="uyari">Rezerve</Rozet>}
           </div>

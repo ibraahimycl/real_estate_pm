@@ -4,8 +4,11 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
+  Bell,
   Building2,
+  Calculator,
   Calendar,
+  FileLock2,
   Heart,
   Home,
   KeyRound,
@@ -15,6 +18,7 @@ import {
   MessageSquare,
   PlusCircle,
   Search,
+  ShieldCheck,
   Sparkles,
   User,
 } from "lucide-react";
@@ -245,6 +249,13 @@ export function SiteHeader({
                     </div>
                     <div className="border-t border-cizgi py-1.5">
                       <MenuLink
+                        href="/araclar"
+                        onClick={() => setMenuAcik(false)}
+                        ikon={<Calculator className="size-4 text-marka-600" />}
+                      >
+                        Vergi &amp; Finansal Araçlar
+                      </MenuLink>
+                      <MenuLink
                         href="/hesabim/ilanlarim/yeni"
                         onClick={() => setMenuAcik(false)}
                         ikon={<PlusCircle className="size-4" />}
@@ -257,6 +268,27 @@ export function SiteHeader({
                         ikon={<Building2 className="size-4" />}
                       >
                         Hesap Özeti & Profil
+                      </MenuLink>
+                      <MenuLink
+                        href="/hesabim/guvenlik"
+                        onClick={() => setMenuAcik(false)}
+                        ikon={<ShieldCheck className="size-4" />}
+                      >
+                        Hesap Güvenliği &amp; 2FA
+                      </MenuLink>
+                      <MenuLink
+                        href="/hesabim/gizlilik"
+                        onClick={() => setMenuAcik(false)}
+                        ikon={<FileLock2 className="size-4" />}
+                      >
+                        Gizlilik &amp; KVKK Merkezi
+                      </MenuLink>
+                      <MenuLink
+                        href="/hesabim/bildirimler"
+                        onClick={() => setMenuAcik(false)}
+                        ikon={<Bell className="size-4" />}
+                      >
+                        Bildirimler
                       </MenuLink>
                       {profil.yonetici && (
                         <MenuLink
@@ -315,6 +347,13 @@ export function SiteHeader({
                         ikon={<Sparkles className="size-4 text-marka-600" />}
                       >
                         AI Emlak Danışmanı
+                      </MenuLink>
+                      <MenuLink
+                        href="/araclar"
+                        onClick={() => setMenuAcik(false)}
+                        ikon={<Calculator className="size-4 text-marka-600" />}
+                      >
+                        Vergi &amp; Finansal Araçlar
                       </MenuLink>
                       <MenuLink
                         href="/hesabim/ilanlarim/yeni"

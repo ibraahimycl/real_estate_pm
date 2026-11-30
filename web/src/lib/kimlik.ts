@@ -26,7 +26,9 @@ export function tcknGecerli(deger: string): boolean {
   const tekler = h[0] + h[2] + h[4] + h[6] + h[8];
   const ciftler = h[1] + h[3] + h[5] + h[7];
 
-  if ((tekler * 7 - ciftler) % 10 !== h[9]) return false;
+  // JS'de negatif sayının % 10 sonucu negatif dönebildiği için +10 ile normalize edilir
+  const onuncuHane = (((tekler * 7 - ciftler) % 10) + 10) % 10;
+  if (onuncuHane !== h[9]) return false;
 
   const ilkOn = h.slice(0, 10).reduce((t, n) => t + n, 0);
   return ilkOn % 10 === h[10];
