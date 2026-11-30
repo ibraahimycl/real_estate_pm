@@ -16,7 +16,14 @@ import {
   secenekler,
 } from "@/lib/etiketler";
 import { odaAyir } from "@/lib/oda";
-import type { Emlak } from "@/types/database";
+import type { Emlak, IslemTuru } from "@/types/database";
+
+export type EmlakOnDoldurma = {
+  islem_turu?: IslemTuru;
+  il?: string;
+  ilce?: string;
+  oda_sayisi?: string;
+};
 
 type MusteriSecenegi = {
   id: string;
@@ -29,13 +36,15 @@ export function EmlakFormu({
   emlak,
   musteriler,
   varsayilanSahip,
+  onDoldurma,
 }: {
   emlak?: Emlak;
   musteriler: MusteriSecenegi[];
   varsayilanSahip?: string;
+  onDoldurma?: EmlakOnDoldurma;
 }) {
   const duzenleme = Boolean(emlak);
-  const mevcutOda = odaAyir(emlak?.oda_sayisi);
+  const mevcutOda = odaAyir(emlak?.oda_sayisi ?? onDoldurma?.oda_sayisi);
   const [durum, eylem] = useActionState(
     duzenleme ? emlakGuncelle : emlakEkle,
     BOS_SONUC,
@@ -93,7 +102,7 @@ export function EmlakFormu({
           <div className="grid sm:grid-cols-3 gap-4">
             <Alan etiket="İşlem Türü" htmlFor="islem_turu" zorunlu hata={h?.islem_turu}>
               <Secim id="islem_turu" name="islem_turu"
-                defaultValue={emlak?.islem_turu ?? "kiralik"} hatali={Boolean(h?.islem_turu)}>
+                defaultValue={emlak?.islem_turu ?? onDoldurma?.islem_turu ?? "kiralik"} hatali={Boolean(h?.islem_turu)}>
                 {secenekler(ISLEM_TURU).map((s) => (
                   <option key={s.deger} value={s.deger}>{s.etiket}</option>
                 ))}
@@ -217,11 +226,11 @@ export function EmlakFormu({
           <h2 className="font-semibold text-metin">Konum</h2>
           <div className="grid sm:grid-cols-3 gap-4">
             <Alan etiket="İl" htmlFor="il" zorunlu hata={h?.il}>
-              <Girdi id="il" name="il" defaultValue={emlak?.il ?? "Ankara"}
+              <Girdi id="il" name="il" defaultValue={emlak?.il ?? onDoldurma?.il ?? "Ankara"}
                 hatali={Boolean(h?.il)} required />
             </Alan>
             <Alan etiket="İlçe" htmlFor="ilce" zorunlu hata={h?.ilce}>
-              <Girdi id="ilce" name="ilce" defaultValue={emlak?.ilce ?? ""}
+              <Girdi id="ilce" name="ilce" defaultValue={emlak?.ilce ?? onDoldurma?.ilce ?? ""}
                 hatali={Boolean(h?.ilce)} required />
             </Alan>
             <Alan etiket="Mahalle" htmlFor="mahalle" hata={h?.mahalle}>
