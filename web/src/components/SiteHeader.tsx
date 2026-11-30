@@ -7,6 +7,8 @@ import {
   Building2,
   Calendar,
   Heart,
+  Home,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -62,60 +64,74 @@ export function SiteHeader({
     ? `${profil.ad.charAt(0)}${profil.soyad.charAt(0)}`.toUpperCase()
     : "";
 
-  const solLinkler = [
-    {
-      href: "/?islem=satilik#ilan-sonuclari",
-      etiket: "Satılık",
-      aktif: anaSayfa && islem === "satilik",
-    },
-    {
-      href: "/?islem=kiralik#ilan-sonuclari",
-      etiket: "Kiralık",
-      aktif: anaSayfa && islem === "kiralik",
-    },
-    {
-      href: "/hesabim/ilanlarim/yeni",
-      etiket: "İlan Ver",
-      aktif: pathname.startsWith("/hesabim/ilanlarim"),
-    },
-    {
-      href: "/ai-danisman",
-      etiket: "AI Danışman",
-      aktif: pathname === "/ai-danisman",
-    },
-  ];
+  const satilikAktif = anaSayfa && islem === "satilik";
+  const kiralikAktif = anaSayfa && islem === "kiralik";
+  const ilanVerAktif = pathname.startsWith("/hesabim/ilanlarim");
+  const aiAktif = pathname === "/ai-danisman";
 
   return (
     <header className="sticky top-0 z-40 h-20 border-b border-cizgi bg-white/95 backdrop-blur-md yazdirma-gizle">
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         {/* Sol: Zillow tarzı emlak navigasyonu (desktop) + mobilde Marka */}
-        <div className="flex items-center gap-1 lg:flex-1">
+        <div className="flex items-center gap-2 lg:flex-1">
           <div className="lg:hidden">
             <Marka boyut="md" unvan={unvan} />
           </div>
           <nav
             aria-label="Ana menü"
-            className="hidden lg:flex items-center gap-1"
+            className="hidden lg:flex items-center gap-2"
           >
-            {solLinkler.map((link) => (
+            {/* Satılık & Kiralık — Birleşik kapsül seçici */}
+            <div className="inline-flex items-center rounded-full border border-[#e3e7ee] bg-[#f5f7fa] p-1">
               <Link
-                key={link.etiket}
-                href={link.href}
-                className={`relative rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors ${
-                  link.aktif
-                    ? "text-marka-600 font-semibold"
-                    : "text-metin hover:text-marka-600 hover:bg-yuzey-alt"
+                href="/?islem=satilik#ilan-sonuclari"
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 xl:px-3.5 py-1.5 text-[13.5px] font-semibold transition-all ${
+                  satilikAktif
+                    ? "bg-white text-marka-600 shadow-[0_1px_3px_rgba(0,0,0,0.10)] ring-1 ring-black/5"
+                    : "text-metin hover:bg-white/75 hover:text-marka-600"
                 }`}
               >
-                {link.etiket}
-                {link.aktif && (
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-3.5 -bottom-[19px] h-[2.5px] rounded-full bg-marka-600"
-                  />
-                )}
+                <Home className={`size-3.5 ${satilikAktif ? "text-marka-600" : "text-metin-silik"}`} />
+                <span>Satılık</span>
               </Link>
-            ))}
+              <Link
+                href="/?islem=kiralik#ilan-sonuclari"
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 xl:px-3.5 py-1.5 text-[13.5px] font-semibold transition-all ${
+                  kiralikAktif
+                    ? "bg-white text-marka-600 shadow-[0_1px_3px_rgba(0,0,0,0.10)] ring-1 ring-black/5"
+                    : "text-metin hover:bg-white/75 hover:text-marka-600"
+                }`}
+              >
+                <KeyRound className={`size-3.5 ${kiralikAktif ? "text-marka-600" : "text-metin-silik"}`} />
+                <span>Kiralık</span>
+              </Link>
+            </div>
+
+            {/* İlan Ver — Belirgin çerçeveli eylem kapsülü */}
+            <Link
+              href="/hesabim/ilanlarim/yeni"
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13.5px] font-semibold transition-all ${
+                ilanVerAktif
+                  ? "border-metin bg-metin text-white shadow-xs"
+                  : "border-[#d8dee8] bg-white text-metin shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-metin/60 hover:bg-[#f7f8fa]"
+              }`}
+            >
+              <PlusCircle className={`size-3.5 ${ilanVerAktif ? "text-white" : "text-marka-600"}`} />
+              <span>İlan Ver</span>
+            </Link>
+
+            {/* AI Danışman — Yumuşak mavi-eflatun vurgulu imza kapsül */}
+            <Link
+              href="/ai-danisman"
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13.5px] font-semibold transition-all ${
+                aiAktif
+                  ? "border-marka-600 bg-marka-600 text-white shadow-[0_2px_8px_rgba(0,106,255,0.28)]"
+                  : "border-[#cfe0ff] bg-gradient-to-r from-[#eef5ff] to-[#f4f1ff] text-marka-700 shadow-[0_1px_2px_rgba(0,106,255,0.08)] hover:border-marka-500/60 hover:from-[#e3efff] hover:to-[#ece7ff]"
+              }`}
+            >
+              <Sparkles className={`size-3.5 ${aiAktif ? "text-white" : "text-marka-600"}`} />
+              <span>AI Danışman</span>
+            </Link>
           </nav>
         </div>
 
@@ -125,10 +141,10 @@ export function SiteHeader({
         </div>
 
         {/* Sağ: Zillow hızlı bağlantılar + Airbnb kullanıcı kapsül menüsü */}
-        <div className="flex items-center justify-end gap-2 sm:gap-3 lg:flex-1">
+        <div className="flex items-center justify-end gap-2 sm:gap-2.5 lg:flex-1">
           <Link
             href="/hesabim/taleplerim/yeni"
-            className="hidden xl:inline-flex items-center rounded-full px-3.5 py-2 text-[14px] font-medium text-metin hover:bg-yuzey-alt transition-colors"
+            className="hidden xl:inline-flex items-center whitespace-nowrap rounded-full border border-[#e3e7ee] bg-[#f5f7fa] px-3.5 py-2 text-[13.5px] font-semibold text-metin hover:border-[#cfd6e2] hover:bg-white transition-all"
           >
             Talep Oluştur
           </Link>
