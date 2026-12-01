@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Bell,
   Building2,
   Calculator,
   Calendar,
+  ChevronDown,
   FileLock2,
   Heart,
   Home,
@@ -21,6 +22,7 @@ import {
   ShieldCheck,
   Sparkles,
   User,
+  X,
 } from "lucide-react";
 import { Marka } from "@/components/Marka";
 import { cikisYap } from "@/modules/auth/actions";
@@ -42,9 +44,11 @@ export function SiteHeader({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [menuAcik, setMenuAcik] = useState(false);
+  const [mobilAramaAcik, setMobilAramaAcik] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const islem = searchParams.get("islem");
+  const urlSorgu = searchParams.get("q") ?? "";
   const anaSayfa = pathname === "/";
 
   useEffect(() => {
@@ -54,7 +58,10 @@ export function SiteHeader({
       }
     }
     function tus(e: KeyboardEvent) {
-      if (e.key === "Escape") setMenuAcik(false);
+      if (e.key === "Escape") {
+        setMenuAcik(false);
+        setMobilAramaAcik(false);
+      }
     }
     document.addEventListener("mousedown", disTikla);
     document.addEventListener("keydown", tus);
@@ -73,107 +80,137 @@ export function SiteHeader({
   const ilanVerAktif = pathname.startsWith("/hesabim/ilanlarim");
   const aiAktif = pathname === "/ai-danisman";
 
+  const aramaSenkronAnahtar = `${urlSorgu}|${islem ?? ""}`;
+
   return (
-    <header className="sticky top-0 z-40 h-20 border-b border-cizgi bg-white/95 backdrop-blur-md yazdirma-gizle">
-      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-        {/* Sol: Zillow tarzı emlak navigasyonu (desktop) + mobilde Marka */}
-        <div className="flex items-center gap-2 lg:flex-1">
-          <div className="lg:hidden">
-            <Marka boyut="md" unvan={unvan} />
-          </div>
+    <header className="sticky top-0 z-40 border-b border-cizgi bg-white/95 backdrop-blur-md yazdirma-gizle">
+      <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:gap-5 lg:px-10">
+        {/* SOL: Wemax Emlak Logosu + Hızlı Satılık / Kiralık Seçici */}
+        <div className="flex shrink-0 items-center gap-3.5">
+          <Marka boyut="md" unvan={unvan} />
+
+          <span
+            aria-hidden
+            className="hidden xl:block h-6 w-px bg-[#e4e8ef]"
+          />
+
           <nav
-            aria-label="Ana menü"
-            className="hidden lg:flex items-center gap-2"
+            aria-label="İşlem türü"
+            className="hidden xl:inline-flex items-center rounded-full border border-[#e3e7ee] bg-[#f5f7fa] p-1"
           >
-            {/* Satılık & Kiralık — Birleşik kapsül seçici */}
-            <div className="inline-flex items-center rounded-full border border-[#e3e7ee] bg-[#f5f7fa] p-1">
-              <Link
-                href="/?islem=satilik#ilan-sonuclari"
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 xl:px-3.5 py-1.5 text-[13.5px] font-semibold transition-all ${
-                  satilikAktif
-                    ? "bg-white text-marka-600 shadow-[0_1px_3px_rgba(0,0,0,0.10)] ring-1 ring-black/5"
-                    : "text-metin hover:bg-white/75 hover:text-marka-600"
-                }`}
-              >
-                <Home className={`size-3.5 ${satilikAktif ? "text-marka-600" : "text-metin-silik"}`} />
-                <span>Satılık</span>
-              </Link>
-              <Link
-                href="/?islem=kiralik#ilan-sonuclari"
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 xl:px-3.5 py-1.5 text-[13.5px] font-semibold transition-all ${
-                  kiralikAktif
-                    ? "bg-white text-marka-600 shadow-[0_1px_3px_rgba(0,0,0,0.10)] ring-1 ring-black/5"
-                    : "text-metin hover:bg-white/75 hover:text-marka-600"
-                }`}
-              >
-                <KeyRound className={`size-3.5 ${kiralikAktif ? "text-marka-600" : "text-metin-silik"}`} />
-                <span>Kiralık</span>
-              </Link>
-            </div>
-
-            {/* İlan Ver — Belirgin çerçeveli eylem kapsülü */}
             <Link
-              href="/hesabim/ilanlarim/yeni"
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13.5px] font-semibold transition-all ${
-                ilanVerAktif
-                  ? "border-metin bg-metin text-white shadow-xs"
-                  : "border-[#d8dee8] bg-white text-metin shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-metin/60 hover:bg-[#f7f8fa]"
+              href={
+                urlSorgu
+                  ? `/?islem=satilik&q=${encodeURIComponent(urlSorgu)}#ilan-sonuclari`
+                  : "/?islem=satilik#ilan-sonuclari"
+              }
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold transition-all ${
+                satilikAktif
+                  ? "bg-white text-marka-600 shadow-[0_1px_3px_rgba(0,0,0,0.10)] ring-1 ring-black/5"
+                  : "text-metin hover:bg-white/75 hover:text-marka-600"
               }`}
             >
-              <PlusCircle className={`size-3.5 ${ilanVerAktif ? "text-white" : "text-marka-600"}`} />
-              <span>İlan Ver</span>
+              <Home
+                className={`size-3.5 ${satilikAktif ? "text-marka-600" : "text-metin-silik"}`}
+              />
+              <span>Satılık</span>
             </Link>
-
-            {/* AI Danışman — Yumuşak mavi-eflatun vurgulu imza kapsül */}
             <Link
-              href="/ai-danisman"
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13.5px] font-semibold transition-all ${
-                aiAktif
-                  ? "border-marka-600 bg-marka-600 text-white shadow-[0_2px_8px_rgba(0,106,255,0.28)]"
-                  : "border-[#cfe0ff] bg-gradient-to-r from-[#eef5ff] to-[#f4f1ff] text-marka-700 shadow-[0_1px_2px_rgba(0,106,255,0.08)] hover:border-marka-500/60 hover:from-[#e3efff] hover:to-[#ece7ff]"
+              href={
+                urlSorgu
+                  ? `/?islem=kiralik&q=${encodeURIComponent(urlSorgu)}#ilan-sonuclari`
+                  : "/?islem=kiralik#ilan-sonuclari"
+              }
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold transition-all ${
+                kiralikAktif
+                  ? "bg-white text-marka-600 shadow-[0_1px_3px_rgba(0,0,0,0.10)] ring-1 ring-black/5"
+                  : "text-metin hover:bg-white/75 hover:text-marka-600"
               }`}
             >
-              <Sparkles className={`size-3.5 ${aiAktif ? "text-white" : "text-marka-600"}`} />
-              <span>AI Danışman</span>
+              <KeyRound
+                className={`size-3.5 ${kiralikAktif ? "text-marka-600" : "text-metin-silik"}`}
+              />
+              <span>Kiralık</span>
             </Link>
           </nav>
         </div>
 
-        {/* Orta: Zillow merkezlenmiş logo (desktop) */}
-        <div className="hidden lg:flex shrink-0 items-center justify-center">
-          <Marka boyut="md" unvan={unvan} />
+        {/* ORTA: Merkezî Akıllı Arama Çubuğu (Desktop & Tablet) */}
+        <div className="hidden md:flex flex-1 justify-center px-1">
+          <MerkeziAramaCubugu
+            key={aramaSenkronAnahtar}
+            baslangicSorgu={urlSorgu}
+            mevcutIslem={islem}
+          />
         </div>
 
-        {/* Sağ: Zillow hızlı bağlantılar + Airbnb kullanıcı kapsül menüsü */}
-        <div className="flex items-center justify-end gap-2 sm:gap-2.5 lg:flex-1">
-          <Link
-            href="/hesabim/taleplerim/yeni"
-            className="hidden xl:inline-flex items-center whitespace-nowrap rounded-full border border-[#e3e7ee] bg-[#f5f7fa] px-3.5 py-2 text-[13.5px] font-semibold text-metin hover:border-[#cfd6e2] hover:bg-white transition-all"
+        {/* SAĞ: Eylem Kapsülleri + Kullanıcı Menüsü */}
+        <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-2.5">
+          {/* Mobil Arama Tetikleyicisi */}
+          <button
+            type="button"
+            onClick={() => setMobilAramaAcik((v) => !v)}
+            aria-expanded={mobilAramaAcik}
+            aria-label="İlanlarda ara"
+            className="inline-flex md:hidden h-10 w-10 sm:w-auto items-center justify-center gap-2 rounded-full border border-[#d8dee8] bg-[#f7f9fc] sm:px-3.5 text-[13px] font-medium text-metin-ikincil shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:border-marka-500/50 hover:text-metin transition-all cursor-pointer"
           >
-            Talep Oluştur
+            <Search className="size-4 text-marka-600 shrink-0" />
+            <span className="hidden sm:inline max-w-[110px] truncate">
+              {urlSorgu ? urlSorgu : "İlan ara..."}
+            </span>
+          </button>
+
+          {/* AI Danışman */}
+          <Link
+            href="/ai-danisman"
+            className={`hidden lg:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13.5px] font-semibold transition-all ${
+              aiAktif
+                ? "border-marka-600 bg-marka-600 text-white shadow-[0_2px_8px_rgba(0,106,255,0.28)]"
+                : "border-[#cfe0ff] bg-gradient-to-r from-[#eef5ff] to-[#f4f1ff] text-marka-700 shadow-[0_1px_2px_rgba(0,106,255,0.08)] hover:border-marka-500/60 hover:from-[#e3efff] hover:to-[#ece7ff]"
+            }`}
+          >
+            <Sparkles
+              className={`size-3.5 ${aiAktif ? "text-white" : "text-marka-600"}`}
+            />
+            <span>AI Danışman</span>
+          </Link>
+
+          {/* İlan Ver */}
+          <Link
+            href="/hesabim/ilanlarim/yeni"
+            className={`hidden lg:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13.5px] font-semibold transition-all ${
+              ilanVerAktif
+                ? "border-metin bg-metin text-white shadow-xs"
+                : "border-[#d8dee8] bg-white text-metin shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-metin/60 hover:bg-[#f7f8fa]"
+            }`}
+          >
+            <PlusCircle
+              className={`size-3.5 ${ilanVerAktif ? "text-white" : "text-marka-600"}`}
+            />
+            <span>İlan Ver</span>
           </Link>
 
           {profil?.yonetici && (
             <Link
               href="/panel"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-cizgi-koyu bg-white px-3.5 py-2 text-[13px] font-semibold text-metin hover:border-metin hover:bg-yuzey-alt transition-colors"
+              className="hidden xl:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-cizgi-koyu bg-white px-3.5 py-2 text-[13px] font-semibold text-metin hover:border-metin hover:bg-yuzey-alt transition-colors"
             >
               <LayoutDashboard className="size-3.5 text-marka-600" />
-              Yönetim Paneli
+              <span>Panel</span>
             </Link>
           )}
 
           {!profil && (
-            <div className="hidden sm:flex items-center gap-2">
+            <div className="hidden xl:flex items-center gap-1.5">
               <Link
                 href="/giris"
-                className="rounded-full px-4 py-2 text-[14px] font-semibold text-metin hover:bg-yuzey-alt transition-colors"
+                className="whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-semibold text-metin hover:bg-yuzey-alt transition-colors"
               >
                 Giriş Yap
               </Link>
               <Link
                 href="/kayit"
-                className="rounded-full bg-marka-600 px-4 py-2 text-[14px] font-semibold text-white hover:bg-marka-700 transition-colors"
+                className="whitespace-nowrap rounded-full bg-marka-600 px-3.5 py-2 text-[13.5px] font-semibold text-white hover:bg-marka-700 transition-colors"
               >
                 Kayıt Ol
               </Link>
@@ -263,11 +300,18 @@ export function SiteHeader({
                         Yeni İlan Ver
                       </MenuLink>
                       <MenuLink
+                        href="/hesabim/taleplerim/yeni"
+                        onClick={() => setMenuAcik(false)}
+                        ikon={<Sparkles className="size-4" />}
+                      >
+                        Talep Oluştur
+                      </MenuLink>
+                      <MenuLink
                         href="/hesabim"
                         onClick={() => setMenuAcik(false)}
                         ikon={<Building2 className="size-4" />}
                       >
-                        Hesap Özeti & Profil
+                        Hesap Özeti &amp; Profil
                       </MenuLink>
                       <MenuLink
                         href="/hesabim/guvenlik"
@@ -294,7 +338,9 @@ export function SiteHeader({
                         <MenuLink
                           href="/panel"
                           onClick={() => setMenuAcik(false)}
-                          ikon={<LayoutDashboard className="size-4 text-marka-600" />}
+                          ikon={
+                            <LayoutDashboard className="size-4 text-marka-600" />
+                          }
                           vurgulu
                         >
                           Emlakçı Yönetim Paneli
@@ -369,7 +415,124 @@ export function SiteHeader({
           </div>
         </div>
       </div>
+
+      {/* Mobil Açılır Arama Çubuğu */}
+      {mobilAramaAcik && (
+        <div className="border-t border-cizgi bg-white px-4 py-3 md:hidden">
+          <MerkeziAramaCubugu
+            key={`mobil-${aramaSenkronAnahtar}`}
+            baslangicSorgu={urlSorgu}
+            mevcutIslem={islem}
+            mobil
+            aramadanSonra={() => setMobilAramaAcik(false)}
+          />
+        </div>
+      )}
     </header>
+  );
+}
+
+function MerkeziAramaCubugu({
+  baslangicSorgu,
+  mevcutIslem,
+  mobil = false,
+  aramadanSonra,
+}: {
+  baslangicSorgu: string;
+  mevcutIslem: string | null;
+  mobil?: boolean;
+  aramadanSonra?: () => void;
+}) {
+  const router = useRouter();
+  const [sorgu, setSorgu] = useState(baslangicSorgu);
+  const [seciliIslem, setSeciliIslem] = useState<string>(
+    mevcutIslem === "satilik" || mevcutIslem === "kiralik" ? mevcutIslem : "",
+  );
+
+  function gonder(e: React.FormEvent) {
+    e.preventDefault();
+    const p = new URLSearchParams();
+    if (seciliIslem) p.set("islem", seciliIslem);
+    const temiz = sorgu.trim();
+    if (temiz) p.set("q", temiz);
+    const qs = p.toString();
+    aramadanSonra?.();
+    router.push(qs ? `/?${qs}#ilan-sonuclari` : "/#ilan-sonuclari");
+  }
+
+  function temizle() {
+    setSorgu("");
+    const p = new URLSearchParams();
+    if (seciliIslem) p.set("islem", seciliIslem);
+    const qs = p.toString();
+    router.push(qs ? `/?${qs}#ilan-sonuclari` : "/");
+  }
+
+  return (
+    <form
+      onSubmit={gonder}
+      role="search"
+      aria-label="Türkiye geneli ilan arama"
+      className={`group flex w-full items-center rounded-full border border-[#d6dce6] bg-[#f8fafc] p-1 pl-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition-all hover:border-[#bcc6d6] hover:bg-white hover:shadow-[0_3px_12px_rgba(15,23,42,0.08)] focus-within:border-marka-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-marka-500/12 ${
+        mobil ? "max-w-none" : "max-w-[490px]"
+      }`}
+    >
+      {/* xl altında görünür kompakt işlem seçici (xl üstünde sol menüde yer alır) */}
+      <div
+        className={`${
+          mobil ? "relative inline-flex" : "relative inline-flex xl:hidden"
+        } mr-2 shrink-0 items-center border-r border-[#e2e7f0] pr-2`}
+      >
+        <select
+          aria-label="İşlem filtresi"
+          value={seciliIslem}
+          onChange={(e) => setSeciliIslem(e.target.value)}
+          className="appearance-none whitespace-nowrap bg-transparent py-1 pr-4.5 text-[12.5px] font-semibold text-metin outline-none! focus:outline-none! focus-visible:outline-none! cursor-pointer"
+        >
+          <option value="">Tümü</option>
+          <option value="satilik">Satılık</option>
+          <option value="kiralik">Kiralık</option>
+        </select>
+        <ChevronDown
+          aria-hidden
+          className="pointer-events-none absolute right-2 size-3.5 text-metin-silik"
+        />
+      </div>
+
+      <Search
+        aria-hidden
+        className="hidden xl:block mr-2 size-4 shrink-0 text-metin-silik group-focus-within:text-marka-600 transition-colors"
+      />
+
+      <input
+        type="text"
+        value={sorgu}
+        onChange={(e) => setSorgu(e.target.value)}
+        placeholder="İl, ilçe, mahalle veya ilan no ara..."
+        aria-label="İlan arama metni"
+        className="min-w-0 flex-1 bg-transparent py-1.5 pr-2 text-[13.5px] font-medium text-metin placeholder:font-normal placeholder:text-metin-silik outline-none! focus:outline-none! focus-visible:outline-none!"
+      />
+
+      {sorgu && (
+        <button
+          type="button"
+          onClick={temizle}
+          aria-label="Aramayı temizle"
+          className="mr-1 grid size-6 shrink-0 place-items-center rounded-full text-metin-silik hover:bg-yuzey-alt hover:text-metin transition-colors cursor-pointer"
+        >
+          <X className="size-3.5" />
+        </button>
+      )}
+
+      <button
+        type="submit"
+        aria-label="Ara"
+        className="inline-flex h-8.5 shrink-0 items-center justify-center gap-1.5 rounded-full bg-marka-600 px-3.5 text-[13px] font-semibold text-white shadow-[0_1px_3px_rgba(0,106,255,0.3)] hover:bg-marka-700 active:scale-[0.98] transition-all cursor-pointer"
+      >
+        <Search className="size-3.5" />
+        <span className="hidden sm:inline">Ara</span>
+      </button>
+    </form>
   );
 }
 

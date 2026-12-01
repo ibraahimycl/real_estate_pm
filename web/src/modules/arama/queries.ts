@@ -26,6 +26,21 @@ function filtreleriUygula(
   filtre: AramaFiltresi,
 ) {
   let s = sorgu;
+  if (filtre.q) {
+    const temiz = filtre.q.replace(/[,()*%\\]/g, " ").trim().slice(0, 80);
+    if (temiz) {
+      const ilanNoAdayi = temiz.replace(/^#/, "");
+      if (/^\d+$/.test(ilanNoAdayi)) {
+        s = s.or(
+          `ilan_no.eq.${ilanNoAdayi},baslik.ilike.%${temiz}%,il.ilike.%${temiz}%,ilce.ilike.%${temiz}%,mahalle.ilike.%${temiz}%`,
+        );
+      } else {
+        s = s.or(
+          `baslik.ilike.%${temiz}%,il.ilike.%${temiz}%,ilce.ilike.%${temiz}%,mahalle.ilike.%${temiz}%,aciklama.ilike.%${temiz}%`,
+        );
+      }
+    }
+  }
   if (filtre.islem_turu) s = s.eq("islem_turu", filtre.islem_turu);
   if (filtre.emlak_turu) s = s.eq("emlak_turu", filtre.emlak_turu);
   if (filtre.il) s = s.ilike("il", filtre.il);

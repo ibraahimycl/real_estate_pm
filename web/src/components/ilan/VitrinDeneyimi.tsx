@@ -61,6 +61,7 @@ const SIRALAMA_SECENEKLERI = [
 
 function aktifFiltreSayisi(f: AramaFiltresi): number {
   let n = 0;
+  if (f.q) n++;
   if (f.islem_turu) n++;
   if (f.emlak_turu) n++;
   if (f.il) n++;
@@ -122,6 +123,7 @@ export function VitrinDeneyimi({
   const [karsilastirmaAcik, setKarsilastirmaAcik] = useState(false);
 
   // Hero arama çubuğu yerel state'i
+  const [heroSorgu, setHeroSorgu] = useState(filtre.q ?? "");
   const [heroIl, setHeroIl] = useState(filtre.il ?? "");
   const [heroIslem, setHeroIslem] = useState(filtre.islem_turu ?? "");
   const [heroOda, setHeroOda] = useState(filtre.oda_sayilari?.[0] ?? "");
@@ -163,6 +165,8 @@ export function VitrinDeneyimi({
   function heroAra(e: React.FormEvent) {
     e.preventDefault();
     const p = new URLSearchParams();
+    const temizQ = heroSorgu.trim();
+    if (temizQ) p.set("q", temizQ);
     if (heroIl) p.set("il", heroIl);
     if (heroIslem) p.set("islem", heroIslem);
     if (heroOda) p.append("oda", heroOda);
@@ -181,6 +185,7 @@ export function VitrinDeneyimi({
 
   function siralamaDegistir(yeniSirala: string) {
     const p = new URLSearchParams();
+    if (filtre.q) p.set("q", filtre.q);
     if (filtre.islem_turu) p.set("islem", filtre.islem_turu);
     if (filtre.emlak_turu) p.set("tur", filtre.emlak_turu);
     if (filtre.il) p.set("il", filtre.il);
@@ -202,6 +207,7 @@ export function VitrinDeneyimi({
 
   // Aktif filtre etiketleri
   const aktifCipListesi: string[] = [
+    filtre.q ? `“${filtre.q}”` : "",
     filtre.islem_turu ? ISLEM_TURU[filtre.islem_turu] : "",
     filtre.emlak_turu ? EMLAK_TURU[filtre.emlak_turu] : "",
     filtre.il ?? "",
@@ -240,7 +246,7 @@ export function VitrinDeneyimi({
             />
 
             <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
-              <div className="max-w-[700px]">
+              <div className="max-w-[860px]">
                 <h1 className="font-display text-[36px] sm:text-[52px] lg:text-[58px] font-extrabold leading-[1.06] tracking-[-0.03em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
                   Satılık. Kiralık.
                   <br />
@@ -250,88 +256,122 @@ export function VitrinDeneyimi({
                   Türkiye&apos;nin 81 ilinde seçkin konut, villa ve ticari portföyü etkileşimli harita ve yapay zekâ danışmanıyla keşfedin.
                 </p>
 
-                {/* Airbnb + Zillow Yüzer Arama Kapsülü */}
+                {/* Airbnb + Zillow Yüzer Arama Kapsülü (Metin + 81 İl + İşlem + Oda) */}
                 <form
                   onSubmit={heroAra}
-                  className="mt-6 flex flex-col gap-2 rounded-2xl bg-white p-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.24)] sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:p-2"
+                  className="mt-6 flex flex-col gap-2 rounded-2xl bg-white p-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.24)] lg:flex-row lg:items-center lg:gap-0 lg:rounded-full lg:p-2"
                 >
-                  {/* Segment 1: Konum (81 İl) */}
-                  <div className="flex-1 rounded-xl px-4 py-2 hover:bg-yuzey-alt sm:rounded-full transition-colors">
+                  {/* Segment 1: Serbest Metin Arama Kutusu */}
+                  <div className="flex-1 min-w-0 rounded-xl px-4 py-2 hover:bg-yuzey-alt focus-within:bg-yuzey-alt lg:rounded-full transition-colors">
                     <label
-                      htmlFor="hero-il"
+                      htmlFor="hero-q"
                       className="block text-[11px] font-bold uppercase tracking-[0.04em] text-metin"
                     >
-                      Konum
+                      Arama
                     </label>
-                    <select
-                      id="hero-il"
-                      value={heroIl}
-                      onChange={(e) => setHeroIl(e.target.value)}
-                      className="mt-0.5 w-full bg-transparent text-[14px] font-medium text-metin-ikincil focus:outline-none cursor-pointer"
-                    >
-                      <option value="">Tüm Türkiye (81 il)</option>
-                      {TURKIYE_ILLERI.map((i) => (
-                        <option key={i} value={i}>
-                          {i}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="mt-0.5 flex items-center gap-1.5">
+                      <input
+                        id="hero-q"
+                        type="text"
+                        value={heroSorgu}
+                        onChange={(e) => setHeroSorgu(e.target.value)}
+                        placeholder="İlçe, mahalle, ilan no veya kelime..."
+                        className="w-full min-w-0 bg-transparent text-[14px] font-medium text-metin placeholder:font-normal placeholder:text-metin-silik outline-none! focus:outline-none! focus-visible:outline-none!"
+                      />
+                      {heroSorgu && (
+                        <button
+                          type="button"
+                          onClick={() => setHeroSorgu("")}
+                          aria-label="Arama metnini temizle"
+                          className="grid size-5 shrink-0 place-items-center rounded-full text-metin-silik hover:bg-cizgi hover:text-metin transition-colors cursor-pointer"
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="hidden h-8 w-px bg-cizgi-koyu sm:block" aria-hidden />
+                  <div className="hidden h-8 w-px bg-cizgi-koyu lg:block" aria-hidden />
 
-                  {/* Segment 2: İşlem */}
-                  <div className="sm:w-44 rounded-xl px-4 py-2 hover:bg-yuzey-alt sm:rounded-full transition-colors">
-                    <label
-                      htmlFor="hero-islem"
-                      className="block text-[11px] font-bold uppercase tracking-[0.04em] text-metin"
-                    >
-                      İşlem türü
-                    </label>
-                    <select
-                      id="hero-islem"
-                      value={heroIslem}
-                      onChange={(e) => setHeroIslem(e.target.value)}
-                      className="mt-0.5 w-full bg-transparent text-[14px] font-medium text-metin-ikincil focus:outline-none cursor-pointer"
-                    >
-                      <option value="">Satılık &amp; Kiralık</option>
-                      <option value="satilik">Satılık</option>
-                      <option value="kiralik">Kiralık</option>
-                    </select>
-                  </div>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:flex lg:items-center lg:gap-0">
+                    {/* Segment 2: Konum (81 İl) */}
+                    <div className="lg:w-44 rounded-xl px-4 py-2 hover:bg-yuzey-alt lg:rounded-full transition-colors">
+                      <label
+                        htmlFor="hero-il"
+                        className="block text-[11px] font-bold uppercase tracking-[0.04em] text-metin"
+                      >
+                        Konum
+                      </label>
+                      <select
+                        id="hero-il"
+                        value={heroIl}
+                        onChange={(e) => setHeroIl(e.target.value)}
+                        className="mt-0.5 w-full bg-transparent text-[14px] font-medium text-metin-ikincil outline-none! focus:outline-none! focus-visible:outline-none! cursor-pointer"
+                      >
+                        <option value="">Tüm Türkiye (81 il)</option>
+                        {TURKIYE_ILLERI.map((i) => (
+                          <option key={i} value={i}>
+                            {i}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                  <div className="hidden h-8 w-px bg-cizgi-koyu sm:block" aria-hidden />
+                    <div className="hidden h-8 w-px bg-cizgi-koyu lg:block" aria-hidden />
 
-                  {/* Segment 3: Oda */}
-                  <div className="sm:w-36 rounded-xl px-4 py-2 hover:bg-yuzey-alt sm:rounded-full transition-colors">
-                    <label
-                      htmlFor="hero-oda"
-                      className="block text-[11px] font-bold uppercase tracking-[0.04em] text-metin"
-                    >
-                      Oda sayısı
-                    </label>
-                    <select
-                      id="hero-oda"
-                      value={heroOda}
-                      onChange={(e) => setHeroOda(e.target.value)}
-                      className="mt-0.5 w-full bg-transparent text-[14px] font-medium text-metin-ikincil focus:outline-none cursor-pointer"
-                    >
-                      <option value="">Tüm odalar</option>
-                      <option value="1+1">1+1</option>
-                      <option value="2+1">2+1</option>
-                      <option value="3+1">3+1</option>
-                      <option value="4+1">4+1</option>
-                    </select>
+                    {/* Segment 3: İşlem */}
+                    <div className="lg:w-40 rounded-xl px-4 py-2 hover:bg-yuzey-alt lg:rounded-full transition-colors">
+                      <label
+                        htmlFor="hero-islem"
+                        className="block text-[11px] font-bold uppercase tracking-[0.04em] text-metin"
+                      >
+                        İşlem türü
+                      </label>
+                      <select
+                        id="hero-islem"
+                        value={heroIslem}
+                        onChange={(e) => setHeroIslem(e.target.value)}
+                        className="mt-0.5 w-full bg-transparent text-[14px] font-medium text-metin-ikincil outline-none! focus:outline-none! focus-visible:outline-none! cursor-pointer"
+                      >
+                        <option value="">Satılık &amp; Kiralık</option>
+                        <option value="satilik">Satılık</option>
+                        <option value="kiralik">Kiralık</option>
+                      </select>
+                    </div>
+
+                    <div className="hidden h-8 w-px bg-cizgi-koyu lg:block" aria-hidden />
+
+                    {/* Segment 4: Oda */}
+                    <div className="lg:w-32 rounded-xl px-4 py-2 hover:bg-yuzey-alt lg:rounded-full transition-colors">
+                      <label
+                        htmlFor="hero-oda"
+                        className="block text-[11px] font-bold uppercase tracking-[0.04em] text-metin"
+                      >
+                        Oda sayısı
+                      </label>
+                      <select
+                        id="hero-oda"
+                        value={heroOda}
+                        onChange={(e) => setHeroOda(e.target.value)}
+                        className="mt-0.5 w-full bg-transparent text-[14px] font-medium text-metin-ikincil outline-none! focus:outline-none! focus-visible:outline-none! cursor-pointer"
+                      >
+                        <option value="">Tüm odalar</option>
+                        <option value="1+1">1+1</option>
+                        <option value="2+1">2+1</option>
+                        <option value="3+1">3+1</option>
+                        <option value="4+1">4+1</option>
+                      </select>
+                    </div>
                   </div>
 
                   {/* Dairesel Arama Butonu (Airbnb 48x48 + Zillow Blue) */}
                   <button
                     type="submit"
                     aria-label="İlanları ara"
-                    className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-marka-600 px-5 text-[14px] font-bold text-white shadow-sm hover:bg-marka-700 transition-colors sm:size-12 sm:rounded-full sm:px-0 cursor-pointer"
+                    className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-marka-600 px-5 text-[14px] font-bold text-white shadow-sm hover:bg-marka-700 transition-colors lg:size-12 lg:rounded-full lg:px-0 cursor-pointer"
                   >
                     <Search className="size-5 stroke-[2.5]" />
-                    <span className="sm:hidden">İlanları Ara</span>
+                    <span className="lg:hidden">İlanları Ara</span>
                   </button>
                 </form>
               </div>

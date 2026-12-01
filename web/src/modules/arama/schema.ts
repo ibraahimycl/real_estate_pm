@@ -7,6 +7,7 @@ import type { EmlakTuru, IslemTuru, OdaSayisi } from "@/types/database";
  * ve tarayıcı geri tuşu beklendiği gibi çalışır.
  */
 export type AramaFiltresi = {
+  q?: string;
   islem_turu?: IslemTuru;
   emlak_turu?: EmlakTuru;
   il?: string;
@@ -79,6 +80,7 @@ export function filtreyiOku(p: Parametreler): AramaFiltresi {
   const siralama = tek(p, "sirala");
 
   return {
+    q: tek(p, "q"),
     islem_turu:
       islem === "kiralik" || islem === "satilik" ? islem : undefined,
     emlak_turu: tur as EmlakTuru | undefined,
