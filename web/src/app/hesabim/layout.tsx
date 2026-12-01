@@ -37,6 +37,7 @@ export default async function HesabimLayout({
         { yol: "/hesabim/guvenlik", etiket: "Hesap Güvenliği & 2FA" },
         { yol: "/hesabim/gizlilik", etiket: "Gizlilik & KVKK Merkezi" },
         { yol: "/hesabim/bildirimler", etiket: "Bildirim Merkezi" },
+        { yol: "/sss", etiket: "Yardım ve SSS" },
       ],
     },
     {
