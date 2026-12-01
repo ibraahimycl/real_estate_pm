@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Check, ChevronLeft, ChevronRight, Scale } from "lucide-react";
 import { favoriDegistir } from "@/modules/favori/actions";
 import { EMLAK_TURU, ISLEM_TURU } from "@/lib/etiketler";
@@ -43,6 +43,10 @@ export function IlanKarti({
   const [aktifIndex, setAktifIndex] = useState(0);
   const [kayitli, setKayitli] = useState(favori);
   const [bekliyor, baslat] = useTransition();
+
+  useEffect(() => {
+    setKayitli(favori);
+  }, [favori]);
 
   const toplam = fotograflar.length;
 

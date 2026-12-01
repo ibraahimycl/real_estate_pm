@@ -828,6 +828,7 @@ export function VitrinDeneyimi({
         acik={karsilastirmaAcik}
         kapat={() => setKarsilastirmaAcik(false)}
         ilanlar={karsilastirmaListesi}
+        favoriIdler={favoriIdler}
         onCikar={(id) =>
           setKarsilastirmaListesi((prev) => {
             const kalan = prev.filter((x) => x.id !== id);
