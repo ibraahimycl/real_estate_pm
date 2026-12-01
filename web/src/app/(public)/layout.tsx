@@ -78,10 +78,7 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
         <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:px-10">
           <div>
             <p className="text-[14px] font-semibold text-metin">İletişim ve Ofis</p>
-            <address className="mt-3 space-y-2 text-[14px] not-italic text-metin-ikincil">
-              <p className="font-medium text-metin">
-                {ofis?.unvan ?? "Başkent Emlak Yönetim Ltd. Şti."}
-              </p>
+            <address className="mt-3 space-y-2.5 text-[14px] not-italic text-metin-ikincil">
               <p className="flex items-start gap-2">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-metin-silik" />
                 <span>
@@ -105,54 +102,49 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
             <p className="text-[14px] font-semibold text-metin">Keşfet</p>
             <ul className="mt-3 space-y-2.5 text-[14px] text-metin-ikincil">
               <li>
-                <Link href="/?islem=satilik#ilan-sonuclari" className="hover:underline hover:text-metin">
-                  Satılık konut ve villalar
+                <Link href="/hesabim/ilanlarim/yeni" className="hover:underline hover:text-metin">
+                  Mülkünü ilana taşı
                 </Link>
               </li>
               <li>
-                <Link href="/?islem=kiralik#ilan-sonuclari" className="hover:underline hover:text-metin">
-                  Kiralık daire ve ticari alanlar
+                <Link href="/#ilan-sonuclari" className="hover:underline hover:text-metin">
+                  Satılık ve Kiralık ilanlar
                 </Link>
               </li>
               <li>
                 <Link href="/ai-danisman" className="hover:underline hover:text-metin">
-                  AI Emlak Danışmanı
+                  AI Danışman
                 </Link>
               </li>
               <li>
                 <Link href="/araclar" className="hover:underline hover:text-metin">
-                  Vergi, Tapu &amp; Finansal Araçlar
+                  Yasal ve Finansal araçlar
                 </Link>
               </li>
               <li>
                 <Link href="/hesabim/taleplerim/yeni" className="hover:underline hover:text-metin">
-                  Özel arama talebi oluştur
+                  Kriterlerini kaydet
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <p className="text-[14px] font-semibold text-metin">Mülk Sahipleri ve Hesap</p>
+            <p className="text-[14px] font-semibold text-metin">Bilgi ve Yardım Masası</p>
             <ul className="mt-3 space-y-2.5 text-[14px] text-metin-ikincil">
               <li>
-                <Link href="/hesabim/ilanlarim/yeni" className="hover:underline hover:text-metin">
-                  Mülkünüzü ilan verin
+                <Link href="/hukuki/kvkk-aydinlatma" className="hover:underline hover:text-metin">
+                  Gizlilik ve KVKK
                 </Link>
               </li>
               <li>
-                <Link href="/hesabim/favorilerim" className="hover:underline hover:text-metin">
-                  Kaydettiğim ilanlar
+                <Link href="/hukuki/cerez-politikasi" className="hover:underline hover:text-metin">
+                  Çerezler
                 </Link>
               </li>
               <li>
-                <Link href="/hesabim/randevularim" className="hover:underline hover:text-metin">
-                  Randevu takibi
-                </Link>
-              </li>
-              <li>
-                <Link href={yonetici ? "/panel" : "/giris"} className="hover:underline hover:text-metin">
-                  {yonetici ? "Emlakçı yönetim paneli" : "Danışman / Müşteri girişi"}
+                <Link href="/sss" className="hover:underline hover:text-metin">
+                  Yardım ve SSS
                 </Link>
               </li>
             </ul>
@@ -166,25 +158,8 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
               <Marka boyut="sm" unvan={ofis?.unvan} />
               <span aria-hidden>·</span>
               <span>© {new Date().getFullYear()} {ofis?.unvan ?? "Başkent Emlak"}</span>
-              <span className="hidden sm:inline" aria-hidden>·</span>
-              <span className="hidden sm:inline">Emlak Yönetim Platformu</span>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px]">
-              <Link href="/hukuki/kvkk-aydinlatma" className="hover:text-metin hover:underline">
-                KVKK Aydınlatma
-              </Link>
-              <Link href="/hukuki/gizlilik-politikasi" className="hover:text-metin hover:underline">
-                Gizlilik
-              </Link>
-              <Link href="/hukuki/uyelik-sozlesmesi" className="hover:text-metin hover:underline">
-                Üyelik Sözleşmesi
-              </Link>
-              <Link href="/hukuki/kullanim-kosullari" className="hover:text-metin hover:underline">
-                Kullanım Koşulları
-              </Link>
-              <Link href="/hukuki/cerez-politikasi" className="hover:text-metin hover:underline">
-                Çerezler
-              </Link>
               <span className="inline-flex items-center gap-1.5 font-semibold text-metin">
                 <Globe className="size-4" />
                 Türkçe (TR)

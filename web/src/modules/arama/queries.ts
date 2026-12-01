@@ -3,9 +3,21 @@ import "server-only";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { yoneticiIstemcisi } from "@/lib/supabase/admin";
 import type { IlanPublic } from "@/types/database";
-import { butceGecerli, type AramaFiltresi } from "./schema";
+import {
+  butceGecerli,
+  filtreDolu,
+  type AramaFiltresi,
+} from "./schema";
 
-export const SAYFA_BOYUTU = 24;
+export const SAYFA_BOYUTU = 12;
+export const VITRIN_OZET_BOYUTU = 4;
+
+export function aktifSayfaBoyutu(filtre: AramaFiltresi): number {
+  if (filtreDolu(filtre) || filtre.gorunum === "genis") {
+    return SAYFA_BOYUTU;
+  }
+  return VITRIN_OZET_BOYUTU;
+}
 
 export type AramaSonucu = {
   ilanlar: IlanPublic[];
@@ -79,12 +91,13 @@ export async function ilanlariAra(
   }
 
   const supabase = await sunucuIstemcisi();
-  const baslangic = (sayfa - 1) * SAYFA_BOYUTU;
+  const sayfaBoyutu = aktifSayfaBoyutu(filtre);
+  const baslangic = (sayfa - 1) * sayfaBoyutu;
   const sorgu = filtreleriUygula(
     supabase
       .from("ilanlar_public")
       .select("*", { count: "exact" })
-      .range(baslangic, baslangic + SAYFA_BOYUTU - 1),
+      .range(baslangic, baslangic + sayfaBoyutu - 1),
     filtre,
   );
 
@@ -98,7 +111,7 @@ export async function ilanlariAra(
     ilanlar: (data ?? []) as IlanPublic[],
     toplam,
     sayfa,
-    sayfaSayisi: Math.max(1, Math.ceil(toplam / SAYFA_BOYUTU)),
+    sayfaSayisi: Math.max(1, Math.ceil(toplam / sayfaBoyutu)),
   };
 }
 

@@ -8,6 +8,8 @@ import {
   ArrowRight,
   Building,
   Building2,
+  ChevronDown,
+  ChevronUp,
   Home,
   KeyRound,
   Landmark,
@@ -149,6 +151,18 @@ export function VitrinDeneyimi({
       return mesafeKm <= yaricapKm;
     });
   }, [ilanlar, yaricapMerkez, yaricapKm]);
+
+  const vitrinGenis = filtre.gorunum === "genis";
+  const gorunumDegistirilebilir = !aramaYapildi && !yaricapMerkez && toplam > 4;
+  const gorunumYolu = (genis: boolean) => {
+    const p = new URLSearchParams();
+    if (filtre.siralama && filtre.siralama !== "yeni") {
+      p.set("sirala", filtre.siralama);
+    }
+    if (genis) p.set("gorunum", "genis");
+    const q = p.toString();
+    return q ? `/?${q}#ilan-sonuclari` : "/#ilan-sonuclari";
+  };
 
   function karsilastirToggle(ilan: IlanPublic) {
     setKarsilastirmaListesi((prev) => {
@@ -520,10 +534,11 @@ export function VitrinDeneyimi({
             {toplam > 0 && (
               <Link
                 href={ciktiYolu}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-cizgi-koyu bg-white px-4 text-[13px] font-semibold text-metin hover:border-metin hover:bg-yuzey-alt transition-colors"
+                aria-label="Yazdır / PDF"
+                title="Yazdır / PDF"
+                className="inline-grid size-10 place-items-center rounded-full border border-cizgi-koyu bg-white text-metin-silik hover:border-metin hover:bg-yuzey-alt hover:text-metin transition-colors"
               >
-                <Printer className="size-4 text-metin-silik" />
-                <span className="hidden sm:inline">Yazdır / PDF</span>
+                <Printer className="size-4" />
               </Link>
             )}
           </div>
@@ -616,6 +631,27 @@ export function VitrinDeneyimi({
                   ))}
                 </div>
               )}
+              {gorunumDegistirilebilir && (
+                <div className="mt-6 flex justify-center">
+                  <Link
+                    href={gorunumYolu(!vitrinGenis)}
+                    scroll={false}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-cizgi-koyu bg-white px-5 text-[13px] font-semibold text-metin hover:border-metin hover:bg-yuzey-alt transition-colors"
+                  >
+                    {vitrinGenis ? (
+                      <>
+                        Daha az göster
+                        <ChevronUp className="size-4" />
+                      </>
+                    ) : (
+                      <>
+                        Daha fazla göster
+                        <ChevronDown className="size-4" />
+                      </>
+                    )}
+                  </Link>
+                </div>
+              )}
               {!yaricapMerkez && sayfalama}
             </div>
             <div className="lg:sticky lg:top-[164px] h-[380px] lg:h-[calc(100dvh-188px)] lg:min-h-[540px] order-first lg:order-none">
@@ -648,6 +684,27 @@ export function VitrinDeneyimi({
                 />
               ))}
             </div>
+            {gorunumDegistirilebilir && (
+              <div className="mt-7 flex justify-center">
+                <Link
+                  href={gorunumYolu(!vitrinGenis)}
+                  scroll={false}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-cizgi-koyu bg-white px-5 text-[13px] font-semibold text-metin hover:border-metin hover:bg-yuzey-alt transition-colors"
+                >
+                  {vitrinGenis ? (
+                    <>
+                      Daha az göster
+                      <ChevronUp className="size-4" />
+                    </>
+                  ) : (
+                    <>
+                      Daha fazla göster
+                      <ChevronDown className="size-4" />
+                    </>
+                  )}
+                </Link>
+              </div>
+            )}
             {sayfalama}
           </div>
         )}
@@ -690,38 +747,19 @@ export function VitrinDeneyimi({
             </div>
           </section>
 
-          {/* Zillow BuyAbility Bölünmüş Konut Kredisi & Bütçe Bölümü */}
+          {/* Zillow BuyAbility Bölünmüş Konut Kredisi & 3 Aksiyon Kartı */}
           <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10">
             <div className="mb-6">
               <h2 className="font-display text-[22px] sm:text-[26px] font-extrabold tracking-[-0.02em] text-metin">
-                Bütçenize uygun evleri kolayca hesaplayın
+                Bütçenize uygun ilanları kolayca bulun
               </h2>
               <p className="mt-1 text-[14px] text-metin-silik">
                 Peşinat ve vade seçerek tahmini aylık taksit tutarını anında görün, bütçenize uyan krediye uygun ilanlara geçin.
               </p>
             </div>
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[440px_minmax(0,1fr)] items-start">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[400px_minmax(0,1fr)] items-stretch">
               <KrediHesaplayici />
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                {ilanlar
-                  .filter((i) => i.islem_turu === "satilik")
-                  .sort((a, b) => Number(/^deneme/i.test(a.baslik)) - Number(/^deneme/i.test(b.baslik)))
-                  .slice(0, 2)
-                  .map((ilan) => (
-                    <IlanKarti
-                      key={`kredi-${ilan.id}`}
-                      ilan={ilan}
-                      favori={favoriSet.has(ilan.id)}
-                    />
-                  ))}
-              </div>
-            </div>
-          </section>
-
-          {/* Zillow 3 Sütunlu "Satın Al / Kirala / İlan Ver" Kart Şeridi */}
-          <section className="border-t border-cizgi bg-yuzey-alt py-14 mt-4">
-            <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {[
                   {
                     ikon: Home,
@@ -750,20 +788,20 @@ export function VitrinDeneyimi({
                 ].map(({ ikon: Ikon, baslik, aciklama, cta, href }) => (
                   <div
                     key={baslik}
-                    className="flex flex-col items-center rounded-2xl border border-cizgi bg-white p-8 text-center shadow-[0_2px_19px_-4px_rgba(1,1,63,0.1)]"
+                    className="flex flex-col items-center rounded-2xl border border-cizgi bg-white p-5 text-center shadow-[0_2px_19px_-4px_rgba(1,1,63,0.1)]"
                   >
-                    <div className="grid size-14 place-items-center rounded-2xl bg-marka-50 text-marka-600">
-                      <Ikon className="size-7 stroke-[1.75]" />
+                    <div className="grid size-11 place-items-center rounded-xl bg-marka-50 text-marka-600">
+                      <Ikon className="size-5.5 stroke-[1.75]" />
                     </div>
-                    <h3 className="mt-5 font-display text-[20px] font-extrabold tracking-[-0.02em] text-metin">
+                    <h3 className="mt-3.5 font-display text-[17px] font-extrabold tracking-[-0.02em] text-metin">
                       {baslik}
                     </h3>
-                    <p className="mt-2.5 flex-1 text-[14px] leading-relaxed text-metin-ikincil">
+                    <p className="mt-2 flex-1 text-[13px] leading-relaxed text-metin-ikincil">
                       {aciklama}
                     </p>
                     <Link
                       href={href}
-                      className="mt-6 inline-flex h-11 items-center justify-center rounded-xl border border-marka-600 px-5 text-[14px] font-bold text-marka-600 hover:bg-marka-50 transition-colors"
+                      className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-xl border border-marka-600 px-3 text-[13px] font-bold text-marka-600 hover:bg-marka-50 transition-colors"
                     >
                       {cta}
                     </Link>
