@@ -452,6 +452,13 @@ body {
   cursor: pointer;
 }
 .eyp-poi-pin--ulasim { background: #006aff; }
+.eyp-poi-pin--metro  {
+  background: #dc2626;
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+  letter-spacing: -0.02em;
+}
 .eyp-poi-pin--saglik { background: #e11d48; }
 .eyp-poi-pin--egitim { background: #7c3aed; }
 .eyp-poi-pin--yasam  { background: #059669; }
