@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { Marka } from "@/components/Marka";
+import { TemaDugmesi } from "@/components/TemaDugmesi";
 import { cikisYap } from "@/modules/auth/actions";
 
 export type HeaderProfil = {
@@ -84,7 +85,7 @@ export function SiteHeader({
 
   return (
     <header className="sticky top-0 z-40 border-b border-cizgi bg-white/95 backdrop-blur-md yazdirma-gizle">
-      <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:gap-5 lg:px-10">
+      <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:gap-4 lg:px-10">
         {/* SOL: Wemax Emlak Logosu + Hızlı Satılık / Kiralık Seçici */}
         <div className="flex shrink-0 items-center gap-3.5">
           <Marka boyut="md" unvan={unvan} />
@@ -144,15 +145,15 @@ export function SiteHeader({
           />
         </div>
 
-        {/* SAĞ: Eylem Kapsülleri + Kullanıcı Menüsü */}
-        <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-2.5">
+        {/* SAĞ: Eylem Kapsülleri + Tema Düğmesi + Kullanıcı Menüsü */}
+        <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
           {/* Mobil Arama Tetikleyicisi */}
           <button
             type="button"
             onClick={() => setMobilAramaAcik((v) => !v)}
             aria-expanded={mobilAramaAcik}
             aria-label="İlanlarda ara"
-            className="inline-flex md:hidden h-10 w-10 sm:w-auto items-center justify-center gap-2 rounded-full border border-[#d8dee8] bg-[#f7f9fc] sm:px-3.5 text-[13px] font-medium text-metin-ikincil shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:border-marka-500/50 hover:text-metin transition-all cursor-pointer"
+            className="inline-flex md:hidden h-9 w-9 sm:h-10 sm:w-auto items-center justify-center gap-2 rounded-full border border-[#d8dee8] bg-[#f7f9fc] sm:px-3.5 text-[13px] font-medium text-metin-ikincil shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:border-marka-500/50 hover:text-metin transition-all cursor-pointer"
           >
             <Search className="size-4 text-marka-600 shrink-0" />
             <span className="hidden sm:inline max-w-[110px] truncate">
@@ -217,6 +218,9 @@ export function SiteHeader({
             </div>
           )}
 
+          {/* Karanlık / Aydınlık Tema Düğmesi */}
+          <TemaDugmesi />
+
           {/* Airbnb tarzı kullanıcı & menü kapsülü */}
           <div className="relative" ref={menuRef}>
             <button
@@ -225,7 +229,7 @@ export function SiteHeader({
               aria-expanded={menuAcik}
               aria-haspopup="menu"
               aria-label="Hesap menüsü"
-              className="inline-flex h-11 items-center gap-2.5 rounded-full border border-cizgi-koyu bg-white pl-3.5 pr-2 text-metin shadow-[0_1px_2px_rgba(0,0,0,0.08)] hover:shadow-[0_2px_6px_rgba(0,0,0,0.14)] transition-shadow cursor-pointer"
+              className="inline-flex h-10 sm:h-11 items-center gap-2 sm:gap-2.5 rounded-full border border-cizgi-koyu bg-white pl-3 sm:pl-3.5 pr-1.5 sm:pr-2 text-metin shadow-[0_1px_2px_rgba(0,0,0,0.08)] hover:shadow-[0_2px_6px_rgba(0,0,0,0.14)] transition-shadow cursor-pointer"
             >
               <Menu className="size-4 text-metin" />
               {profil ? (

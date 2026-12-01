@@ -3,6 +3,7 @@ import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { isyeriGetir } from "@/modules/isyeri/queries";
 import { Marka } from "@/components/Marka";
 import { CikisButonu } from "@/components/CikisButonu";
+import { TemaDugmesi } from "@/components/TemaDugmesi";
 import { PanelMenu, type MenuGrubu } from "@/components/panel/PanelMenu";
 import { ROL } from "@/lib/etiketler";
 import Link from "next/link";
@@ -111,15 +112,18 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
               <p className="text-[11.5px] text-metin-silik">{ROL[profil.rol]}</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 text-[13px]">
-            <Link
-              href="/"
-              className="font-semibold text-marka-600 hover:underline"
-            >
-              Siteyi gör
-            </Link>
-            <span className="text-cizgi-koyu">·</span>
-            <CikisButonu />
+          <div className="flex items-center justify-between gap-2 text-[13px]">
+            <div className="flex items-center gap-2.5">
+              <Link
+                href="/"
+                className="font-semibold text-marka-600 hover:underline"
+              >
+                Siteyi gör
+              </Link>
+              <span className="text-cizgi-koyu">·</span>
+              <CikisButonu />
+            </div>
+            <TemaDugmesi boyut="sm" />
           </div>
         </div>
       </aside>
@@ -128,7 +132,10 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="lg:hidden flex h-16 items-center justify-between gap-3 border-b border-cizgi bg-white px-4 yazdirma-gizle">
           <Marka boyut="sm" href="/" unvan={ofis?.unvan} />
-          <CikisButonu />
+          <div className="flex items-center gap-2">
+            <TemaDugmesi boyut="sm" />
+            <CikisButonu />
+          </div>
         </header>
         <details className="border-b border-cizgi bg-white px-4 lg:hidden yazdirma-gizle">
           <summary className="cursor-pointer py-3 text-[14px] font-semibold text-metin">

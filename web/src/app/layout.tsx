@@ -35,13 +35,21 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const TEMA_BASLANGIC_KODU = `(function(){try{var t=localStorage.getItem('wemax-tema');if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
+      suppressHydrationWarning
       className={`${inter.variable} ${jakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-zemin text-metin">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TEMA_BASLANGIC_KODU }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-zemin text-metin transition-colors duration-200">
+        {children}
+      </body>
     </html>
   );
 }

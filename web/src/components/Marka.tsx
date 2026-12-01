@@ -48,7 +48,7 @@ export function Marka({
         <span
           className={`flex items-baseline gap-1 font-display tracking-[-0.035em] ${olcu.yazi}`}
         >
-          <span className="font-extrabold text-[#0f172a]">{ilkKelime}</span>
+          <span className="font-extrabold text-[#0f172a] dark:text-white">{ilkKelime}</span>
           {kalanMetin && (
             <span className="font-bold text-marka-600">{kalanMetin}</span>
           )}

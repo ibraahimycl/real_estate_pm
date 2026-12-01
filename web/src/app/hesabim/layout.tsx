@@ -4,6 +4,7 @@ import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { isyeriGetir } from "@/modules/isyeri/queries";
 import { Marka } from "@/components/Marka";
 import { CikisButonu } from "@/components/CikisButonu";
+import { TemaDugmesi } from "@/components/TemaDugmesi";
 import { MobilAltBar } from "@/components/MobilAltBar";
 import { PanelMenu, type MenuGrubu } from "@/components/panel/PanelMenu";
 import { BagButon } from "@/components/ui/Buton";
@@ -92,6 +93,7 @@ export default async function HesabimLayout({
             >
               İlanlar
             </Link>
+            <TemaDugmesi boyut="sm" />
             <CikisButonu />
           </div>
         </div>
