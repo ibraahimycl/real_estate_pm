@@ -1,13 +1,22 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { Check, CheckCheck } from "lucide-react";
 import { gerektirGiris } from "@/lib/auth";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { ilanEtkilesimi } from "@/modules/emlak/queries";
+import {
+  ilanBildirimiOkunmamisMi,
+  okunanIlanlariGetir,
+} from "@/modules/emlak/bildirim";
+import {
+  ilanBildirimiOkunduIsaretle,
+  tumIlanBildirimleriniOku,
+} from "@/modules/emlak/bildirimActions";
 import { Kart, KartGovde } from "@/components/ui/Kart";
 import { Rozet, durumTonu } from "@/components/ui/Rozet";
 import { BosDurum } from "@/components/ui/BosDurum";
 import { Uyari } from "@/components/ui/Uyari";
-import { BagButon } from "@/components/ui/Buton";
+import { BagButon, Buton } from "@/components/ui/Buton";
 import { EMLAK_DURUMU, EMLAK_TURU, ISLEM_TURU } from "@/lib/etiketler";
 import { para, sayi, tarih } from "@/lib/bicim";
 import type { Emlak } from "@/types/database";
@@ -29,13 +38,19 @@ export default async function IlanlarimSayfasi({
   const sp = await searchParams;
   const supabase = await sunucuIstemcisi();
 
-  const { data } = await supabase
-    .from("emlaklar")
-    .select("*")
-    .eq("sahip_profil_id", profil.id)
-    .order("created_at", { ascending: false });
+  const [{ data }, okunanlar] = await Promise.all([
+    supabase
+      .from("emlaklar")
+      .select("*")
+      .eq("sahip_profil_id", profil.id)
+      .order("created_at", { ascending: false }),
+    okunanIlanlariGetir(profil.id),
+  ]);
 
   const ilanlar = (data ?? []) as Emlak[];
+  const okunmamisIlanSayisi = ilanlar.filter((i) =>
+    ilanBildirimiOkunmamisMi(i, okunanlar),
+  ).length;
   const etkilesimler = await Promise.all(
     ilanlar.map((i) => ilanEtkilesimi(i.id)),
   );
@@ -58,7 +73,17 @@ export default async function IlanlarimSayfasi({
             Emlak ofisine verdiğiniz mülklerin onay durumu ve ilan performansı.
           </p>
         </div>
-        <BagButon href="/hesabim/ilanlarim/yeni">Yeni İlan Oluştur</BagButon>
+        <div className="flex flex-wrap items-center gap-2">
+          {okunmamisIlanSayisi > 0 && (
+            <form action={tumIlanBildirimleriniOku}>
+              <Buton type="submit" gorunum="ikincil" boyut="sm">
+                <CheckCheck className="size-4" />
+                Tümünü okundu işaretle
+              </Buton>
+            </form>
+          )}
+          <BagButon href="/hesabim/ilanlarim/yeni">Yeni İlan Oluştur</BagButon>
+        </div>
       </div>
 
       {sp.kayit === "onaya-gonderildi" && (
@@ -107,25 +132,29 @@ export default async function IlanlarimSayfasi({
               const e = etkilesimler[i];
               const onayBekliyor = ilan.durum === "pasif" && !ilan.danisman_id;
               const yayinda = ilan.durum === "aktif" || ilan.durum === "rezerve";
+              const okunmamisBildirim = ilanBildirimiOkunmamisMi(ilan, okunanlar);
 
               return (
                 <li key={ilan.id}>
-                  <Kart>
+                  <Kart className={okunmamisBildirim ? "border-marka-300" : ""}>
                     <KartGovde>
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
-                          {yayinda ? (
-                            <Link
-                              href={`/ilan/${ilan.id}`}
-                              className="font-medium text-metin hover:text-marka-600"
-                            >
-                              {ilan.baslik}
-                            </Link>
-                          ) : (
-                            <span className="font-medium text-metin">
-                              {ilan.baslik}
-                            </span>
-                          )}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {yayinda ? (
+                              <Link
+                                href={`/ilan/${ilan.id}`}
+                                className="font-medium text-metin hover:text-marka-600"
+                              >
+                                {ilan.baslik}
+                              </Link>
+                            ) : (
+                              <span className="font-medium text-metin">
+                                {ilan.baslik}
+                              </span>
+                            )}
+                            {okunmamisBildirim && <Rozet ton="vurgu">Yeni</Rozet>}
+                          </div>
                           <p className="rakam mt-0.5 text-xs text-metin-silik">
                             İlan #{ilan.ilan_no} · {ISLEM_TURU[ilan.islem_turu]}{" "}
                             · {EMLAK_TURU[ilan.emlak_turu]} ·{" "}
@@ -134,17 +163,36 @@ export default async function IlanlarimSayfasi({
                               : `${tarih(ilan.yayin_tarihi)} tarihinde yayınlandı`}
                           </p>
                         </div>
-                        <div className="text-right">
+                        <div className="flex flex-col items-end gap-1.5 text-right">
                           <p className="rakam font-semibold text-metin">
                             {para(ilan.fiyat)}
                           </p>
-                          <Rozet
-                            ton={onayBekliyor ? "uyari" : durumTonu(ilan.durum)}
-                          >
-                            {onayBekliyor
-                              ? "Onay Bekliyor"
-                              : EMLAK_DURUMU[ilan.durum]}
-                          </Rozet>
+                          <div className="flex flex-wrap items-center justify-end gap-2">
+                            <Rozet
+                              ton={onayBekliyor ? "uyari" : durumTonu(ilan.durum)}
+                            >
+                              {onayBekliyor
+                                ? "Onay Bekliyor"
+                                : EMLAK_DURUMU[ilan.durum]}
+                            </Rozet>
+                            {okunmamisBildirim && (
+                              <form action={ilanBildirimiOkunduIsaretle}>
+                                <input type="hidden" name="ilan_id" value={ilan.id} />
+                                <input
+                                  type="hidden"
+                                  name="guncelleme"
+                                  value={ilan.updated_at}
+                                />
+                                <button
+                                  type="submit"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-cizgi bg-white px-2.5 py-1 text-xs font-medium text-metin-ikincil hover:border-metin hover:text-metin transition-colors cursor-pointer"
+                                >
+                                  <Check className="size-3.5" />
+                                  Okundu işaretle
+                                </button>
+                              </form>
+                            )}
+                          </div>
                         </div>
                       </div>
 

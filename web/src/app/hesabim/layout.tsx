@@ -2,6 +2,10 @@ import Link from "next/link";
 import { gerektirGiris, emlakciMi } from "@/lib/auth";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { isyeriGetir } from "@/modules/isyeri/queries";
+import {
+  ilanBildirimiOkunmamisMi,
+  okunanIlanlariGetir,
+} from "@/modules/emlak/bildirim";
 import { Marka } from "@/components/Marka";
 import { CikisButonu } from "@/components/CikisButonu";
 import { TemaDugmesi } from "@/components/TemaDugmesi";
@@ -15,18 +19,24 @@ export default async function HesabimLayout({
   const profil = await gerektirGiris();
   const supabase = await sunucuIstemcisi();
 
-  const [{ count: ilanSayisi }, { count: okunmamis }, ofis] = await Promise.all([
-    supabase
-      .from("emlaklar")
-      .select("id", { count: "exact", head: true })
-      .eq("sahip_profil_id", profil.id),
-    supabase
-      .from("mesajlar")
-      .select("id", { count: "exact", head: true })
-      .eq("profil_id", profil.id)
-      .eq("okundu", false),
-    isyeriGetir(),
-  ]);
+  const [{ data: sahipIlanlari }, { count: okunmamis }, ofis, okunanIlanlar] =
+    await Promise.all([
+      supabase
+        .from("emlaklar")
+        .select("id, durum, danisman_id, updated_at")
+        .eq("sahip_profil_id", profil.id),
+      supabase
+        .from("mesajlar")
+        .select("id", { count: "exact", head: true })
+        .eq("profil_id", profil.id)
+        .eq("okundu", false),
+      isyeriGetir(),
+      okunanIlanlariGetir(profil.id),
+    ]);
+
+  const okunmamisIlanSayisi = (sahipIlanlari ?? []).filter((ilan) =>
+    ilanBildirimiOkunmamisMi(ilan, okunanIlanlar),
+  ).length;
 
   const gruplar: MenuGrubu[] = [
     {
@@ -61,7 +71,7 @@ export default async function HesabimLayout({
         {
           yol: "/hesabim/ilanlarim",
           etiket: "İlanlarım",
-          rozet: ilanSayisi ?? 0,
+          rozet: okunmamisIlanSayisi,
         },
         { yol: "/hesabim/sozlesmelerim", etiket: "Sözleşmelerim" },
       ],

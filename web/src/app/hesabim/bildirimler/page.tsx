@@ -1,8 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Bell, Calendar, FileCheck2, ShieldAlert, Sparkles } from "lucide-react";
+import { Bell, Calendar, Check, CheckCheck, FileCheck2, ShieldAlert, Sparkles } from "lucide-react";
 import { gerektirGiris } from "@/lib/auth";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
+import {
+  musteriMesajiOkunduIsaretle,
+  musteriTumMesajlariOku,
+} from "@/modules/mesaj/actions";
 import { SayfaBasligi } from "@/components/panel/SayfaBasligi";
 import { tarih, tarihSaat } from "@/lib/bicim";
 
@@ -116,19 +120,32 @@ export default async function BildirimMerkeziSayfasi() {
         </section>
 
         <section className="rounded-2xl border border-cizgi-koyu bg-white overflow-hidden">
-          <div className="border-b border-cizgi px-5 py-4 flex items-center justify-between">
+          <div className="border-b border-cizgi px-5 py-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Sparkles className="size-4.5 text-marka-600" />
               <h2 className="font-display text-[15.5px] font-bold text-metin">
                 Portföy Eşleşme Bildirimleri
               </h2>
             </div>
-            <Link
-              href="/hesabim/gizlilik"
-              className="text-[12px] font-semibold text-marka-600 hover:underline"
-            >
-              İzinleri yönet →
-            </Link>
+            <div className="flex items-center gap-3">
+              {(mesajlar ?? []).some((m) => !m.okundu) && (
+                <form action={musteriTumMesajlariOku}>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1 rounded-lg border border-cizgi bg-white px-2.5 py-1 text-[12px] font-medium text-metin-ikincil hover:border-metin hover:text-metin transition-colors cursor-pointer"
+                  >
+                    <CheckCheck className="size-3.5" />
+                    Tümünü okundu işaretle
+                  </button>
+                </form>
+              )}
+              <Link
+                href="/hesabim/gizlilik"
+                className="text-[12px] font-semibold text-marka-600 hover:underline"
+              >
+                İzinleri yönet →
+              </Link>
+            </div>
           </div>
 
           {!mesajlar?.length ? (
@@ -143,9 +160,23 @@ export default async function BildirimMerkeziSayfasi() {
                   <p className="text-[13px] text-metin leading-relaxed line-clamp-3">
                     {m.icerik}
                   </p>
-                  <p className="rakam mt-1 text-[11px] text-metin-silik">
-                    {tarihSaat(m.gonderim_zamani)} · {m.okundu ? "Okundu" : "Yeni"}
-                  </p>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <p className="rakam text-[11px] text-metin-silik">
+                      {tarihSaat(m.gonderim_zamani)} · {m.okundu ? "Okundu" : "Yeni"}
+                    </p>
+                    {!m.okundu && (
+                      <form action={musteriMesajiOkunduIsaretle}>
+                        <input type="hidden" name="id" value={m.id} />
+                        <button
+                          type="submit"
+                          className="inline-flex items-center gap-1 rounded-lg border border-cizgi bg-white px-2 py-0.5 text-[11.5px] font-medium text-metin-ikincil hover:border-metin hover:text-metin transition-colors cursor-pointer"
+                        >
+                          <Check className="size-3" />
+                          Okundu işaretle
+                        </button>
+                      </form>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
