@@ -172,6 +172,9 @@ create policy randevu_herkes_ekler on randevular
   for insert with check (true);
 create policy randevu_kendi_veya_yetkili on randevular
   for select using (profil_id = aktif_profil_id() or yetkili_mi());
+create policy randevu_musteri_iptal on randevular
+  for update using (profil_id = aktif_profil_id())
+  with check (profil_id = aktif_profil_id() and durum = 'iptal');
 create policy randevu_yetkili_yonetir on randevular
   for update using (yetkili_mi()) with check (yetkili_mi());
 
