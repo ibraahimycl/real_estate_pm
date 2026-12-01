@@ -143,6 +143,11 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
                 </Link>
               </li>
               <li>
+                <Link href="/iletisim" className="hover:underline hover:text-metin">
+                  Görüş ve Öneri
+                </Link>
+              </li>
+              <li>
                 <Link href="/sss" className="hover:underline hover:text-metin">
                   Yardım ve SSS
                 </Link>

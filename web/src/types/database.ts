@@ -303,6 +303,30 @@ export type KarsilanamayanTalep = {
 // ---------------------------------------------------------------------
 // supabase-js'in beklediği şema haritası
 // ---------------------------------------------------------------------
+export type PostaMesaji = {
+  id: string;
+  profil_id: string | null;
+  emlak_id: string | null;
+  ad_soyad: string;
+  eposta: string;
+  konu: string | null;
+  icerik: string;
+  okundu: boolean;
+  yanitlandi: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PostaYaniti = {
+  id: string;
+  mesaj_id: string;
+  danisman_id: string | null;
+  konu: string;
+  icerik: string;
+  ek_dosya_adi: string | null;
+  created_at: string;
+};
+
 type Tablo<R> = {
   Row: R;
   Insert: Partial<R>;
@@ -329,6 +353,8 @@ export type Database = {
       randevular: Tablo<Randevu>;
       sozlesmeler: Tablo<Sozlesme>;
       islemler: Tablo<IslemKaydi>;
+      posta_mesajlari: Tablo<PostaMesaji>;
+      posta_yanitlari: Tablo<PostaYaniti>;
     };
     Views: {
       ilanlar_public: Gorunum<IlanPublic>;
