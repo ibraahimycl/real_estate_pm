@@ -3,19 +3,24 @@ import { oturumProfili } from "@/lib/auth";
 import {
   gorusmeBaslat,
   gorusmeGecmisi,
-  gorusmeTuru,
   mesajiKaydet,
   type SohbetMesaji,
 } from "@/lib/ai/gorusme";
+import { gorusmeAkisi } from "@/lib/ai/akis";
 import { aiKullanilabilir } from "@/lib/ai/openai";
 import { GORUSME_MESAJ_SINIRI, gorusmeSiniriAsildi } from "@/lib/ai/limitler";
 
 /**
- * AI danışman görüşme uç noktası.
+ * AI danışman görüşme uç noktası — akışlı (streaming).
  *
- * Akış: kullanıcı mesajı kaydedilir → geçmiş veri tabanından okunur →
- * model (veya kural tabanlı yedek) yanıt üretir → yanıt kaydedilir.
- * Geçmişin kaynağı daima veri tabanıdır; istemciden gelen metne
+ * Yanıt, satır başına bir JSON nesnesi olarak akar (NDJSON):
+ *   {"tip":"basla","gorusme_id":"..."}
+ *   {"tip":"parca","metin":"Çankaya'da "}
+ *   {"tip":"parca","metin":"iki ilan var..."}
+ *   {"tip":"son","talep_kaydedildi":false,"ai_kullanildi":true}
+ *
+ * Böylece kullanıcı tüm yanıtın üretilmesini beklemeden yazıyı görmeye
+ * başlar. Geçmişin kaynağı daima veri tabanıdır; istemciden gelen metne
  * güvenilmez.
  */
 export async function POST(request: NextRequest) {
@@ -54,32 +59,55 @@ export async function POST(request: NextRequest) {
   }
 
   await mesajiKaydet(gorusmeId, "user", mesaj);
-
   const gecmis: SohbetMesaji[] = await gorusmeGecmisi(gorusmeId);
 
-  try {
-    const { yanit, aiKullanildi, talepKaydedildi } = await gorusmeTuru(
-      gorusmeId,
-      gecmis,
-      profil?.id ?? null,
-    );
+  const kodlayici = new TextEncoder();
+  const satir = (nesne: unknown) =>
+    kodlayici.encode(`${JSON.stringify(nesne)}\n`);
 
-    await mesajiKaydet(gorusmeId, "assistant", yanit);
+  const akis = new ReadableStream({
+    async start(kontrol) {
+      kontrol.enqueue(satir({ tip: "basla", gorusme_id: gorusmeId }));
 
-    return NextResponse.json({
-      gorusme_id: gorusmeId,
-      yanit,
-      ai_kullanildi: aiKullanildi,
-      talep_kaydedildi: talepKaydedildi,
-    });
-  } catch (hata) {
-    const metin =
-      hata instanceof Error ? hata.message : "Bilinmeyen bir hata oluştu.";
-    return NextResponse.json(
-      { gorusme_id: gorusmeId, hata: `Yanıt üretilemedi: ${metin}` },
-      { status: 500 },
-    );
-  }
+      try {
+        for await (const olay of gorusmeAkisi(
+          gorusmeId,
+          gecmis,
+          profil?.id ?? null,
+        )) {
+          if (olay.tip === "parca") {
+            kontrol.enqueue(satir({ tip: "parca", metin: olay.metin }));
+            continue;
+          }
+
+          // Tam yanıt akış bittiğinde kaydedilir; parça parça yazılmaz.
+          await mesajiKaydet(gorusmeId, "assistant", olay.tamYanit);
+          kontrol.enqueue(
+            satir({
+              tip: "son",
+              ai_kullanildi: olay.aiKullanildi,
+              talep_kaydedildi: olay.talepKaydedildi,
+            }),
+          );
+        }
+      } catch (hata) {
+        const metin =
+          hata instanceof Error ? hata.message : "Bilinmeyen bir hata oluştu.";
+        kontrol.enqueue(satir({ tip: "hata", hata: `Yanıt üretilemedi: ${metin}` }));
+      } finally {
+        kontrol.close();
+      }
+    },
+  });
+
+  return new Response(akis, {
+    headers: {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      // Vercel ve ara vekillerin yanıtı tamponlamasını engeller.
+      "X-Accel-Buffering": "no",
+    },
+  });
 }
 
 export async function GET() {

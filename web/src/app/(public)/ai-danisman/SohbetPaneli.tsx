@@ -79,16 +79,81 @@ export function SohbetPaneli({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ gorusme_id: gorusmeId, mesaj: temiz }),
       });
-      const veri = await yanit.json();
 
-      if (!yanit.ok) {
-        setHata(veri.hata ?? "Yanıt alınamadı.");
+      // Doğrulama hataları ve mesaj sınırı düz JSON döner.
+      const tur = yanit.headers.get("Content-Type") ?? "";
+      if (!tur.includes("ndjson")) {
+        const veri = await yanit.json();
+        if (!yanit.ok) {
+          setHata(veri.hata ?? "Yanıt alınamadı.");
+          return;
+        }
+        if (veri.gorusme_id) setGorusmeId(veri.gorusme_id);
+        setMesajlar((o) => [...o, { rol: "assistant", icerik: veri.yanit }]);
         return;
       }
 
-      setGorusmeId(veri.gorusme_id);
-      if (veri.talep_kaydedildi) setTalepKaydedildi(true);
-      setMesajlar((o) => [...o, { rol: "assistant", icerik: veri.yanit }]);
+      const okuyucu = yanit.body?.getReader();
+      if (!okuyucu) {
+        setHata("Yanıt akışı başlatılamadı.");
+        return;
+      }
+
+      const cozucu = new TextDecoder();
+      let tampon = "";
+      let balonAcildi = false;
+
+      /** Gelen parçayı son baloncuğa ekler; ilk parçada baloncuğu açar. */
+      const parcaEkle = (parca: string) => {
+        setMesajlar((o) => {
+          if (!balonAcildi) return [...o, { rol: "assistant", icerik: parca }];
+          const kopya = [...o];
+          const son = kopya[kopya.length - 1];
+          kopya[kopya.length - 1] = { ...son, icerik: son.icerik + parca };
+          return kopya;
+        });
+        if (!balonAcildi) {
+          balonAcildi = true;
+          // İlk harf göründüğü anda "yazıyor" göstergesi kalkar.
+          setBekliyor(false);
+        }
+      };
+
+      // Satır satır NDJSON çözümlemesi; son satır yarım kalabilir.
+      for (;;) {
+        const { done, value } = await okuyucu.read();
+        if (done) break;
+
+        tampon += cozucu.decode(value, { stream: true });
+        const satirlar = tampon.split("\n");
+        tampon = satirlar.pop() ?? "";
+
+        for (const satir of satirlar) {
+          if (!satir.trim()) continue;
+          let olay: {
+            tip: string;
+            metin?: string;
+            gorusme_id?: string;
+            talep_kaydedildi?: boolean;
+            hata?: string;
+          };
+          try {
+            olay = JSON.parse(satir);
+          } catch {
+            continue;
+          }
+
+          if (olay.tip === "basla" && olay.gorusme_id) {
+            setGorusmeId(olay.gorusme_id);
+          } else if (olay.tip === "parca" && olay.metin) {
+            parcaEkle(olay.metin);
+          } else if (olay.tip === "son") {
+            if (olay.talep_kaydedildi) setTalepKaydedildi(true);
+          } else if (olay.tip === "hata") {
+            setHata(olay.hata ?? "Yanıt üretilemedi.");
+          }
+        }
+      }
     } catch {
       setHata("Bağlantı kurulamadı. Lütfen tekrar deneyin.");
     } finally {
