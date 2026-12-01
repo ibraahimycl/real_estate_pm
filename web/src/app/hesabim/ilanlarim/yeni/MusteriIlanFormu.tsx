@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { musteriIlanTalebiGonder } from "@/modules/emlak/actions";
 import { BOS_SONUC } from "@/modules/ortak/sonuc";
 import {
@@ -20,10 +20,15 @@ import {
   ISLEM_TURU,
   secenekler,
 } from "@/lib/etiketler";
+import { TURKIYE_ILLERI } from "@/lib/turkiye";
+import { ilIlceleri } from "@/lib/turkiyeIlceler";
 
 export function MusteriIlanFormu() {
   const [durum, eylem] = useActionState(musteriIlanTalebiGonder, BOS_SONUC);
   const h = durum.alanHatalari;
+  const [seciliIl, setSeciliIl] = useState("");
+  const [seciliIlce, setSeciliIlce] = useState("");
+  const ilceListesi = ilIlceleri(seciliIl);
 
   return (
     <form action={eylem} className="space-y-5">
@@ -338,16 +343,53 @@ export function MusteriIlanFormu() {
           <h2 className="font-semibold text-metin">Konum</h2>
           <div className="grid sm:grid-cols-3 gap-4">
             <Alan etiket="İl" htmlFor="il" zorunlu hata={h?.il}>
-              <Girdi
+              <Secim
                 id="il"
                 name="il"
-                defaultValue="Ankara"
+                value={seciliIl}
+                onChange={(e) => {
+                  setSeciliIl(e.target.value);
+                  setSeciliIlce("");
+                }}
                 hatali={Boolean(h?.il)}
                 required
-              />
+              >
+                <option value="">İl seçin (81 İl)</option>
+                {TURKIYE_ILLERI.map((ilAdi) => (
+                  <option key={ilAdi} value={ilAdi}>
+                    {ilAdi}
+                  </option>
+                ))}
+              </Secim>
             </Alan>
             <Alan etiket="İlçe" htmlFor="ilce" zorunlu hata={h?.ilce}>
-              <Girdi id="ilce" name="ilce" hatali={Boolean(h?.ilce)} required />
+              {ilceListesi.length > 0 ? (
+                <Secim
+                  id="ilce"
+                  name="ilce"
+                  value={seciliIlce}
+                  onChange={(e) => setSeciliIlce(e.target.value)}
+                  hatali={Boolean(h?.ilce)}
+                  required
+                >
+                  <option value="">İlçe seçin ({ilceListesi.length})</option>
+                  {ilceListesi.map((ilceAdi) => (
+                    <option key={ilceAdi} value={ilceAdi}>
+                      {ilceAdi}
+                    </option>
+                  ))}
+                </Secim>
+              ) : (
+                <Girdi
+                  id="ilce"
+                  name="ilce"
+                  value={seciliIlce}
+                  onChange={(e) => setSeciliIlce(e.target.value)}
+                  placeholder="Önce il seçin"
+                  hatali={Boolean(h?.ilce)}
+                  required
+                />
+              )}
             </Alan>
             <Alan etiket="Mahalle" htmlFor="mahalle" hata={h?.mahalle}>
               <Girdi id="mahalle" name="mahalle" hatali={Boolean(h?.mahalle)} />

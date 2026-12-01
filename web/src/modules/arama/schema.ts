@@ -7,6 +7,7 @@ import type { EmlakTuru, IslemTuru, OdaSayisi } from "@/types/database";
  * ve tarayıcı geri tuşu beklendiği gibi çalışır.
  */
 export type AramaFiltresi = {
+  q?: string;
   islem_turu?: IslemTuru;
   emlak_turu?: EmlakTuru;
   il?: string;
@@ -26,6 +27,23 @@ export type AramaFiltresi = {
 };
 
 type Parametreler = Record<string, string | string[] | undefined>;
+
+/** Listeyi yazdırırken geçerli aramayı korur, sayfa numarasını kaldırır. */
+export function filtreParametreleri(p: Parametreler): URLSearchParams {
+  const sonuc = new URLSearchParams();
+  for (const [anahtar, deger] of Object.entries(p)) {
+    if (anahtar === "sayfa") continue;
+    for (const secim of Array.isArray(deger) ? deger : [deger]) {
+      if (secim) sonuc.append(anahtar, secim);
+    }
+  }
+  return sonuc;
+}
+
+export function butceGecerli(filtre: AramaFiltresi): boolean {
+  return filtre.min_fiyat == null || filtre.max_fiyat == null ||
+    filtre.min_fiyat <= filtre.max_fiyat;
+}
 
 function tek(p: Parametreler, ad: string): string | undefined {
   const d = p[ad];
@@ -62,6 +80,7 @@ export function filtreyiOku(p: Parametreler): AramaFiltresi {
   const siralama = tek(p, "sirala");
 
   return {
+    q: tek(p, "q"),
     islem_turu:
       islem === "kiralik" || islem === "satilik" ? islem : undefined,
     emlak_turu: tur as EmlakTuru | undefined,
@@ -89,20 +108,8 @@ export function filtreyiOku(p: Parametreler): AramaFiltresi {
 
 /** Filtrede en az bir kriter seçilmiş mi? */
 export function filtreDolu(f: AramaFiltresi): boolean {
-  return Boolean(
-    f.islem_turu ||
-      f.emlak_turu ||
-      f.il ||
-      f.ilce ||
-      f.min_fiyat ||
-      f.max_fiyat ||
-      f.min_m2 ||
-      f.oda_sayilari?.length ||
-      f.max_bina_yasi ||
-      f.asansor ||
-      f.otopark ||
-      f.esyali ||
-      f.site_icinde ||
-      f.krediye_uygun,
+  return Object.entries(f).some(([alan, deger]) =>
+    alan !== "siralama" && alan !== "sayfa" &&
+    deger != null && deger !== false && (!Array.isArray(deger) || deger.length > 0)
   );
 }

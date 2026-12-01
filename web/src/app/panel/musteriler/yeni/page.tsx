@@ -9,7 +9,7 @@ export default function YeniMusteriSayfasi() {
     <>
       <SayfaBasligi
         baslik="Yeni Müşteri"
-        aciklama="Zorunlu senaryonun ilk adımı: emlak girişi yapabilmek için önce sahibinin müşteri kaydı oluşturulur."
+        aciklama="Müşterinin iletişim ve kimlik bilgilerini kaydedin."
       />
       <div className="max-w-3xl">
         <MusteriFormu />

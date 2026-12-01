@@ -12,6 +12,7 @@ import { yoneticiIstemcisi } from "@/lib/supabase/admin";
 import { gerektirEmlakci, gerektirGiris } from "@/lib/auth";
 import { emlakSemasi } from "./schema";
 import { odaBirlestir } from "@/lib/oda";
+import { dosyaImzasiDogrula } from "@/lib/dogrulama";
 import { yeniIlaniEslestir } from "@/lib/ai/eslestirme";
 import {
   dbHatasi,
@@ -197,13 +198,34 @@ export async function fotografYukle(
     return { basarili: false, mesaj: "Dosya boyutu en fazla 5 MB olabilir." };
   }
 
+  // Sunucu tarafı ikili dosya imzası (magic bytes) doğrulaması — istemci MIME'ına güvenilmez
+  const baytlar = new Uint8Array(await dosya.arrayBuffer());
+  const dogrulanmisMime = dosyaImzasiDogrula(baytlar);
+  if (
+    !dogrulanmisMime ||
+    (dogrulanmisMime !== "image/jpeg" &&
+      dogrulanmisMime !== "image/png" &&
+      dogrulanmisMime !== "image/webp")
+  ) {
+    return {
+      basarili: false,
+      mesaj: "Yalnızca geçerli JPEG, PNG veya WebP görseller yüklenebilir.",
+    };
+  }
+
+  const uzantiHarita = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+  } as const;
+
   const admin = yoneticiIstemcisi();
-  const uzanti = dosya.name.split(".").pop()?.toLowerCase() ?? "jpg";
+  const uzanti = uzantiHarita[dogrulanmisMime];
   const yol = `${emlakId}/${crypto.randomUUID()}.${uzanti}`;
 
   const { error: yuklemeHatasi } = await admin.storage
     .from(FOTO_KOVASI)
-    .upload(yol, dosya, { contentType: dosya.type, upsert: false });
+    .upload(yol, baytlar, { contentType: dogrulanmisMime, upsert: false });
 
   if (yuklemeHatasi) {
     return { basarili: false, mesaj: `Yükleme başarısız: ${yuklemeHatasi.message}` };

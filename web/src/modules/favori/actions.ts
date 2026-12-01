@@ -36,6 +36,7 @@ export async function favoriDegistir(form: FormData): Promise<void> {
       .insert({ profil_id: profil.id, emlak_id: emlakId });
   }
 
+  revalidatePath("/");
   revalidatePath(`/ilan/${emlakId}`);
   revalidatePath("/hesabim/favorilerim");
 }

@@ -31,24 +31,27 @@ export default async function FavorilerimSayfasi() {
 
   return (
     <>
-      <h1 className="text-xl font-semibold text-metin">Kaydettiğim İlanlar</h1>
-      <p className="mt-1 mb-5 text-sm text-metin-ikincil">
-        Beğendiğiniz ilanlar. Kaydettiğiniz ilan sayısı, ilan sahibine toplam
-        rakam olarak yansır; kimliğiniz paylaşılmaz.
-      </p>
+      <div className="mb-6">
+        <h1 className="font-display text-[24px] font-extrabold tracking-[-0.02em] text-metin">
+          Kaydettiğim İlanlar
+        </h1>
+        <p className="mt-1 text-[14px] text-metin-silik">
+          Favorilere eklediğiniz ilanlar burada toplanır. Kimliğiniz ilan sahibiyle paylaşılmaz.
+        </p>
+      </div>
 
       {liste.length === 0 ? (
         <Kart>
           <BosDurum
             baslik="Henüz ilan kaydetmediniz"
-            aciklama="İlan sayfasındaki 'İlanı kaydet' butonuyla beğendiğiniz ilanları buraya ekleyebilirsiniz."
+            aciklama="İlan kartlarındaki kalp simgesine tıklayarak beğendiğiniz mülkleri buraya ekleyebilirsiniz."
             eylem={<BagButon href="/">İlanlara göz at</BagButon>}
           />
         </Kart>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {liste.map((ilan) => (
-            <IlanKarti key={ilan.id} ilan={ilan} />
+            <IlanKarti key={ilan.id} ilan={ilan} favori />
           ))}
         </div>
       )}

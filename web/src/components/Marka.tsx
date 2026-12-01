@@ -1,46 +1,63 @@
 import Link from "next/link";
+import { EmlakIsareti } from "@/components/EmlakIsareti";
 
-const VARSAYILAN_AD = "Emlak Ofisi";
+const VARSAYILAN_AD = "Wemax Emlak";
 
-function basHarfler(ad: string): string {
-  const kelimeler = ad.trim().split(/\s+/).filter(Boolean);
-  if (kelimeler.length >= 2) {
-    return (kelimeler[0][0] + kelimeler[1][0]).toLocaleUpperCase("tr-TR");
-  }
-  return (kelimeler[0]?.slice(0, 2) || "BE").toLocaleUpperCase("tr-TR");
-}
-
+/**
+ * Wemax Emlak marka logosu: özgün geometrik W-çatı amblemi + iki tonlu tipografi.
+ */
 export function Marka({
   boyut = "md",
   href = "/",
   unvan,
+  altBaslikGoster = false,
 }: {
   boyut?: "sm" | "md" | "lg";
   href?: string;
   unvan?: string | null;
+  altBaslikGoster?: boolean;
 }) {
-  const ad = unvan?.trim() || VARSAYILAN_AD;
+  const hamAd = unvan?.trim() || VARSAYILAN_AD;
+  // Uzun şirket unvanını (örn. "... Yönetim Ltd. Şti.") üst menüde temiz kısa marka adına indirge
+  const kisaAd =
+    hamAd.replace(/\s+(Yönetim\s+)?(Ltd\.?\s*Şti\.?|A\.?Ş\.?)$/i, "").trim() ||
+    hamAd;
+
+  const kelimeler = kisaAd.split(/\s+/);
+  const ilkKelime = kelimeler[0] ?? kisaAd;
+  const kalanMetin = kelimeler.slice(1).join(" ");
+
   const olcu = {
-    sm: { kutu: "h-7 w-7 text-[11px]", yazi: "text-sm" },
-    md: { kutu: "h-9 w-9 text-xs", yazi: "text-base" },
-    lg: { kutu: "h-11 w-11 text-sm", yazi: "text-lg" },
+    sm: { kutu: "size-7", yazi: "text-[15.5px]" },
+    md: { kutu: "size-9", yazi: "text-[19px]" },
+    lg: { kutu: "size-11", yazi: "text-[23px]" },
   }[boyut];
 
   return (
-    <Link href={href} className="inline-flex items-center gap-2.5 group">
+    <Link
+      href={href}
+      className="group inline-flex min-w-0 max-w-full items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marka-600 rounded-xl"
+    >
       <span
-        className={`${olcu.kutu} grid place-items-center rounded-lg bg-marka-600 text-white font-bold tracking-tight shrink-0`}
+        className={`${olcu.kutu} shrink-0 drop-shadow-[0_2px_6px_rgba(0,92,230,0.28)] transition-transform duration-150 group-hover:scale-[1.04]`}
         aria-hidden
       >
-        {basHarfler(ad)}
+        <EmlakIsareti className="size-full" />
       </span>
-      <span className="leading-tight">
-        <span className={`block font-semibold text-metin ${olcu.yazi}`}>
-          {ad}
+      <span className="min-w-0 leading-none">
+        <span
+          className={`flex items-baseline gap-1 font-display tracking-[-0.035em] ${olcu.yazi}`}
+        >
+          <span className="font-extrabold text-[#0f172a] dark:text-white">{ilkKelime}</span>
+          {kalanMetin && (
+            <span className="font-bold text-marka-600">{kalanMetin}</span>
+          )}
         </span>
-        <span className="block text-[11px] text-metin-silik">
-          Emlak Yönetim Platformu
-        </span>
+        {altBaslikGoster && (
+          <span className="mt-0.5 block text-[11px] font-medium text-metin-silik">
+            Emlak Yönetim Platformu
+          </span>
+        )}
       </span>
     </Link>
   );

@@ -28,7 +28,8 @@ export const ARAC_TANIMLARI = [
             enum: ["kiralik", "satilik"],
             description: "Kiralık mı satılık mı aranıyor.",
           },
-          ilce: { type: "string", description: "İlçe adı, örn. Gölbaşı." },
+          il: { type: "string", description: "İl adı, örn. İstanbul, Ankara, İzmir." },
+          ilce: { type: "string", description: "İlçe adı, örn. Kadıköy, Çankaya." },
           max_fiyat: { type: "number", description: "Üst bütçe sınırı (TL)." },
           min_fiyat: { type: "number", description: "Alt bütçe sınırı (TL)." },
           oda_sayilari: {
@@ -62,6 +63,7 @@ export const ARAC_TANIMLARI = [
             description: "10 veya 11 haneli, yalnızca rakam.",
           },
           islem_turu: { type: "string", enum: ["kiralik", "satilik"] },
+          il: { type: "string", description: "İl adı, örn. İstanbul, Ankara, İzmir." },
           ilce: { type: "string" },
           min_fiyat: { type: "number" },
           max_fiyat: { type: "number" },
@@ -96,6 +98,7 @@ function negatifOlmayan(deger: unknown): number | null {
 
 export type IlanAramaArgumanlari = {
   islem_turu?: IslemTuru;
+  il?: string;
   ilce?: string;
   max_fiyat?: number;
   min_fiyat?: number;
@@ -120,6 +123,7 @@ export async function ilanAra(
 
   if (args.ilan_no) sorgu = sorgu.eq("ilan_no", args.ilan_no);
   if (args.islem_turu) sorgu = sorgu.eq("islem_turu", args.islem_turu);
+  if (args.il) sorgu = sorgu.ilike("il", `%${args.il}%`);
   if (args.ilce) sorgu = sorgu.ilike("ilce", `%${args.ilce}%`);
   const maxFiyat = pozitif(args.max_fiyat);
   const minFiyat = pozitif(args.min_fiyat);
@@ -159,6 +163,7 @@ export type TalepKayitArgumanlari = {
   ad_soyad: string;
   telefon: string;
   islem_turu: IslemTuru;
+  il?: string;
   ilce?: string;
   min_fiyat?: number;
   max_fiyat?: number;
@@ -195,7 +200,7 @@ export async function talepKaydet(
       ad_soyad: args.ad_soyad.trim(),
       telefon,
       islem_turu: args.islem_turu,
-      il: "Ankara",
+      il: args.il?.trim() || null,
       ilce: args.ilce ?? null,
       min_fiyat: negatifOlmayan(args.min_fiyat),
       max_fiyat: pozitif(args.max_fiyat),

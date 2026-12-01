@@ -12,6 +12,7 @@ import { Sayfalama } from "@/components/ui/Sayfalama";
 import { Girdi, Secim } from "@/components/ui/Alanlar";
 import { Tablo, TabloSarmal, Td, Th, Tr } from "@/components/ui/Tablo";
 import { EMLAK_DURUMU, EMLAK_TURU, ISLEM_TURU, secenekler } from "@/lib/etiketler";
+import { tekFotoCoz } from "@/lib/fotograf";
 import { para, telefon } from "@/lib/bicim";
 import type { EmlakDurumu, IslemTuru } from "@/types/database";
 
@@ -114,9 +115,9 @@ export default async function EmlaklarSayfasi({
                     <Tr key={e.id}>
                       <Td>
                         <div className="flex items-center gap-3">
-                          <div className="h-10 w-14 shrink-0 rounded bg-yuzey-alt overflow-hidden relative">
+                          <div className="h-10 w-14 shrink-0 rounded-lg bg-yuzey-alt overflow-hidden relative">
                             <Image
-                              src={`https://picsum.photos/seed/eyp-${e.ilan_no}-1/900/600`}
+                              src={tekFotoCoz(null, e.id, e.emlak_turu, 0)}
                               alt=""
                               fill
                               sizes="56px"

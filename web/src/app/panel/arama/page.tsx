@@ -5,11 +5,11 @@ import {
   ilanlariAra,
   konumSecenekleri,
 } from "@/modules/arama/queries";
-import { filtreDolu, filtreyiOku } from "@/modules/arama/schema";
+import { filtreDolu, filtreParametreleri, filtreyiOku } from "@/modules/arama/schema";
 import { oturumProfili } from "@/lib/auth";
 import { SayfaBasligi } from "@/components/panel/SayfaBasligi";
 import { FiltrePaneli } from "@/components/ilan/FiltrePaneli";
-import { Kart, KartBaslik, KartGovde } from "@/components/ui/Kart";
+import { Kart, KartBaslik } from "@/components/ui/Kart";
 import { BosDurum } from "@/components/ui/BosDurum";
 import { Sayfalama } from "@/components/ui/Sayfalama";
 import { Tablo, TabloSarmal, Td, Th, Tr } from "@/components/ui/Tablo";
@@ -38,74 +38,39 @@ export default async function PanelAramaSayfasi({
     oturumProfili(),
   ]);
 
-  if (aramaYapildi) {
+  if (aramaYapildi && !sonuc.hata) {
     await aramayiLogla(filtre, sonuc.toplam, profil?.id ?? null);
   }
 
-  const sayfaParametreleri: Record<string, string | undefined> = {};
-  const ciktiParams = new URLSearchParams();
-  for (const [anahtar, deger] of Object.entries(sp)) {
-    if (anahtar === "sayfa") continue;
-    if (typeof deger === "string") {
-      sayfaParametreleri[anahtar] = deger;
-      if (deger !== "") ciktiParams.set(anahtar, deger);
-    } else if (Array.isArray(deger)) {
-      for (const item of deger) if (item !== "") ciktiParams.append(anahtar, item);
-    }
-  }
-  const ciktiYolu = ciktiParams.toString()
-    ? `/panel/arama/cikti?${ciktiParams.toString()}`
-    : "/panel/arama/cikti";
+  const sorgu = filtreParametreleri(sp).toString();
+  const ciktiYolu = sorgu ? `/panel/arama/cikti?${sorgu}` : "/panel/arama/cikti";
 
   return (
     <>
-      <SayfaBasligi
-        baslik="Emlak Arama"
-        aciklama="Alıcı veya kiracı müşterinin taleplerini girin, portföyde uygun kayıt olup olmadığını sorgulayın ve eşleşen ilanın yazıcı çıktısını alın."
-      />
+      <SayfaBasligi baslik="Emlak arama" />
+      <div className="space-y-4">
+        <FiltrePaneli
+          key={sorgu}
+          filtre={filtre}
+          iller={konumlar.iller}
+          ilceler={konumlar.ilceler}
+          hedef="/panel/arama"
+        />
 
-      <div className="grid gap-5 lg:grid-cols-[18rem_1fr] items-start">
-        <Kart className="p-5 lg:sticky lg:top-6">
-          <h2 className="mb-4 font-semibold text-metin">Müşteri Talepleri</h2>
-          <FiltrePaneli
-            filtre={filtre}
-            iller={konumlar.iller}
-            ilceler={konumlar.ilceler}
-            hedef="/panel/arama"
-          />
-        </Kart>
+        {sonuc.hata === "baglanti" && (
+          <Uyari tur="hata" baslik="Portföy yüklenemedi">
+            Sayfayı yenileyip tekrar deneyin. Filtreleriniz korunur.
+          </Uyari>
+        )}
 
-        <div className="space-y-4">
-          {!aramaYapildi && (
-            <Uyari tur="bilgi">
-              Soldaki alanlara müşterinin aradığı kriterleri girip
-              &quot;Ara&quot; butonuna basın. Aşağıda tüm aktif portföy
-              listelenmektedir.
-            </Uyari>
-          )}
-
-          {aramaYapildi && sonuc.toplam === 0 && (
-            <Uyari tur="uyari" baslik="Uygun kayıt bulunamadı">
-              Bu kriterlerde portföyde ilan yok. Arama kaydedildi ve{" "}
-              <Link href="/panel/talep-analizi" className="font-medium underline">
-                Talep Analizi
-              </Link>{" "}
-              ekranına eksik portföy ihtiyacı olarak düştü. Müşteriyi{" "}
-              <Link href="/panel/talepler" className="font-medium underline">
-                talep kaydı
-              </Link>{" "}
-              açarak uygun ilan düştüğünde haberdar edebilirsiniz.
-            </Uyari>
-          )}
-
+        {!sonuc.hata && (
           <Kart>
             <KartBaslik
-              baslik="Sorgu Sonucu"
-              aciklama={`${sonuc.toplam} uygun kayıt`}
+              baslik={`${sonuc.toplam} ilan`}
               eylem={
                 sonuc.toplam > 0 ? (
                   <BagButon href={ciktiYolu} gorunum="ikincil" boyut="sm">
-                    Listeyi Yazdır / PDF
+                    Listeyi yazdır / PDF
                   </BagButon>
                 ) : undefined
               }
@@ -113,8 +78,21 @@ export default async function PanelAramaSayfasi({
 
             {sonuc.ilanlar.length === 0 ? (
               <BosDurum
-                baslik="Eşleşen ilan yok"
-                aciklama="Kriterleri gevşetmeyi deneyin: fiyat aralığını genişletin veya ilçe filtresini kaldırın."
+                baslik={aramaYapildi ? "Filtrelerinize uygun ilan bulunamadı" : "Yayında ilan yok"}
+                aciklama={aramaYapildi
+                  ? "Fiyat aralığını genişletmeyi veya konum filtresini kaldırmayı deneyin."
+                  : "Yeni ilanlar yayına alındığında burada listelenir."}
+                eylem={
+                  aramaYapildi ? (
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <BagButon href="/panel/arama" gorunum="ikincil">Filtreleri temizle</BagButon>
+                      <BagButon href="/panel/talepler" gorunum="sessiz">Müşteri talepleri</BagButon>
+                      <BagButon href="/panel/talep-analizi" gorunum="sessiz">Talep analizi</BagButon>
+                    </div>
+                  ) : (
+                    <BagButon href="/panel/emlaklar/yeni">İlan ekle</BagButon>
+                  )
+                }
               />
             ) : (
               <>
@@ -173,19 +151,12 @@ export default async function PanelAramaSayfasi({
                   sayfa={sonuc.sayfa}
                   sayfaSayisi={sonuc.sayfaSayisi}
                   temelYol="/panel/arama"
-                  parametreler={sayfaParametreleri}
+                  parametreler={sp}
                 />
               </>
             )}
           </Kart>
-
-          <KartGovde className="px-0">
-            <p className="text-xs text-metin-silik">
-              Her arama kaydedilir. Sonuç dönmeyen aramalar, portföyde eksik
-              olan kriterleri göstermek üzere Talep Analizi ekranında toplanır.
-            </p>
-          </KartGovde>
-        </div>
+        )}
       </div>
     </>
   );

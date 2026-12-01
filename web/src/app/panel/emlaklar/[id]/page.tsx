@@ -158,7 +158,11 @@ export default async function EmlakDetaySayfasi({
           <Kart>
             <KartBaslik baslik="Fotoğraflar" />
             <KartGovde>
-              <FotografYonetimi emlakId={emlak.id} fotograflar={fotograflar} />
+              <FotografYonetimi
+                emlakId={emlak.id}
+                emlakTuru={emlak.emlak_turu}
+                fotograflar={fotograflar}
+              />
             </KartGovde>
           </Kart>
 

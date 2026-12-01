@@ -1,44 +1,35 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { Marka } from "@/components/Marka";
+import { TemaDugmesi } from "@/components/TemaDugmesi";
 import { isyeriGetir } from "@/modules/isyeri/queries";
 
 export default async function AuthLayout({ children }: LayoutProps<"/">) {
   const ofis = await isyeriGetir();
 
   return (
-    <div className="min-h-dvh grid lg:grid-cols-2">
-      {/* Sol: tanıtım paneli (küçük ekranda gizlenir) */}
-      <div className="hidden lg:flex flex-col justify-between bg-marka-700 text-white p-12">
-        <Marka boyut="lg" unvan={ofis?.unvan} />
-        <div className="max-w-md">
-          <h1 className="text-3xl font-semibold leading-tight">
-            Portföyünüzü, müşterilerinizi ve taleplerinizi tek yerden yönetin.
-          </h1>
-          <p className="mt-4 text-marka-100 leading-relaxed">
-            Emlak kayıtları, müşteri talepleri ve randevular aynı sistemde
-            buluşur. Yeni bir ilan girildiğinde, kriterleri tutan müşteriler
-            yapay zekâ desteğiyle otomatik olarak eşleştirilir.
-          </p>
-          <ul className="mt-8 space-y-2.5 text-sm text-marka-100">
-            <li>• Filtreli portföy araması ve yazıcı çıktısı</li>
-            <li>• Gün bazlı randevu talepleri</li>
-            <li>• Karşılanamayan talep analizi</li>
-            <li>• Kira sözleşmesi PDF çıktısı</li>
-          </ul>
-        </div>
-        <p className="text-xs text-marka-300">
-          {ofis?.unvan ?? "Emlak Ofisi"}
-        </p>
-      </div>
-
-      {/* Sağ: form alanı */}
-      <div className="flex flex-col justify-center px-6 py-12 sm:px-12">
-        <div className="w-full max-w-sm mx-auto">
-          <div className="lg:hidden mb-8">
-            <Marka unvan={ofis?.unvan} />
+    <div className="flex min-h-dvh flex-col bg-yuzey-alt">
+      <header className="h-20 border-b border-cizgi bg-white">
+        <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between px-4 sm:px-6">
+          <Marka boyut="md" unvan={ofis?.unvan} />
+          <div className="flex items-center gap-2">
+            <TemaDugmesi boyut="sm" />
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13.5px] font-semibold text-metin hover:bg-yuzey-alt transition-colors"
+            >
+              <ArrowLeft className="size-4" />
+              İlanlara dön
+            </Link>
           </div>
-          {children}
         </div>
-      </div>
+      </header>
+
+      <main className="flex flex-1 items-center justify-center px-4 py-10 sm:py-14">
+        <div className="w-full max-w-[480px] overflow-hidden rounded-2xl border border-cizgi-koyu bg-white shadow-[0_8px_28px_rgba(0,0,0,0.1)]">
+          <div className="p-6 sm:p-8">{children}</div>
+        </div>
+      </main>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { yoneticiIstemcisi } from "@/lib/supabase/admin";
+import { sunucuIstemcisi } from "@/lib/supabase/server";
 import type { Ofis } from "@/types/database";
 
 /**
@@ -9,10 +10,13 @@ import type { Ofis } from "@/types/database";
  *
  * Yönetici istemcisi kullanılır: ofis bilgileri herkese açık (RLS: using(true))
  * olmasına karşın anon rolünde GRANT eksik olabileceğinden ziyaretçilerin
- * logo ve footer'da güncel işletme adını görmesini garanti eder.
+ * logo ve footer'da güncel işletme adını görmesini sağlar. Servis anahtarı
+ * yoksa okuma mevcut oturumun GRANT ve RLS izinleriyle sınırlıdır.
  */
 export async function isyeriGetir(): Promise<Ofis | null> {
-  const supabase = yoneticiIstemcisi();
+  const supabase = process.env.SUPABASE_SERVICE_ROLE_KEY
+    ? yoneticiIstemcisi()
+    : await sunucuIstemcisi();
   const { data } = await supabase
     .from("ofis")
     .select("*")

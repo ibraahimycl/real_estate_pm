@@ -1,73 +1,478 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* =====================================================================
-   EMLAK YÖNETİM PLATFORMU — TASARIM BELİRTEÇLERİ
-   Renk yönü: nötr taş zemin + derin çam yeşili kurumsal vurgu +
-   dikkat çekmesi gereken eylemler için bakır.
-   ===================================================================== */
-@theme {
-  --color-zemin: #faf9f7;
+/*
+ * Zillow + Airbnb Hybrid Design System Tokens
+ * Derived from direct inspection of zillow.com and airbnb.com.tr:
+ * - Pure #FFFFFF canvas + #F7F7F7 secondary surfaces (Airbnb)
+ * - #222222 primary ink, #6A6A6A/#717171 muted ink, #EBEBEB/#DDDDDD hairline borders
+ * - #006AFF / #0041D9 Zillow real estate blue primary accents
+ * - #FF385C Airbnb Rausch reserved strictly for saved/favorite heart & micro-accents
+ */
+@theme static {
+  --color-zemin: #ffffff;
   --color-yuzey: #ffffff;
-  --color-yuzey-alt: #f4f2ee;
-  --color-cizgi: #e4e0d8;
-  --color-cizgi-koyu: #d2cdc2;
+  --color-yuzey-alt: #f7f7f7;
+  --color-yuzey-yuksek: #ffffff;
+  --color-cizgi: #ebebeb;
+  --color-cizgi-koyu: #dddddd;
+  --color-metin: #222222;
+  --color-metin-ikincil: #555859;
+  --color-metin-silik: #717171;
 
-  --color-metin: #1c1b18;
-  --color-metin-ikincil: #57534a;
-  --color-metin-silik: #8a857a;
+  /* Zillow Real Estate Blue Scale */
+  --color-marka-50: #eef5ff;
+  --color-marka-100: #dceaff;
+  --color-marka-300: #93c1ff;
+  --color-marka-500: #006aff;
+  --color-marka-600: #0041d9;
+  --color-marka-700: #0033ab;
+  --color-marka-900: #001962;
 
-  --color-marka-50: #eef4f1;
-  --color-marka-100: #d6e5dd;
-  --color-marka-300: #8fb6a4;
-  --color-marka-500: #3f7a60;
-  --color-marka-600: #2f6049;
-  --color-marka-700: #244c3a;
-  --color-marka-900: #16301f;
+  /* Airbnb Rausch Accent (favorites, highlights) */
+  --color-vurgu-100: #fff0f3;
+  --color-vurgu-500: #ff385c;
+  --color-vurgu-600: #e00b41;
 
-  --color-vurgu-100: #fbeadb;
-  --color-vurgu-500: #c2703a;
-  --color-vurgu-600: #a85c2b;
+  /* Semantic Status Colors */
+  --color-basari-100: #e8f5ee;
+  --color-basari-600: #007a45;
+  --color-uyari-100: #fff6e5;
+  --color-uyari-600: #b25e09;
+  --color-hata-100: #fef2f2;
+  --color-hata-500: #c13515;
+  --color-hata-600: #a0260d;
+  --color-bilgi-100: #e2f2ff;
+  --color-bilgi-600: #0041d9;
+  --color-odak: #0041d9;
 
-  --color-basari-100: #ddf0e3;
-  --color-basari-600: #2f7d4f;
-  --color-uyari-100: #fcf0d4;
-  --color-uyari-600: #96701a;
-  --color-hata-100: #fbe2e0;
-  --color-hata-500: #c0392b;
-  --color-hata-600: #9c2d21;
+  --color-pasif-zemin: #f2f2f2;
+  --color-pasif-metin: #717171;
+  --color-grafik-kiralik: #006aff;
+  --color-grafik-satilik: #222222;
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --radius-kart: 0.75rem;
 }
 
+:root {
+  --shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-pill-hover: 0 2px 4px rgba(0, 0, 0, 0.16);
+  --shadow-kart: 0 2px 19px -4px rgba(1, 1, 63, 0.1);
+  --shadow-float: 0 6px 16px rgba(0, 0, 0, 0.12);
+  --shadow-modal: 0 8px 28px rgba(0, 0, 0, 0.24);
+}
+
 html {
   color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+/* =====================================================================
+   KARANLIK MOD (DARK MODE) — Zillow / Linear / Airbnb Obsidian Slate Paleti
+   ===================================================================== */
+html.dark {
+  color-scheme: dark;
+
+  --color-zemin: #0b1120;
+  --color-yuzey: #111827;
+  --color-yuzey-alt: #172033;
+  --color-yuzey-yuksek: #1e293b;
+  --color-cizgi: #1f2a3d;
+  --color-cizgi-koyu: #2d3b52;
+  --color-metin: #f1f5f9;
+  --color-metin-ikincil: #cbd5e1;
+  --color-metin-silik: #94a3b8;
+
+  --color-marka-50: #102447;
+  --color-marka-100: #173366;
+  --color-marka-300: #60a5fa;
+  --color-marka-500: #3b82f6;
+  --color-marka-600: #2563eb;
+  --color-marka-700: #1d4ed8;
+  --color-marka-900: #dbeafe;
+
+  --color-vurgu-100: #3b1220;
+  --color-vurgu-500: #ff4d6d;
+  --color-vurgu-600: #fb7185;
+
+  --color-basari-100: #0c2c20;
+  --color-basari-600: #34d399;
+  --color-uyari-100: #33220c;
+  --color-uyari-600: #fbbf24;
+  --color-hata-100: #351419;
+  --color-hata-500: #f87171;
+  --color-hata-600: #fca5a5;
+  --color-bilgi-100: #102447;
+  --color-bilgi-600: #60a5fa;
+  --color-odak: #60a5fa;
+
+  --color-pasif-zemin: #1e293b;
+  --color-pasif-metin: #94a3b8;
+  --color-grafik-kiralik: #3b82f6;
+  --color-grafik-satilik: #e2e8f0;
+
+  --shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.28);
+  --shadow-pill-hover: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-kart: 0 4px 20px -4px rgba(0, 0, 0, 0.45);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-modal: 0 12px 36px rgba(0, 0, 0, 0.65);
+}
+
+/* Karanlık modda açık yüzey, kenarlık, gradyan ve okunaklılık uyarlamaları */
+html.dark .bg-white {
+  background-color: var(--color-yuzey);
+}
+html.dark .bg-white\/95 {
+  background-color: rgba(11, 17, 32, 0.92);
+}
+html.dark .bg-white\/90 {
+  background-color: rgba(17, 24, 39, 0.92);
+}
+html.dark .bg-white\/85,
+html.dark .bg-white\/80 {
+  background-color: rgba(17, 24, 39, 0.85);
+}
+html.dark .hover\:bg-white:hover {
+  background-color: var(--color-yuzey-yuksek);
+}
+html.dark .hover\:bg-white\/75:hover {
+  background-color: rgba(30, 41, 59, 0.8);
+}
+html.dark .focus-within\:bg-white:focus-within {
+  background-color: var(--color-yuzey-yuksek);
+}
+
+/* Açık gri/mavi özel arka planlar */
+html.dark .bg-\[\#f5f7fa\],
+html.dark .bg-\[\#f8fafc\],
+html.dark .bg-\[\#f7f9fc\],
+html.dark .bg-\[\#f7f8fa\],
+html.dark .bg-\[\#f9fafb\] {
+  background-color: var(--color-yuzey-alt);
+}
+html.dark .hover\:bg-\[\#f7f8fa\]:hover {
+  background-color: var(--color-yuzey-yuksek);
+}
+
+/* Açık durum kutuları (bilgi, başarı, uyarı, hata) */
+html.dark .bg-\[\#eff6ff\],
+html.dark .bg-\[\#f4f8ff\] {
+  background-color: #102447;
+}
+html.dark .bg-\[\#ecfdf5\],
+html.dark .bg-\[\#f0fdf4\] {
+  background-color: #0c2c20;
+}
+html.dark .bg-\[\#fffbeb\],
+html.dark .bg-\[\#fff7ed\] {
+  background-color: #2e200b;
+}
+html.dark .bg-\[\#fef2f2\],
+html.dark .bg-\[\#fff5f7\],
+html.dark .bg-\[\#fff1f2\] {
+  background-color: #351419;
+}
+
+/* Açık özel kenarlıklar */
+html.dark .border-\[\#e3e7ee\],
+html.dark .border-\[\#d6dce6\],
+html.dark .border-\[\#d8dee8\],
+html.dark .border-\[\#e2e7f0\],
+html.dark .border-\[\#e4e8ef\],
+html.dark .bg-\[\#e4e8ef\] {
+  border-color: var(--color-cizgi-koyu);
+}
+html.dark .bg-\[\#e4e8ef\] {
+  background-color: var(--color-cizgi-koyu);
+}
+html.dark .border-\[\#cfe0ff\],
+html.dark .border-\[\#bfdbfe\],
+html.dark .border-\[\#d6e4ff\] {
+  border-color: #1e3a6d;
+}
+html.dark .border-\[\#bbf7d0\] {
+  border-color: #14532d;
+}
+html.dark .border-\[\#fde68a\],
+html.dark .border-\[\#fed7aa\] {
+  border-color: #78350f;
+}
+html.dark .border-\[\#f3d4db\],
+html.dark .border-\[\#fecdd3\] {
+  border-color: #6b1d2e;
+}
+
+/* Açık gradyan kartlar ve AI Danışman kapsülü */
+html.dark .from-\[\#f4f8ff\],
+html.dark .from-\[\#f8faff\] {
+  --tw-gradient-from: #13223d;
+}
+html.dark .via-\[\#f9fbff\] {
+  --tw-gradient-via: #121c30;
+}
+html.dark .from-\[\#f0fdf4\] {
+  --tw-gradient-from: #0e2a20;
+}
+html.dark .from-\[\#fff5f7\] {
+  --tw-gradient-from: #2c131c;
+}
+html.dark .from-\[\#eef5ff\] {
+  --tw-gradient-from: #13284f;
+}
+html.dark .to-\[\#f4f1ff\] {
+  --tw-gradient-to: #22194a;
+}
+html.dark .hover\:from-\[\#e3efff\]:hover {
+  --tw-gradient-from: #193466;
+}
+html.dark .hover\:to-\[\#ece7ff\]:hover {
+  --tw-gradient-to: #2d2160;
+}
+html.dark .to-white {
+  --tw-gradient-to: var(--color-yuzey);
+}
+
+/* Okunaklılık: karanlık zeminde mavi / koyu metin kontrastı */
+html.dark .text-marka-600,
+html.dark .text-\[\#1d4ed8\] {
+  color: #60a5fa;
+}
+html.dark .text-marka-700 {
+  color: #93c5fd;
+}
+html.dark .text-\[\#92400e\],
+html.dark .text-\[\#9a3412\] {
+  color: #fcd34d;
+}
+html.dark .text-\[\#065f46\],
+html.dark .text-\[\#166534\],
+html.dark .text-\[\#15803d\] {
+  color: #6ee7b7;
+}
+html.dark .text-\[\#166534\]\/80 {
+  color: rgba(110, 231, 183, 0.85);
+}
+html.dark .text-\[\#991b1b\],
+html.dark .text-\[\#be123c\] {
+  color: #fca5a5;
+}
+
+/* Koyu vurgu kapsülleri, aktif sekmeler ve avatar rozetleri (bg-metin + text-white) */
+html.dark .bg-metin.text-white {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+html.dark .bg-metin.text-white:hover {
+  background-color: #e2e8f0;
+}
+
+/* Karanlık harita karoları (uydu görünümü hariç) */
+html.dark .leaflet-container {
+  background: #0f172a;
+}
+html.dark .eyp-harita-vitrin .leaflet-tile-pane,
+html.dark .eyp-harita-analitik .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.92) saturate(0.8);
+}
+html.dark .eyp-fiyat-pin,
+html.dark .eyp-istihbarat-pin {
+  background: #111827;
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.35);
+}
+html.dark .eyp-fiyat-pin:hover,
+html.dark .eyp-fiyat-pin--aktif,
+html.dark .eyp-istihbarat-pin--aktif {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #ffffff;
+}
+html.dark .leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.85) !important;
+  color: #94a3b8 !important;
+}
+html.dark .leaflet-control-attribution a {
+  color: #60a5fa !important;
 }
 
 body {
   background-color: var(--color-zemin);
   color: var(--color-metin);
   font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.43;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Rakam hizalaması: fiyat ve KPI tablolarında sütunlar kaymasın */
+/* Rakam hizalaması: fiyat, metrekare ve KPI tablolarında sütunlar kaymasın */
 .rakam {
   font-variant-numeric: tabular-nums;
 }
 
-/* Klavye ile gezinenler için görünür odak halkası (NFR: erişilebilirlik) */
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-marka-500);
+/* Airbnb / Zillow temiz yatay kaydırma çubuğu gizleme (kategori şeridi vb.) */
+.kaydirma-gizle {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.kaydirma-gizle::-webkit-scrollbar {
+  display: none;
+}
+
+/* Klavye ile gezinenler için görünür odak halkası */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-odak);
   outline-offset: 2px;
-  border-radius: 4px;
+}
+
+/* Leaflet Airbnb/Zillow kapsül pinleri ve temiz harita kontrolleri */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #edf2f7;
+  z-index: 1;
+}
+.eyp-pin-kapsayici {
+  background: transparent !important;
+  border: none !important;
+}
+.eyp-fiyat-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #222222;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  transform: translate(-50%, -50%);
+  transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  cursor: pointer;
+}
+.eyp-fiyat-pin:hover,
+.eyp-fiyat-pin--aktif {
+  background: #111116;
+  color: #ffffff;
+  border-color: #ffffff;
+  transform: translate(-50%, -50%) scale(1.12);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.eyp-istihbarat-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #222222;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  transform: translate(-50%, -50%);
+  transition: transform 0.14s ease, background-color 0.14s ease;
+  cursor: pointer;
+}
+.eyp-istihbarat-pin:hover {
+  transform: translate(-50%, -50%) scale(1.07);
+}
+.eyp-istihbarat-pin--firsat {
+  border-color: rgba(255, 56, 92, 0.65);
+  box-shadow: 0 4px 14px rgba(255, 56, 92, 0.28);
+}
+.eyp-istihbarat-pin--aktif {
+  background: #111116;
+  color: #ffffff;
+  border-color: #ffffff;
+  transform: translate(-50%, -50%) scale(1.1);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+}
+.eyp-rozet-mavi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  background: #eef5ff;
+  color: #0041d9;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+.eyp-istihbarat-pin--aktif .eyp-rozet-mavi {
+  background: #006aff;
+  color: #ffffff;
+}
+.eyp-rozet-kirmizi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  background: #fff0f3;
+  color: #e00b41;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+.eyp-istihbarat-pin--aktif .eyp-rozet-kirmizi {
+  background: #ff385c;
+  color: #ffffff;
+}
+.eyp-harita-vitrin .leaflet-tile-pane {
+  filter: saturate(0.84) brightness(1.03) contrast(0.96);
+}
+.eyp-harita-analitik .leaflet-tile-pane {
+  filter: grayscale(0.72) brightness(1.06) contrast(0.92);
+}
+.eyp-harita-uydu .leaflet-tile-pane {
+  filter: none !important;
+}
+.eyp-poi-pin {
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+.eyp-poi-pin--ulasim { background: #006aff; }
+.eyp-poi-pin--saglik { background: #e11d48; }
+.eyp-poi-pin--egitim { background: #7c3aed; }
+.eyp-poi-pin--yasam  { background: #059669; }
+.leaflet-control-attribution {
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-top-left-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* =====================================================================
    YAZICI ÇIKTISI — Modül 4 "yazıcı çıktısı alınabilecektir" gereksinimi
    ===================================================================== */
+@page { size: A4; margin: 14mm; }
+
 @media print {
   body {
     background: #fff;

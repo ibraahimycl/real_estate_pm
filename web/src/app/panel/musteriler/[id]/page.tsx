@@ -62,17 +62,18 @@ export default async function MusteriDetaySayfasi({
 
       {sp.kayit === "eklendi" && (
         <div className="mb-5">
-          <Uyari tur="basari" baslik="Müşteri kaydı oluşturuldu.">
-            Sıradaki adım: bu müşteriye ait emlak kaydını girebilirsiniz.{" "}
-            <Link
-              href={`/panel/emlaklar/yeni?sahip=${musteri.id}`}
-              className="font-medium underline"
-            >
-              Emlak girişine geç →
-            </Link>
-          </Uyari>
+          <Uyari tur="basari" baslik="Müşteri kaydı oluşturuldu." />
         </div>
       )}
+
+      <div className="mb-5 flex flex-wrap gap-2">
+        <BagButon href={`/panel/emlaklar/yeni?sahip=${musteri.id}`}>
+          İlan ekle
+        </BagButon>
+        <BagButon href={`/panel/musteriler/${musteri.id}/talep`} gorunum="ikincil">
+          Arama talebi oluştur
+        </BagButon>
+      </div>
 
       <div className="grid lg:grid-cols-3 gap-5 items-start">
         <div className="lg:col-span-2">
@@ -112,14 +113,6 @@ export default async function MusteriDetaySayfasi({
                   </Link>
                 ))
               )}
-              <BagButon
-                href={`/panel/emlaklar/yeni?sahip=${musteri.id}`}
-                gorunum="ikincil"
-                boyut="sm"
-                className="w-full"
-              >
-                Bu müşteriye emlak ekle
-              </BagButon>
             </KartGovde>
           </Kart>
 
@@ -135,9 +128,10 @@ export default async function MusteriDetaySayfasi({
                 </p>
               ) : (
                 istekler.map((t) => (
-                  <div
+                  <Link
                     key={t.id}
-                    className="rounded-lg border border-cizgi p-3 text-sm"
+                    href={`/panel/talepler/${t.id}`}
+                    className="block rounded-lg border border-cizgi p-3 text-sm hover:border-marka-300"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium">
@@ -150,7 +144,7 @@ export default async function MusteriDetaySayfasi({
                     <p className="text-xs text-metin-silik mt-1 rakam">
                       {para(t.min_fiyat)} – {para(t.max_fiyat)}
                     </p>
-                  </div>
+                  </Link>
                 ))
               )}
             </KartGovde>

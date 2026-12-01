@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { isyeriKaydet } from "@/modules/isyeri/actions";
 import { BOS_SONUC } from "@/modules/ortak/sonuc";
@@ -19,7 +20,14 @@ export function IsyeriFormu({ ofis }: { ofis: Ofis | null }) {
 
       {durum.mesaj && (
         <div className="mb-5">
-          <Uyari tur={durum.basarili ? "basari" : "hata"}>{durum.mesaj}</Uyari>
+          <Uyari tur={durum.basarili ? "basari" : "hata"}>
+            {durum.mesaj}
+            {durum.basarili && (
+              <Link href="/panel/musteriler/yeni" className="ml-2 font-medium underline">
+                Müşteri kaydına geç
+              </Link>
+            )}
+          </Uyari>
         </div>
       )}
 
