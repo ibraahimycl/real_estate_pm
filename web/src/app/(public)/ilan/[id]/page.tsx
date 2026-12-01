@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import {
   ArrowLeft,
   Building2,
+  Calculator,
   Car,
   ChevronRight,
   Eye,
@@ -433,28 +434,64 @@ export default async function IlanDetaySayfasi({
                     emsalAdet={siraliKiralar.length}
                     emsalKapsami={emsalKapsami}
                   />
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#cfe0ff] bg-marka-50 px-4 py-3.5">
+                    <div className="min-w-0">
+                      <p className="text-[13.5px] font-bold text-metin">
+                        Bu mülk için detaylı vergi &amp; tapu maliyeti analizi
+                      </p>
+                      <p className="text-[12.5px] text-metin-ikincil">
+                        GVK Değer Artış Kazancı vergisi, %4 tapu harcı ve komisyon hesabını bu ilanın fiyatıyla açın.
+                      </p>
+                    </div>
+                    <Link
+                      href={`/araclar?fiyat=${ilan.fiyat}&kira=${emsalKiraMedyan ?? Math.round(ilan.fiyat / 220)}&baslik=${encodeURIComponent(ilan.baslik)}&sekme=maliyet&ilanId=${ilan.id}`}
+                      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-marka-600 px-4 text-[13px] font-semibold text-white hover:bg-marka-700 transition-colors"
+                    >
+                      <Calculator className="size-4" />
+                      <span>Vergi &amp; Maliyet Hesapla →</span>
+                    </Link>
+                  </div>
                 </>
               ) : (
-                <div className="rounded-2xl border border-cizgi-koyu bg-yuzey-alt p-5 space-y-3">
-                  <div className="flex justify-between text-[14px]">
-                    <span className="text-metin-ikincil">Aylık kira bedeli</span>
-                    <span className="rakam font-semibold text-metin">{para(ilan.fiyat)}</span>
-                  </div>
-                  <div className="flex justify-between text-[14px]">
-                    <span className="text-metin-ikincil">Aylık aidat</span>
-                    <span className="rakam font-semibold text-metin">{para(ilan.aidat)}</span>
-                  </div>
-                  <div className="flex justify-between border-t border-cizgi-koyu pt-3 text-[15px] font-bold text-metin">
-                    <span>Toplam aylık gider</span>
-                    <span className="rakam">{para(ilan.fiyat + ilan.aidat)}</span>
-                  </div>
-                  {ilan.depozito ? (
-                    <div className="flex justify-between text-[13px] text-metin-silik">
-                      <span>Başlangıç depozitosu (tek seferlik)</span>
-                      <span className="rakam font-medium text-metin">{para(ilan.depozito)}</span>
+                <>
+                  <div className="rounded-2xl border border-cizgi-koyu bg-yuzey-alt p-5 space-y-3">
+                    <div className="flex justify-between text-[14px]">
+                      <span className="text-metin-ikincil">Aylık kira bedeli</span>
+                      <span className="rakam font-semibold text-metin">{para(ilan.fiyat)}</span>
                     </div>
-                  ) : null}
-                </div>
+                    <div className="flex justify-between text-[14px]">
+                      <span className="text-metin-ikincil">Aylık aidat</span>
+                      <span className="rakam font-semibold text-metin">{para(ilan.aidat)}</span>
+                    </div>
+                    <div className="flex justify-between border-t border-cizgi-koyu pt-3 text-[15px] font-bold text-metin">
+                      <span>Toplam aylık gider</span>
+                      <span className="rakam">{para(ilan.fiyat + ilan.aidat)}</span>
+                    </div>
+                    {ilan.depozito ? (
+                      <div className="flex justify-between text-[13px] text-metin-silik">
+                        <span>Başlangıç depozitosu (tek seferlik)</span>
+                        <span className="rakam font-medium text-metin">{para(ilan.depozito)}</span>
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#cfe0ff] bg-marka-50 px-4 py-3.5">
+                    <div className="min-w-0">
+                      <p className="text-[13.5px] font-bold text-metin">
+                        Kira getirisi &amp; Sat/Kirala karşılaştırması
+                      </p>
+                      <p className="text-[12.5px] text-metin-ikincil">
+                        Bu ilanın aylık kirasıyla 5 yıllık nakit akışı ve kredi senaryosunu inceleyin.
+                      </p>
+                    </div>
+                    <Link
+                      href={`/araclar?kira=${ilan.fiyat}&fiyat=${ilan.fiyat * 220}&baslik=${encodeURIComponent(ilan.baslik)}&sekme=senaryo&ilanId=${ilan.id}`}
+                      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-marka-600 px-4 text-[13px] font-semibold text-white hover:bg-marka-700 transition-colors"
+                    >
+                      <Calculator className="size-4" />
+                      <span>Finansal Analizi Aç →</span>
+                    </Link>
+                  </div>
+                </>
               )}
             </div>
           </section>

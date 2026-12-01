@@ -84,7 +84,7 @@ export function IlanKarti({
     >
       {/* Fotoğraf Alanı (Airbnb 4:3 / 20:19 oran, karusel + kalp + rozet) */}
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-yuzey-alt">
-        <Link href={`/ilan/${ilan.id}`} className="block h-full w-full">
+        <Link href={`/ilan/${ilan.id}`} className="relative block h-full w-full">
           <Image
             src={fotograflar[aktifIndex]}
             alt={ilan.baslik}

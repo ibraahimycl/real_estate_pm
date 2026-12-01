@@ -19,12 +19,14 @@ export function IslemMaliyetAraclari({
   varsayilanFiyat = 6_500_000,
   varsayilanKira = 32_000,
   varsayilanBaslik,
+  baslangicSekme = "vergi",
 }: {
   varsayilanFiyat?: number;
   varsayilanKira?: number;
   varsayilanBaslik?: string;
+  baslangicSekme?: Sekme;
 }) {
-  const [sekme, setSekme] = useState<Sekme>("vergi");
+  const [sekme, setSekme] = useState<Sekme>(baslangicSekme);
 
   // İşlem maliyetleri durumu
   const [satisFiyati, setSatisFiyati] = useState(varsayilanFiyat);
