@@ -5,12 +5,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Bell,
-  Building2,
   Calculator,
   Calendar,
   ChevronDown,
   FileLock2,
   Heart,
+  HelpCircle,
   Home,
   KeyRound,
   LayoutDashboard,
@@ -250,14 +250,19 @@ export function SiteHeader({
               >
                 {profil ? (
                   <>
-                    <div className="border-b border-cizgi px-4 py-3">
+                    <Link
+                      href="/hesabim"
+                      role="menuitem"
+                      onClick={() => setMenuAcik(false)}
+                      className="block border-b border-cizgi px-4 py-3 hover:bg-yuzey-alt transition-colors"
+                    >
                       <p className="text-[14px] font-semibold text-metin truncate">
                         {profil.ad} {profil.soyad}
                       </p>
                       <p className="text-[12px] text-metin-silik truncate">
                         {profil.eposta}
                       </p>
-                    </div>
+                    </Link>
                     <div className="py-1.5">
                       <MenuLink
                         href="/hesabim/favorilerim"
@@ -287,6 +292,13 @@ export function SiteHeader({
                       >
                         Arama Taleplerim
                       </MenuLink>
+                      <MenuLink
+                        href="/hesabim/bildirimler"
+                        onClick={() => setMenuAcik(false)}
+                        ikon={<Bell className="size-4" />}
+                      >
+                        Bildirimler
+                      </MenuLink>
                     </div>
                     <div className="border-t border-cizgi py-1.5">
                       <MenuLink
@@ -310,13 +322,8 @@ export function SiteHeader({
                       >
                         Talep Oluştur
                       </MenuLink>
-                      <MenuLink
-                        href="/hesabim"
-                        onClick={() => setMenuAcik(false)}
-                        ikon={<Building2 className="size-4" />}
-                      >
-                        Hesap Özeti &amp; Profil
-                      </MenuLink>
+                    </div>
+                    <div className="border-t border-cizgi py-1.5">
                       <MenuLink
                         href="/hesabim/guvenlik"
                         onClick={() => setMenuAcik(false)}
@@ -331,13 +338,6 @@ export function SiteHeader({
                       >
                         Gizlilik &amp; KVKK Merkezi
                       </MenuLink>
-                      <MenuLink
-                        href="/hesabim/bildirimler"
-                        onClick={() => setMenuAcik(false)}
-                        ikon={<Bell className="size-4" />}
-                      >
-                        Bildirimler
-                      </MenuLink>
                       {profil.yonetici && (
                         <MenuLink
                           href="/panel"
@@ -350,6 +350,13 @@ export function SiteHeader({
                           Emlakçı Yönetim Paneli
                         </MenuLink>
                       )}
+                      <MenuLink
+                        href="/sss"
+                        onClick={() => setMenuAcik(false)}
+                        ikon={<HelpCircle className="size-4" />}
+                      >
+                        Yardım ve SSS
+                      </MenuLink>
                     </div>
                     <div className="border-t border-cizgi pt-1.5">
                       <form action={cikisYap}>
@@ -410,6 +417,13 @@ export function SiteHeader({
                         onClick={() => setMenuAcik(false)}
                       >
                         Mülkünü ilan ver
+                      </MenuLink>
+                      <MenuLink
+                        href="/sss"
+                        onClick={() => setMenuAcik(false)}
+                        ikon={<HelpCircle className="size-4" />}
+                      >
+                        Yardım ve SSS
                       </MenuLink>
                     </div>
                   </>
