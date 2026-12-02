@@ -179,6 +179,37 @@ export async function konumSecenekleri(): Promise<{
   };
 }
 
+/**
+ * Yalnızca site arama kayıtlarına (arama_loglari) göre en çok aranan
+ * popüler şehirleri döndürür; ilan sayısı skoru etkilemez.
+ */
+export async function populerSehirleriGetir(limit = 8): Promise<string[]> {
+  try {
+    const admin = yoneticiIstemcisi();
+    const { data: loglar } = await admin
+      .from("arama_loglari")
+      .select("il")
+      .not("il", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(500);
+
+    const skorlar = new Map<string, number>();
+
+    for (const satir of (loglar ?? []) as { il: string | null }[]) {
+      if (satir.il) {
+        skorlar.set(satir.il, (skorlar.get(satir.il) ?? 0) + 1);
+      }
+    }
+
+    return [...skorlar.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, limit)
+      .map(([il]) => il);
+  } catch {
+    return [];
+  }
+}
+
 /** Karşılanamayan talep analizi (emlakçı paneli). */
 export async function karsilanamayanTalepler() {
   const supabase = await sunucuIstemcisi();

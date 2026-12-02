@@ -468,6 +468,27 @@ body {
   border-top-left-radius: 8px;
 }
 
+@keyframes eyp-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-33.3333%);
+  }
+}
+
+.eyp-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: eyp-marquee 75s linear infinite;
+}
+
+.eyp-marquee:hover .eyp-marquee-track,
+.eyp-marquee:focus-within .eyp-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

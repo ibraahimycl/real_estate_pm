@@ -29,6 +29,7 @@ import {
 import { IlanKarti } from "@/components/ilan/IlanKarti";
 import { FiltreModal } from "@/components/ilan/FiltreModal";
 import { KarsilastirmaModal } from "@/components/ilan/KarsilastirmaModal";
+import { PopulerSehirlerSeridi } from "@/components/ilan/PopulerSehirlerSeridi";
 import { TurkiyeHaritasi } from "@/components/ilan/TurkiyeHaritasi";
 import { KrediHesaplayici } from "@/components/ilan/KrediHesaplayici";
 import { BosDurum } from "@/components/ui/BosDurum";
@@ -101,6 +102,7 @@ export function VitrinDeneyimi({
   aramaYapildi,
   iller,
   ilceler,
+  populerSehirler = [],
   favoriIdler,
   ciktiYolu,
   sayfalama,
@@ -111,6 +113,7 @@ export function VitrinDeneyimi({
   aramaYapildi: boolean;
   iller: string[];
   ilceler: string[];
+  populerSehirler?: string[];
   favoriIdler: string[];
   ciktiYolu: string;
   sayfalama: React.ReactNode;
@@ -485,6 +488,14 @@ export function VitrinDeneyimi({
           </div>
         </div>
       </div>
+
+      {/* 2.5 BUBİLET TARZI KAYAN ŞEHİRLER ŞERİDİ (Yalnızca Anasayfa) */}
+      {!aramaYapildi && (
+        <PopulerSehirlerSeridi
+          sehirler={iller}
+          populerSehirler={populerSehirler}
+        />
+      )}
 
       {/* 3. İLAN SONUÇLARI VE HARİTA BÖLÜNMÜŞ GÖRÜNÜMÜ */}
       <section

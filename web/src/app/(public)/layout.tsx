@@ -8,15 +8,6 @@ import { oturumProfili, emlakciMi } from "@/lib/auth";
 import { isyeriGetir } from "@/modules/isyeri/queries";
 import { telefon } from "@/lib/bicim";
 
-const POPULER_ARAMALAR = [
-  { baslik: "İstanbul", alt: "Satılık ve kiralık ilanlar", href: "/?il=%C4%B0stanbul#ilan-sonuclari" },
-  { baslik: "Ankara", alt: "Tüm aktif portföy", href: "/?il=Ankara#ilan-sonuclari" },
-  { baslik: "İzmir", alt: "Konut ve yazlıklar", href: "/?il=%C4%B0zmir#ilan-sonuclari" },
-  { baslik: "Antalya", alt: "Villa ve residence", href: "/?il=Antalya#ilan-sonuclari" },
-  { baslik: "Bursa", alt: "Satılık 3+1 daireler", href: "/?il=Bursa#ilan-sonuclari" },
-  { baslik: "Muğla", alt: "Müstakil ve sahil mülkleri", href: "/?il=Mu%C4%9Fla#ilan-sonuclari" },
-];
-
 export default async function PublicLayout({ children }: LayoutProps<"/">) {
   const [profil, ofis] = await Promise.all([oturumProfili(), isyeriGetir()]);
   const yonetici = emlakciMi(profil);
@@ -53,27 +44,6 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
 
       {/* Airbnb tarzı #F7F7F7 çok sütunlu alt bilgi */}
       <footer className="border-t border-cizgi-koyu bg-yuzey-alt yazdirma-gizle pb-16 lg:pb-0">
-        {/* Popüler Bölge Aramaları (Airbnb footer üst ilham şeridi) */}
-        <div className="mx-auto max-w-[1440px] border-b border-cizgi-koyu px-4 py-10 sm:px-6 lg:px-10">
-          <h2 className="font-display text-[18px] font-bold tracking-[-0.01em] text-metin">
-            Türkiye&apos;de popüler aramalar
-          </h2>
-          <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
-            {POPULER_ARAMALAR.map((item) => (
-              <Link
-                key={item.baslik}
-                href={item.href}
-                className="group block"
-              >
-                <p className="text-[14px] font-semibold text-metin group-hover:underline">
-                  {item.baslik}
-                </p>
-                <p className="text-[13px] text-metin-silik">{item.alt}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-
         {/* 3 Sütunlu Ana Footer */}
         <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:px-10">
           <div>
