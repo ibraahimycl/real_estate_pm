@@ -262,7 +262,6 @@ export function FiltreModal({
                   iller={ilSecenekleri}
                   tumuEtiketi="Tüm Türkiye (81 İl)"
                   dugmeSinifi="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-[#b0b0b0] bg-white px-3.5 py-2.5 text-left text-[14px] text-metin focus:border-metin focus:outline-none cursor-pointer"
-                  menuSinifi="w-full min-w-48"
                 />
               </div>
               <div>
