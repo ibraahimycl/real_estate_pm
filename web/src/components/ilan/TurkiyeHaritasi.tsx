@@ -10,12 +10,14 @@ import {
   Layers,
   Minus,
   Plus,
+  TrainFront,
   X,
 } from "lucide-react";
 import type LType from "leaflet";
 import { EMLAK_TURU, ISLEM_TURU } from "@/lib/etiketler";
 import { para } from "@/lib/bicim";
 import { ilanGaleriFotograflari } from "@/lib/fotograf";
+import { METRO_ISTASYONLARI } from "@/lib/metrolar";
 import {
   TURKIYE_MERKEZ,
   TURKIYE_SINIRLARI,
@@ -41,6 +43,8 @@ const POI_HARF: Record<CevrePoi["kategori"], string> = {
   egitim: "E",
   yasam: "P",
 };
+
+const METRO_IKON_HTML = `<div class="eyp-poi-pin eyp-poi-pin--metro" aria-label="Metro">M</div>`;
 
 const YARICAP_SECENEKLERI = [5, 25, 75, 150];
 
@@ -76,6 +80,7 @@ export function TurkiyeHaritasi({
   const leafletRef = useRef<typeof LType | null>(null);
   const markersRef = useRef<Map<string, LType.Marker>>(new Map());
   const poiMarkersRef = useRef<LType.Marker[]>([]);
+  const metroMarkersRef = useRef<LType.Marker[]>([]);
   const tileLayerRef = useRef<LType.LayerGroup | null>(null);
   const yaricapLayerRef = useRef<LType.LayerGroup | null>(null);
   const parselLayerRef = useRef<LType.LayerGroup | null>(null);
@@ -90,6 +95,8 @@ export function TurkiyeHaritasi({
   const [katman, setKatman] = useState<"sokak" | "uydu">("sokak");
   const [yaricapCizimModu, setYaricapCizimModu] = useState(false);
   const [parselAcik, setParselAcik] = useState(false);
+  const [metrolarAcik, setMetrolarAcik] = useState(true);
+  const [haritaZoom, setHaritaZoom] = useState(6);
 
   useEffect(() => {
     onPinHoverRef.current = onPinHover;
@@ -154,6 +161,10 @@ export function TurkiyeHaritasi({
         setYaricapCizimModu(false);
       });
 
+      map.on("zoomend", () => {
+        setHaritaZoom(map.getZoom());
+      });
+
       mapRef.current = map;
       setHaritaHazir(true);
 
@@ -172,6 +183,7 @@ export function TurkiyeHaritasi({
       }
       markers.clear();
       poiMarkersRef.current = [];
+      metroMarkersRef.current = [];
       tileLayerRef.current = null;
       yaricapLayerRef.current = null;
       parselLayerRef.current = null;
@@ -303,19 +315,56 @@ export function TurkiyeHaritasi({
     if (!poiNoktalari?.length) return;
 
     for (const poi of poiNoktalari) {
+      const metroMu = poi.kategori === "ulasim" && poi.altTur === "Raylı Sistem";
       const icon = L.divIcon({
         className: "eyp-pin-kapsayici",
-        html: `<div class="eyp-poi-pin eyp-poi-pin--${poi.kategori}">${POI_HARF[poi.kategori]}</div>`,
+        html: metroMu
+          ? METRO_IKON_HTML
+          : `<div class="eyp-poi-pin eyp-poi-pin--${poi.kategori}">${POI_HARF[poi.kategori]}</div>`,
         iconSize: [0, 0],
       });
-      const marker = L.marker([poi.lat, poi.lng], { icon, zIndexOffset: 200 }).addTo(map);
+      const marker = L.marker([poi.lat, poi.lng], {
+        icon,
+        zIndexOffset: metroMu ? 260 : 200,
+      }).addTo(map);
       marker.bindTooltip(
-        `${poi.ad} · ${poi.mesafeMetre}m (${poi.yurumeDk} dk)`,
+        `${metroMu ? "🚇 " : ""}${poi.ad} · ${poi.mesafeMetre}m (${poi.yurumeDk} dk)`,
         { direction: "top", offset: [0, -10] },
       );
       poiMarkersRef.current.push(marker);
     }
   }, [haritaHazir, poiNoktalari]);
+
+  // 6b) Vitrin haritası için büyükşehir metro istasyonları katmanı (zoom >= 10)
+  useEffect(() => {
+    const map = mapRef.current;
+    const L = leafletRef.current;
+    if (!haritaHazir || !map || !L) return;
+
+    for (const m of metroMarkersRef.current) m.remove();
+    metroMarkersRef.current = [];
+
+    if (!metrolarAcik || (poiNoktalari && poiNoktalari.length > 0) || haritaZoom < 10) {
+      return;
+    }
+
+    for (const istasyon of METRO_ISTASYONLARI) {
+      const icon = L.divIcon({
+        className: "eyp-pin-kapsayici",
+        html: METRO_IKON_HTML,
+        iconSize: [0, 0],
+      });
+      const marker = L.marker([istasyon.lat, istasyon.lng], {
+        icon,
+        zIndexOffset: 240,
+      }).addTo(map);
+      marker.bindTooltip(`🚇 ${istasyon.ad} · ${istasyon.hat}`, {
+        direction: "top",
+        offset: [0, -10],
+      });
+      metroMarkersRef.current.push(marker);
+    }
+  }, [haritaHazir, metrolarAcik, haritaZoom, poiNoktalari]);
 
   // 7) Kadastral Parsel Poligonu Katmanı (İlan detayında Ada/Parsel görünümü)
   useEffect(() => {
@@ -385,6 +434,26 @@ export function TurkiyeHaritasi({
           <div className="pointer-events-none rounded-full border border-black/10 bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-metin shadow-[0_2px_8px_rgba(0,0,0,0.12)] backdrop-blur-xs">
             <span className="rakam">{konumEtiketi}</span>
           </div>
+
+          {!poiNoktalari?.length && (
+            <button
+              type="button"
+              onClick={() => setMetrolarAcik((v) => !v)}
+              title={
+                haritaZoom < 10
+                  ? "Metro istasyonları şehre yakınlaşınca (zoom ≥ 10) görünür"
+                  : "Metro istasyonlarını göster/gizle"
+              }
+              className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold shadow-xs transition-all cursor-pointer ${
+                metrolarAcik
+                  ? "border-[#dc2626] bg-[#dc2626] text-white"
+                  : "border-black/10 bg-white/95 text-metin hover:bg-white"
+              }`}
+            >
+              <TrainFront className="size-3.5" />
+              <span>Metrolar</span>
+            </button>
+          )}
 
           {yaricapDestekli && (
             <button

@@ -44,6 +44,15 @@ export function IlanKarti({
   const [kayitli, setKayitli] = useState(favori);
   const [bekliyor, baslat] = useTransition();
 
+  // Sunucudan gelen değer değişirse yerel state'i hizala. Efekt yerine
+  // render sırasında ayarlamak React'in önerdiği kalıptır: fazladan render
+  // turu olmaz ve kullanıcı eski değeri bir kare boyunca görmez.
+  const [oncekiProp, setOncekiProp] = useState(favori);
+  if (oncekiProp !== favori) {
+    setOncekiProp(favori);
+    setKayitli(favori);
+  }
+
   const toplam = fotograflar.length;
 
   function oncekiFoto(e: React.MouseEvent) {

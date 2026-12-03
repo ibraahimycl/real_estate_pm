@@ -452,6 +452,13 @@ body {
   cursor: pointer;
 }
 .eyp-poi-pin--ulasim { background: #006aff; }
+.eyp-poi-pin--metro  {
+  background: #dc2626;
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+  letter-spacing: -0.02em;
+}
 .eyp-poi-pin--saglik { background: #e11d48; }
 .eyp-poi-pin--egitim { background: #7c3aed; }
 .eyp-poi-pin--yasam  { background: #059669; }
@@ -459,6 +466,27 @@ body {
   font-size: 10px !important;
   background: rgba(255, 255, 255, 0.85) !important;
   border-top-left-radius: 8px;
+}
+
+@keyframes eyp-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-33.3333%);
+  }
+}
+
+.eyp-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: eyp-marquee 75s linear infinite;
+}
+
+.eyp-marquee:hover .eyp-marquee-track,
+.eyp-marquee:focus-within .eyp-marquee-track {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {

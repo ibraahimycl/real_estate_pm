@@ -27,6 +27,7 @@ import { oturumProfili } from "@/lib/auth";
 import { isyeriGetir } from "@/modules/isyeri/queries";
 import { GaleriBento } from "@/components/ilan/GaleriBento";
 import { IlanEylemCubugu } from "@/components/ilan/IlanEylemCubugu";
+import { IlanOzetiKarti } from "@/components/ilan/IlanOzetiKarti";
 import { KrediHesaplayici } from "@/components/ilan/KrediHesaplayici";
 import { CevreVeKonumIstihbarati } from "@/components/ilan/CevreVeKonumIstihbarati";
 import { DepremProfili } from "@/components/ilan/DepremProfili";
@@ -352,6 +353,9 @@ export default async function IlanDetaySayfasi({
               </div>
             ))}
           </div>
+
+          {/* Gemini AI / Kural Tabanlı Kısa İlan Özeti */}
+          <IlanOzetiKarti ilanId={ilan.id} />
 
           {/* Zillow "Öne çıkanlar" & Açıklama */}
           {ilan.aciklama && (

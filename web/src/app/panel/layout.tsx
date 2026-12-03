@@ -1,6 +1,10 @@
 import { gerektirEmlakci } from "@/lib/auth";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { isyeriGetir } from "@/modules/isyeri/queries";
+import {
+  gorulmemisMusteriIptaliMi,
+  gorulenIptalleriGetir,
+} from "@/modules/randevu/iptalBildirim";
 import { Marka } from "@/components/Marka";
 import { CikisButonu } from "@/components/CikisButonu";
 import { TemaDugmesi } from "@/components/TemaDugmesi";
@@ -14,14 +18,21 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
 
   const [
     { count: bekleyenRandevu },
+    { data: iptalRandevular },
     { count: okunmamisMesaj },
     { count: bekleyenIlanTalebi },
+    { count: okunmamisPosta },
     ofis,
+    gorulenIptaller,
   ] = await Promise.all([
     supabase
       .from("randevular")
       .select("id", { count: "exact", head: true })
       .eq("durum", "talep"),
+    supabase
+      .from("randevular")
+      .select("id, durum, musteri_notu, updated_at")
+      .eq("durum", "iptal"),
     supabase
       .from("mesajlar")
       .select("id", { count: "exact", head: true })
@@ -31,8 +42,19 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
       .select("id", { count: "exact", head: true })
       .eq("durum", "pasif")
       .is("danisman_id", null),
+    supabase
+      .from("posta_mesajlari")
+      .select("id", { count: "exact", head: true })
+      .eq("okundu", false)
+      .then((res) => (res.error ? { count: 0 } : res)),
     isyeriGetir(),
+    gorulenIptalleriGetir(profil.id),
   ]);
+
+  const gorulmemisIptalSayisi = (iptalRandevular ?? []).filter((r) =>
+    gorulmemisMusteriIptaliMi(r, gorulenIptaller),
+  ).length;
+  const randevuRozetSayisi = (bekleyenRandevu ?? 0) + gorulmemisIptalSayisi;
 
   const gruplar: MenuGrubu[] = [
     {
@@ -61,12 +83,17 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
         {
           yol: "/panel/randevular",
           etiket: "Randevular",
-          rozet: bekleyenRandevu ?? 0,
+          rozet: randevuRozetSayisi,
         },
         {
           yol: "/panel/mesajlar",
           etiket: "AI Mesajları",
           rozet: okunmamisMesaj ?? 0,
+        },
+        {
+          yol: "/panel/posta-kutusu",
+          etiket: "Posta Kutusu",
+          rozet: okunmamisPosta ?? 0,
         },
         { yol: "/panel/gorusmeler", etiket: "AI Görüşmeleri" },
         { yol: "/panel/sozlesmeler", etiket: "Sözleşmeler" },
@@ -78,6 +105,10 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
         { yol: "/panel/vergi-analizi", etiket: "Vergi & Maliyet Analizi" },
         { yol: "/panel/uyumluluk", etiket: "EİDS, Şablon & Ödeme" },
       ],
+    },
+    {
+      baslik: "Destek",
+      ogeler: [{ yol: "/panel/yardim", etiket: "Yardım & Rehber" }],
     },
   ];
 

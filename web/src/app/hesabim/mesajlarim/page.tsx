@@ -1,11 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { Check, CheckCheck } from "lucide-react";
 import { gerektirGiris } from "@/lib/auth";
 import { mesajlarim } from "@/modules/mesaj/queries";
+import {
+  musteriMesajiOkunduIsaretle,
+  musteriTumMesajlariOku,
+} from "@/modules/mesaj/actions";
 import { isyeriGetir } from "@/modules/isyeri/queries";
 import { Kart, KartGovde } from "@/components/ui/Kart";
 import { BosDurum } from "@/components/ui/BosDurum";
-import { BagButon } from "@/components/ui/Buton";
+import { BagButon, Buton } from "@/components/ui/Buton";
 import { Rozet } from "@/components/ui/Rozet";
 import { gorece, para } from "@/lib/bicim";
 
@@ -18,13 +23,26 @@ export default async function MesajlarimSayfasi() {
     isyeriGetir(),
   ]);
   const unvan = ofis?.unvan?.trim() || "Emlak Ofisi";
+  const okunmamisSayisi = mesajlar.filter((m) => !m.okundu).length;
 
   return (
     <>
-      <h1 className="text-xl font-semibold text-metin">Mesajlarım</h1>
-      <p className="mt-1 mb-5 text-sm text-metin-ikincil">
-        Kriterlerinize uyan ilan girildiğinde gönderilen bildirimler.
-      </p>
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-metin">Mesajlarım</h1>
+          <p className="mt-1 text-sm text-metin-ikincil">
+            Kriterlerinize uyan ilan girildiğinde gönderilen bildirimler.
+          </p>
+        </div>
+        {okunmamisSayisi > 0 && (
+          <form action={musteriTumMesajlariOku}>
+            <Buton type="submit" gorunum="ikincil" boyut="sm">
+              <CheckCheck className="size-4" />
+              Tümünü okundu işaretle
+            </Buton>
+          </form>
+        )}
+      </div>
 
       {mesajlar.length === 0 ? (
         <Kart>
@@ -38,9 +56,9 @@ export default async function MesajlarimSayfasi() {
         <ul className="space-y-3">
           {mesajlar.map((m) => (
             <li key={m.id}>
-              <Kart>
+              <Kart className={m.okundu ? "" : "border-marka-300"}>
                 <KartGovde className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="grid h-8 w-8 place-items-center rounded-full bg-marka-600 text-xs font-bold text-white">
                         BE
@@ -54,7 +72,21 @@ export default async function MesajlarimSayfasi() {
                         </p>
                       </div>
                     </div>
-                    {!m.okundu && <Rozet ton="vurgu">Yeni</Rozet>}
+                    {!m.okundu && (
+                      <div className="flex items-center gap-2">
+                        <Rozet ton="vurgu">Yeni</Rozet>
+                        <form action={musteriMesajiOkunduIsaretle}>
+                          <input type="hidden" name="id" value={m.id} />
+                          <button
+                            type="submit"
+                            className="inline-flex items-center gap-1 rounded-lg border border-cizgi bg-white px-2.5 py-1 text-xs font-medium text-metin-ikincil hover:border-metin hover:text-metin transition-colors cursor-pointer"
+                          >
+                            <Check className="size-3.5" />
+                            Okundu işaretle
+                          </button>
+                        </form>
+                      </div>
+                    )}
                   </div>
 
                   <p className="whitespace-pre-line rounded-lg rounded-tl-sm bg-yuzey-alt px-4 py-3 text-sm leading-relaxed text-metin">

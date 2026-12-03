@@ -1,10 +1,20 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { Check } from "lucide-react";
+import { gerektirEmlakci } from "@/lib/auth";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
+import {
+  gorulmemisMusteriIptaliMi,
+  gorulenIptalleriGetir,
+  musteriIptaliMi,
+  panelNotuMetni,
+} from "@/modules/randevu/iptalBildirim";
+import { panelIptalBildirimleriniGor } from "@/modules/randevu/actions";
 import { SayfaBasligi } from "@/components/panel/SayfaBasligi";
 import { Kart } from "@/components/ui/Kart";
 import { Rozet, durumTonu } from "@/components/ui/Rozet";
 import { BosDurum } from "@/components/ui/BosDurum";
+import { Uyari } from "@/components/ui/Uyari";
 import { Tablo, TabloSarmal, Td, Th, Tr } from "@/components/ui/Tablo";
 import { RandevuEylemleri } from "./RandevuEylemleri";
 import { RANDEVU_DURUMU } from "@/lib/etiketler";
@@ -18,14 +28,21 @@ export const metadata: Metadata = { title: "Randevular" };
  * Randevular GÜN bazında alınır; saati danışman müşteriyi arayarak belirler.
  */
 export default async function RandevularSayfasi() {
+  const profil = await gerektirEmlakci();
   const supabase = await sunucuIstemcisi();
 
-  const { data } = await supabase
-    .from("randevular")
-    .select("*")
-    .order("tercih_gun", { ascending: true });
+  const [{ data }, gorulenler] = await Promise.all([
+    supabase
+      .from("randevular")
+      .select("*")
+      .order("tercih_gun", { ascending: true }),
+    gorulenIptalleriGetir(profil.id),
+  ]);
 
   const randevular = (data ?? []) as Randevu[];
+  const gorulmemisIptaller = randevular.filter((r) =>
+    gorulmemisMusteriIptaliMi(r, gorulenler),
+  );
 
   const { data: emlakKayitlari } = await supabase
     .from("emlaklar")
@@ -46,6 +63,31 @@ export default async function RandevularSayfasi() {
         baslik="Randevular"
         aciklama="Müşteriler gün bazında randevu talep eder; saati siz telefonla netleştirirsiniz."
       />
+
+      {gorulmemisIptaller.length > 0 && (
+        <div className="mb-5">
+          <Uyari
+            tur="uyari"
+            baslik={`${gorulmemisIptaller.length} randevu müşteri tarafından iptal edildi`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span>
+                İptal edilen randevuları ve müşteri iptal nedenlerini aşağıdaki
+                listede görebilirsiniz.
+              </span>
+              <form action={panelIptalBildirimleriniGor}>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1 rounded-lg border border-cizgi bg-white px-2.5 py-1 text-xs font-semibold text-metin hover:bg-yuzey-alt transition-colors cursor-pointer"
+                >
+                  <Check className="size-3.5" />
+                  Görüldü olarak işaretle
+                </button>
+              </form>
+            </div>
+          </Uyari>
+        </div>
+      )}
 
       <Kart>
         {randevular.length === 0 ? (
@@ -103,13 +145,18 @@ export default async function RandevularSayfasi() {
                           Talep: {gorece(r.created_at)}
                         </p>
                       </Td>
-                      <Td className="max-w-48 text-xs text-metin-ikincil">
-                        {r.musteri_notu ?? "—"}
+                      <Td className="max-w-48 text-xs text-metin-ikincil whitespace-pre-line">
+                        {panelNotuMetni(r)}
                       </Td>
                       <Td>
-                        <Rozet ton={durumTonu(r.durum)}>
-                          {RANDEVU_DURUMU[r.durum]}
-                        </Rozet>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Rozet ton={durumTonu(r.durum)}>
+                            {RANDEVU_DURUMU[r.durum]}
+                          </Rozet>
+                          {musteriIptaliMi(r) && (
+                            <Rozet ton="uyari">Müşteri İptali</Rozet>
+                          )}
+                        </div>
                       </Td>
                       <Td sagaYasli>
                         <RandevuEylemleri

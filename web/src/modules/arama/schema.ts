@@ -24,6 +24,7 @@ export type AramaFiltresi = {
   krediye_uygun?: boolean;
   siralama?: "yeni" | "fiyat_artan" | "fiyat_azalan" | "m2_azalan";
   sayfa?: number;
+  gorunum?: "ozet" | "genis";
 };
 
 type Parametreler = Record<string, string | string[] | undefined>;
@@ -103,13 +104,14 @@ export function filtreyiOku(p: Parametreler): AramaFiltresi {
         ? siralama
         : "yeni",
     sayfa: tamsayi(p, "sayfa") || 1,
+    gorunum: tek(p, "gorunum") === "genis" ? "genis" : "ozet",
   };
 }
 
 /** Filtrede en az bir kriter seçilmiş mi? */
 export function filtreDolu(f: AramaFiltresi): boolean {
   return Object.entries(f).some(([alan, deger]) =>
-    alan !== "siralama" && alan !== "sayfa" &&
+    alan !== "siralama" && alan !== "sayfa" && alan !== "gorunum" &&
     deger != null && deger !== false && (!Array.isArray(deger) || deger.length > 0)
   );
 }

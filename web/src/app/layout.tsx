@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { isyeriGetir } from "@/modules/isyeri/queries";
+import { KaranlikSpotlight } from "@/components/KaranlikSpotlight";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: TEMA_BASLANGIC_KODU }} />
       </head>
       <body className="min-h-full flex flex-col bg-zemin text-metin transition-colors duration-200">
+        <KaranlikSpotlight />
         {children}
       </body>
     </html>

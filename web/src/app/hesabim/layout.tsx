@@ -2,6 +2,14 @@ import Link from "next/link";
 import { gerektirGiris, emlakciMi } from "@/lib/auth";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { isyeriGetir } from "@/modules/isyeri/queries";
+import {
+  ilanBildirimiOkunmamisMi,
+  okunanIlanlariGetir,
+} from "@/modules/emlak/bildirim";
+import {
+  gorulmemisEmlakciIptaliMi,
+  musteriGorulenIptalleriGetir,
+} from "@/modules/randevu/iptalBildirim";
 import { Marka } from "@/components/Marka";
 import { CikisButonu } from "@/components/CikisButonu";
 import { TemaDugmesi } from "@/components/TemaDugmesi";
@@ -15,18 +23,39 @@ export default async function HesabimLayout({
   const profil = await gerektirGiris();
   const supabase = await sunucuIstemcisi();
 
-  const [{ count: ilanSayisi }, { count: okunmamis }, ofis] = await Promise.all([
+  const [
+    { data: sahipIlanlari },
+    { count: okunmamis },
+    { data: iptalRandevular },
+    ofis,
+    okunanIlanlar,
+    gorulenRandevuIptalleri,
+  ] = await Promise.all([
     supabase
       .from("emlaklar")
-      .select("id", { count: "exact", head: true })
+      .select("id, durum, danisman_id, updated_at")
       .eq("sahip_profil_id", profil.id),
     supabase
       .from("mesajlar")
       .select("id", { count: "exact", head: true })
       .eq("profil_id", profil.id)
       .eq("okundu", false),
+    supabase
+      .from("randevular")
+      .select("id, durum, musteri_notu, updated_at")
+      .eq("profil_id", profil.id)
+      .eq("durum", "iptal"),
     isyeriGetir(),
+    okunanIlanlariGetir(profil.id),
+    musteriGorulenIptalleriGetir(profil.id),
   ]);
+
+  const okunmamisIlanSayisi = (sahipIlanlari ?? []).filter((ilan) =>
+    ilanBildirimiOkunmamisMi(ilan, okunanIlanlar),
+  ).length;
+  const gorulmemisRandevuIptali = (iptalRandevular ?? []).filter((r) =>
+    gorulmemisEmlakciIptaliMi(r, gorulenRandevuIptalleri),
+  ).length;
 
   const gruplar: MenuGrubu[] = [
     {
@@ -37,6 +66,7 @@ export default async function HesabimLayout({
         { yol: "/hesabim/guvenlik", etiket: "Hesap Güvenliği & 2FA" },
         { yol: "/hesabim/gizlilik", etiket: "Gizlilik & KVKK Merkezi" },
         { yol: "/hesabim/bildirimler", etiket: "Bildirim Merkezi" },
+        { yol: "/sss", etiket: "Yardım ve SSS" },
       ],
     },
     {
@@ -49,7 +79,11 @@ export default async function HesabimLayout({
           etiket: "Mesajlarım",
           rozet: okunmamis ?? 0,
         },
-        { yol: "/hesabim/randevularim", etiket: "Randevularım" },
+        {
+          yol: "/hesabim/randevularim",
+          etiket: "Randevularım",
+          rozet: gorulmemisRandevuIptali,
+        },
         { yol: "/hesabim/gorusmelerim", etiket: "AI Görüşmelerim" },
       ],
     },
@@ -60,7 +94,7 @@ export default async function HesabimLayout({
         {
           yol: "/hesabim/ilanlarim",
           etiket: "İlanlarım",
-          rozet: ilanSayisi ?? 0,
+          rozet: okunmamisIlanSayisi,
         },
         { yol: "/hesabim/sozlesmelerim", etiket: "Sözleşmelerim" },
       ],

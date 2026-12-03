@@ -2,13 +2,66 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect } from "react";
-import { ArrowRight, Check, Scale, X } from "lucide-react";
+import { useEffect, useState, useTransition } from "react";
+import { ArrowRight, Check, Heart, Scale, X } from "lucide-react";
+import { favoriDegistir } from "@/modules/favori/actions";
 import { EMLAK_TURU, ISINMA_TURU, ISLEM_TURU } from "@/lib/etiketler";
 import { kat, para } from "@/lib/bicim";
 import { ilanGaleriFotograflari } from "@/lib/fotograf";
 import { binaYonetmeligi } from "@/lib/deprem";
 import type { IlanPublic } from "@/types/database";
+
+function KarsilastirmaKalpButonu({
+  ilanId,
+  baslangicKayitli,
+}: {
+  ilanId: string;
+  baslangicKayitli: boolean;
+}) {
+  const [kayitli, setKayitli] = useState(baslangicKayitli);
+  const [bekliyor, baslat] = useTransition();
+
+  // Sunucudan gelen değer değişirse yerel state'i hizala. Efekt yerine
+  // render sırasında ayarlamak React'in önerdiği kalıptır: fazladan render
+  // turu olmaz ve kullanıcı eski değeri bir kare boyunca görmez.
+  const [oncekiProp, setOncekiProp] = useState(baslangicKayitli);
+  if (oncekiProp !== baslangicKayitli) {
+    setOncekiProp(baslangicKayitli);
+    setKayitli(baslangicKayitli);
+  }
+
+  function tikla() {
+    const sonraki = !kayitli;
+    setKayitli(sonraki);
+    const fd = new FormData();
+    fd.set("emlak_id", ilanId);
+    baslat(async () => {
+      try {
+        await favoriDegistir(fd);
+      } catch {
+        setKayitli(!sonraki);
+      }
+    });
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={tikla}
+      disabled={bekliyor}
+      aria-label={kayitli ? "Favorilerden çıkar" : "Favorilere kaydet"}
+      aria-pressed={kayitli}
+      title={kayitli ? "Favorilerden çıkar" : "Favorilere kaydet"}
+      className={`grid size-9 shrink-0 place-items-center rounded-xl border transition-colors cursor-pointer disabled:opacity-60 ${
+        kayitli
+          ? "border-[#FF385C]/30 bg-[#FF385C]/10 text-[#FF385C] hover:bg-[#FF385C]/15"
+          : "border-cizgi bg-white text-metin-ikincil hover:border-metin hover:text-[#FF385C]"
+      }`}
+    >
+      <Heart className={`size-4 ${kayitli ? "fill-[#FF385C] text-[#FF385C]" : ""}`} />
+    </button>
+  );
+}
 
 /**
  * 2 veya 3 ilanı fiyat, m² birim fiyatı, deprem yönetmeliği, ısınma ve olanaklar
@@ -18,11 +71,13 @@ export function KarsilastirmaModal({
   acik,
   kapat,
   ilanlar,
+  favoriIdler = [],
   onCikar,
 }: {
   acik: boolean;
   kapat: () => void;
   ilanlar: IlanPublic[];
+  favoriIdler?: string[];
   onCikar: (id: string) => void;
 }) {
   useEffect(() => {
@@ -257,13 +312,19 @@ export function KarsilastirmaModal({
                   <td className="pt-4" />
                   {ilanlar.map((i) => (
                     <td key={i.id} className="px-3 pt-4">
-                      <Link
-                        href={`/ilan/${i.id}`}
-                        className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-marka-600 px-3 text-[12.5px] font-semibold text-white hover:bg-marka-700 transition-colors"
-                      >
-                        İlanı İncele
-                        <ArrowRight className="size-3.5" />
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/ilan/${i.id}`}
+                          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-marka-600 px-3 text-[12.5px] font-semibold text-white hover:bg-marka-700 transition-colors"
+                        >
+                          İlanı İncele
+                          <ArrowRight className="size-3.5" />
+                        </Link>
+                        <KarsilastirmaKalpButonu
+                          ilanId={i.id}
+                          baslangicKayitli={favoriIdler.includes(i.id)}
+                        />
+                      </div>
                     </td>
                   ))}
                 </tr>

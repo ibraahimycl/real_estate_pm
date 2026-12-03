@@ -2,6 +2,7 @@ import {
   aramayiLogla,
   ilanlariAra,
   konumSecenekleri,
+  populerSehirleriGetir,
 } from "@/modules/arama/queries";
 import {
   filtreDolu,
@@ -19,10 +20,11 @@ export default async function AnaSayfa({ searchParams }: PageProps<"/">) {
   const filtre = filtreyiOku(sp);
   const aramaYapildi = filtreDolu(filtre);
 
-  const [sonuc, konumlar, profil] = await Promise.all([
+  const [sonuc, konumlar, profil, populerSehirler] = await Promise.all([
     ilanlariAra(filtre),
     konumSecenekleri(),
     oturumProfili(),
+    !aramaYapildi ? populerSehirleriGetir(5) : Promise.resolve([]),
   ]);
 
   if (aramaYapildi && !sonuc.hata) {
@@ -60,6 +62,7 @@ export default async function AnaSayfa({ searchParams }: PageProps<"/">) {
       aramaYapildi={aramaYapildi}
       iller={konumlar.iller}
       ilceler={konumlar.ilceler}
+      populerSehirler={populerSehirler}
       favoriIdler={favoriIdler}
       ciktiYolu={ciktiYolu}
       sayfalama={
