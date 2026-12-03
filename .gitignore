@@ -29,3 +29,7 @@ vercel-degiskenler.txt
 *degisken*.txt
 *secret*
 *.key
+
+# iCloud eşitlemesinin ürettiği kopyalar ("dosya 2.md" gibi)
+* [0-9].*
+* [0-9][0-9].*

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { iletisimMesajiGonder } from "@/modules/posta/actions";
 import { BOS_SONUC } from "@/modules/ortak/sonuc";
@@ -32,13 +32,18 @@ export function IletisimFormu({
   const [emlakId, setEmlakId] = useState(varsayilanEmlakId);
   const [icerik, setIcerik] = useState("");
 
-  useEffect(() => {
+  // Gönderim başarıyla tamamlandığı anda alanlar temizlenir. Efekt yerine
+  // render sırasında ayarlamak React'in önerdiği kalıptır: fazladan render
+  // turu olmaz ve kullanıcı dolu formu bir kare boyunca görmez.
+  const [oncekiBasari, setOncekiBasari] = useState(durum.basarili);
+  if (oncekiBasari !== durum.basarili) {
+    setOncekiBasari(durum.basarili);
     if (durum.basarili) {
       setKonu("");
       setIcerik("");
       if (!varsayilanEmlakId) setEmlakId("");
     }
-  }, [durum.basarili, varsayilanEmlakId]);
+  }
 
   const h = durum.alanHatalari;
 

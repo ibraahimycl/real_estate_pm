@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import {
   Check,
   MailOpen,
@@ -31,11 +31,9 @@ function MesajKarti({ mesaj }: { mesaj: PostaMesajiDetayli }) {
   const [yanitAcik, setYanitAcik] = useState(false);
   const [durum, eylem] = useActionState(postaYanitGonder, BOS_SONUC);
 
-  useEffect(() => {
-    if (durum.basarili) {
-      setYanitAcik(false);
-    }
-  }, [durum.basarili]);
+  // Yanıt gönderildiyse form kapalı sayılır; efektle state güncellemek
+  // gereksiz bir render turu başlatırdı.
+  const formAcik = yanitAcik && !durum.basarili;
 
   const varsayilanKonu = mesaj.konu
     ? `Re: ${mesaj.konu}`
@@ -111,7 +109,7 @@ function MesajKarti({ mesaj }: { mesaj: PostaMesajiDetayli }) {
             <button
               type="button"
               onClick={() => setYanitAcik((v) => !v)}
-              aria-expanded={yanitAcik}
+              aria-expanded={formAcik}
               className="inline-flex items-center gap-1 rounded-lg border border-cizgi bg-white px-2.5 py-1 text-xs font-medium text-metin hover:border-marka-600 hover:text-marka-600 transition-colors cursor-pointer"
             >
               <Reply className="size-3.5" />
@@ -142,7 +140,7 @@ function MesajKarti({ mesaj }: { mesaj: PostaMesajiDetayli }) {
         )}
 
         {/* Açılır Yanıt Formu (SMTP + Dosya Eki) */}
-        {yanitAcik && (
+        {formAcik && (
           <form
             action={eylem}
             className="space-y-3 rounded-xl border border-marka-200 bg-marka-50/30 p-4"

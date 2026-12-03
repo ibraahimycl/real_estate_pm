@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 export type MenuOgesi = { yol: string; etiket: string; rozet?: number };
@@ -30,13 +30,11 @@ export function PanelMenu({ gruplar }: { gruplar: MenuGrubu[] }) {
     aktifGrupBaslik ? { [aktifGrupBaslik]: true } : {},
   );
 
-  useEffect(() => {
-    if (aktifGrupBaslik) {
-      setAcikGruplar((prev) =>
-        prev[aktifGrupBaslik] ? prev : { ...prev, [aktifGrupBaslik]: true },
-      );
-    }
-  }, [aktifGrupBaslik]);
+  // Aktif sayfanın grubu her zaman açık görünür. Bunu efektle state'e
+  // yazmak yerine okuma anında türetiyoruz; kullanıcı grubu elle kapatırsa
+  // o tercih acikGruplar'da saklandığı için korunur.
+  const grupAcikMi = (baslik: string) =>
+    acikGruplar[baslik] ?? baslik === aktifGrupBaslik;
 
   function grupToggle(baslik: string) {
     setAcikGruplar((prev) => ({ ...prev, [baslik]: !prev[baslik] }));
@@ -45,7 +43,7 @@ export function PanelMenu({ gruplar }: { gruplar: MenuGrubu[] }) {
   return (
     <nav aria-label="Çalışma alanı" className="space-y-3">
       {gruplar.map((grup) => {
-        const acik = Boolean(acikGruplar[grup.baslik]);
+        const acik = grupAcikMi(grup.baslik);
         const uyariVar = grup.ogeler.some(
           (o) => o.rozet !== undefined && o.rozet > 0,
         );

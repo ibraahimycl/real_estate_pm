@@ -286,6 +286,7 @@ export type IlanPublic = {
   mahalle: string | null;
   yayin_tarihi: string;
   created_at: string;
+  updated_at: string;
   kapak_foto: string | null;
   goruntulenme_sayisi: number;
   favori_sayisi: number;

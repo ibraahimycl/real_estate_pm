@@ -21,9 +21,14 @@ function KarsilastirmaKalpButonu({
   const [kayitli, setKayitli] = useState(baslangicKayitli);
   const [bekliyor, baslat] = useTransition();
 
-  useEffect(() => {
+  // Sunucudan gelen değer değişirse yerel state'i hizala. Efekt yerine
+  // render sırasında ayarlamak React'in önerdiği kalıptır: fazladan render
+  // turu olmaz ve kullanıcı eski değeri bir kare boyunca görmez.
+  const [oncekiProp, setOncekiProp] = useState(baslangicKayitli);
+  if (oncekiProp !== baslangicKayitli) {
+    setOncekiProp(baslangicKayitli);
     setKayitli(baslangicKayitli);
-  }, [baslangicKayitli]);
+  }
 
   function tikla() {
     const sonraki = !kayitli;

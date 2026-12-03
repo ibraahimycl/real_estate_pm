@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Check, ChevronLeft, ChevronRight, Scale } from "lucide-react";
 import { favoriDegistir } from "@/modules/favori/actions";
 import { EMLAK_TURU, ISLEM_TURU } from "@/lib/etiketler";
@@ -44,9 +44,14 @@ export function IlanKarti({
   const [kayitli, setKayitli] = useState(favori);
   const [bekliyor, baslat] = useTransition();
 
-  useEffect(() => {
+  // Sunucudan gelen değer değişirse yerel state'i hizala. Efekt yerine
+  // render sırasında ayarlamak React'in önerdiği kalıptır: fazladan render
+  // turu olmaz ve kullanıcı eski değeri bir kare boyunca görmez.
+  const [oncekiProp, setOncekiProp] = useState(favori);
+  if (oncekiProp !== favori) {
+    setOncekiProp(favori);
     setKayitli(favori);
-  }, [favori]);
+  }
 
   const toplam = fotograflar.length;
 

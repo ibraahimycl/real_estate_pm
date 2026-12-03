@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { X, XCircle } from "lucide-react";
 import { musteriRandevuIptalEt } from "@/modules/randevu/actions";
 import { BOS_SONUC } from "@/modules/ortak/sonuc";
@@ -27,11 +27,9 @@ export function RandevuIptalButonu({
   const [ozelNeden, setOzelNeden] = useState("");
   const [durum, eylem] = useActionState(musteriRandevuIptalEt, BOS_SONUC);
 
-  useEffect(() => {
-    if (durum.basarili) {
-      setAcik(false);
-    }
-  }, [durum.basarili]);
+  // İşlem başarıyla tamamlandıysa panel kapalı sayılır. Bunu efektle
+  // state'e yazmak gereksiz bir render turu başlatırdı.
+  const panelAcik = acik && !durum.basarili;
 
   return (
     <>
@@ -44,7 +42,7 @@ export function RandevuIptalButonu({
         İptal Et
       </button>
 
-      {acik && (
+      {panelAcik && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
           role="dialog"

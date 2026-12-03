@@ -483,7 +483,7 @@ select
   e.fiyat, e.aidat, e.depozito, e.m2_brut, e.m2_net, e.oda_sayisi,
   e.bulundugu_kat, e.bina_kat_sayisi, e.bina_yasi, e.isinma_turu, e.banyo_sayisi,
   e.esyali, e.asansor, e.otopark, e.balkon, e.site_icinde, e.krediye_uygun,
-  e.il, e.ilce, e.mahalle, e.yayin_tarihi, e.created_at,
+  e.il, e.ilce, e.mahalle, e.yayin_tarihi, e.created_at, e.updated_at,
   (select f.url from emlak_fotograflari f
      where f.emlak_id = e.id order by f.kapak desc, f.sira limit 1) as kapak_foto,
   (select count(*) from emlak_goruntulenme g where g.emlak_id = e.id) as goruntulenme_sayisi,
