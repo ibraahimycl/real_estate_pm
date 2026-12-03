@@ -20,6 +20,7 @@ import {
 import { EMLAK_TURU } from "@/lib/etiketler";
 import { ODA_ON_TANIMLI } from "@/lib/oda";
 import { TURKIYE_ILLERI } from "@/lib/turkiye";
+import { IlSecici } from "@/components/ilan/IlSecici";
 import { ilIlceleri } from "@/lib/turkiyeIlceler";
 import type { AramaFiltresi } from "@/modules/arama/schema";
 import type { EmlakTuru, IslemTuru } from "@/types/database";
@@ -251,22 +252,18 @@ export function FiltreModal({
                 <label htmlFor="m-il" className="block text-[12px] font-semibold text-metin-silik mb-1">
                   İl
                 </label>
-                <select
+                <IlSecici
                   id="m-il"
-                  value={il}
-                  onChange={(e) => {
-                    setIl(e.target.value);
+                  deger={il}
+                  onDegisim={(yeni) => {
+                    setIl(yeni);
                     setIlce("");
                   }}
-                  className="min-h-11 w-full rounded-xl border border-[#b0b0b0] bg-white px-3.5 py-2.5 text-[14px] text-metin focus:border-metin focus:outline-none cursor-pointer"
-                >
-                  <option value="">Tüm Türkiye (81 İl)</option>
-                  {ilSecenekleri.map((i) => (
-                    <option key={i} value={i}>
-                      {i}
-                    </option>
-                  ))}
-                </select>
+                  iller={ilSecenekleri}
+                  tumuEtiketi="Tüm Türkiye (81 İl)"
+                  dugmeSinifi="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-[#b0b0b0] bg-white px-3.5 py-2.5 text-left text-[14px] text-metin focus:border-metin focus:outline-none cursor-pointer"
+                  menuSinifi="w-full min-w-48"
+                />
               </div>
               <div>
                 <label htmlFor="m-ilce" className="block text-[12px] font-semibold text-metin-silik mb-1">

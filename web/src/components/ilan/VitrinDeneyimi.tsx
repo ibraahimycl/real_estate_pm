@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { IlanKarti } from "@/components/ilan/IlanKarti";
+import { IlSecici } from "@/components/ilan/IlSecici";
 import { FiltreModal } from "@/components/ilan/FiltreModal";
 import { KarsilastirmaModal } from "@/components/ilan/KarsilastirmaModal";
 import { PopulerSehirlerSeridi } from "@/components/ilan/PopulerSehirlerSeridi";
@@ -319,19 +320,13 @@ export function VitrinDeneyimi({
                       >
                         Konum
                       </label>
-                      <select
+                      <IlSecici
                         id="hero-il"
-                        value={heroIl}
-                        onChange={(e) => setHeroIl(e.target.value)}
-                        className="mt-0.5 w-full bg-transparent text-[14px] font-medium text-metin-ikincil outline-none! focus:outline-none! focus-visible:outline-none! cursor-pointer"
-                      >
-                        <option value="">Tüm Türkiye (81 il)</option>
-                        {TURKIYE_ILLERI.map((i) => (
-                          <option key={i} value={i}>
-                            {i}
-                          </option>
-                        ))}
-                      </select>
+                        deger={heroIl}
+                        onDegisim={setHeroIl}
+                        iller={TURKIYE_ILLERI}
+                        tumuEtiketi="Tüm Türkiye (81 il)"
+                      />
                     </div>
 
                     <div className="hidden h-8 w-px bg-cizgi-koyu lg:block" aria-hidden />
