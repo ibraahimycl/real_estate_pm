@@ -9,6 +9,7 @@ import { revalidatePath } from "next/cache";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { gerektirEmlakci } from "@/lib/auth";
 import { isyeriSemasi } from "./schema";
+import { isyeriOnbelleginiTemizle } from "./queries";
 import {
   dbHatasi,
   metin,
@@ -48,6 +49,7 @@ export async function isyeriKaydet(
 
   if (error) return dbHatasi(error);
 
+  isyeriOnbelleginiTemizle();
   revalidatePath("/panel/isyeri");
   revalidatePath("/", "layout");
   return {
