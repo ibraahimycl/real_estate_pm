@@ -1,7 +1,6 @@
 import "server-only";
 
 import { yoneticiIstemcisi } from "@/lib/supabase/admin";
-import { sunucuIstemcisi } from "@/lib/supabase/server";
 import type { Ofis } from "@/types/database";
 
 /**
