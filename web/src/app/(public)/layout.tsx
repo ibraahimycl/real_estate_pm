@@ -139,7 +139,6 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
                 <Globe className="size-4" />
                 Türkçe (TR)
               </span>
-              <span className="font-semibold text-metin">₺ TRY</span>
             </div>
           </div>
         </div>

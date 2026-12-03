@@ -478,13 +478,6 @@ export function VitrinDeneyimi({
                 </>
               )}
             </button>
-
-            <Link
-              href="/hesabim/taleplerim/yeni"
-              className="hidden sm:inline-flex h-10 items-center rounded-lg bg-marka-600 px-4 text-[13px] font-bold text-white hover:bg-marka-700 transition-colors"
-            >
-              Aramayı kaydet
-            </Link>
           </div>
         </div>
       </div>

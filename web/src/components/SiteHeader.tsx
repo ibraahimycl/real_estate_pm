@@ -11,8 +11,6 @@ import {
   FileLock2,
   Heart,
   HelpCircle,
-  Home,
-  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -50,7 +48,6 @@ export function SiteHeader({
 
   const islem = searchParams.get("islem");
   const urlSorgu = searchParams.get("q") ?? "";
-  const anaSayfa = pathname === "/";
 
   useEffect(() => {
     function disTikla(e: MouseEvent) {
@@ -76,8 +73,6 @@ export function SiteHeader({
     ? `${profil.ad.charAt(0)}${profil.soyad.charAt(0)}`.toUpperCase()
     : "";
 
-  const satilikAktif = anaSayfa && islem === "satilik";
-  const kiralikAktif = anaSayfa && islem === "kiralik";
   const ilanVerAktif = pathname.startsWith("/hesabim/ilanlarim");
   const aiAktif = pathname === "/ai-danisman";
 
@@ -86,54 +81,9 @@ export function SiteHeader({
   return (
     <header className="sticky top-0 z-40 border-b border-cizgi bg-white/95 backdrop-blur-md yazdirma-gizle">
       <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:gap-4 lg:px-10">
-        {/* SOL: Wemax Emlak Logosu + Hızlı Satılık / Kiralık Seçici */}
+        {/* SOL: Wemax Emlak Logosu */}
         <div className="flex shrink-0 items-center gap-3.5">
           <Marka boyut="md" unvan={unvan} />
-
-          <span
-            aria-hidden
-            className="hidden xl:block h-6 w-px bg-[#e4e8ef]"
-          />
-
-          <nav
-            aria-label="İşlem türü"
-            className="hidden xl:inline-flex items-center rounded-full border border-[#e3e7ee] bg-[#f5f7fa] p-1"
-          >
-            <Link
-              href={
-                urlSorgu
-                  ? `/?islem=satilik&q=${encodeURIComponent(urlSorgu)}#ilan-sonuclari`
-                  : "/?islem=satilik#ilan-sonuclari"
-              }
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold transition-all ${
-                satilikAktif
-                  ? "bg-white text-marka-600 shadow-[0_1px_3px_rgba(0,0,0,0.10)] ring-1 ring-black/5"
-                  : "text-metin hover:bg-white/75 hover:text-marka-600"
-              }`}
-            >
-              <Home
-                className={`size-3.5 ${satilikAktif ? "text-marka-600" : "text-metin-silik"}`}
-              />
-              <span>Satılık</span>
-            </Link>
-            <Link
-              href={
-                urlSorgu
-                  ? `/?islem=kiralik&q=${encodeURIComponent(urlSorgu)}#ilan-sonuclari`
-                  : "/?islem=kiralik#ilan-sonuclari"
-              }
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold transition-all ${
-                kiralikAktif
-                  ? "bg-white text-marka-600 shadow-[0_1px_3px_rgba(0,0,0,0.10)] ring-1 ring-black/5"
-                  : "text-metin hover:bg-white/75 hover:text-marka-600"
-              }`}
-            >
-              <KeyRound
-                className={`size-3.5 ${kiralikAktif ? "text-marka-600" : "text-metin-silik"}`}
-              />
-              <span>Kiralık</span>
-            </Link>
-          </nav>
         </div>
 
         {/* ORTA: Merkezî Akıllı Arama Çubuğu (Desktop & Tablet) */}
