@@ -103,21 +103,26 @@ export function IlSecici({
       </button>
 
       {acik && (
-        <div className={`absolute left-0 top-[calc(100%+0.5rem)] z-50 overflow-hidden rounded-xl border border-cizgi bg-yuzey shadow-xl ${menuSinifi}`}>
-          <div className="flex items-center gap-2 border-b border-cizgi px-3 py-2">
-            <Search className="size-3.5 shrink-0 text-metin-silik" aria-hidden />
-            <input
-              ref={aramaRef}
-              value={sorgu}
-              onChange={(e) => setSorgu(e.target.value)}
-              placeholder="İl ara…"
-              aria-label="İl ara"
-              className="w-full bg-transparent text-[13px] text-metin outline-none placeholder:text-metin-silik"
-            />
+        <div className={`absolute left-0 top-[calc(100%+0.625rem)] z-50 overflow-hidden rounded-2xl border border-cizgi-koyu bg-yuzey shadow-[0_12px_40px_rgba(0,0,0,0.18)] ${menuSinifi}`}>
+          <div className="border-b border-cizgi p-2">
+            <div className="flex items-center gap-2 rounded-xl bg-yuzey-alt px-2.5 py-1.5">
+              <Search
+                className="size-3.5 shrink-0 text-metin-silik"
+                aria-hidden
+              />
+              <input
+                ref={aramaRef}
+                value={sorgu}
+                onChange={(e) => setSorgu(e.target.value)}
+                placeholder="İl ara…"
+                aria-label="İl ara"
+                className="w-full bg-transparent text-[13px] text-metin outline-none! focus:outline-none! placeholder:text-metin-silik"
+              />
+            </div>
           </div>
 
           {/* Sabit yükseklik: liste kendi içinde kayar, sayfayı itmez. */}
-          <ul role="listbox" className="max-h-56 overflow-y-auto py-1">
+          <ul role="listbox" className="max-h-60 overflow-y-auto overscroll-contain py-1">
             {!sorgu.trim() && (
               <li>
                 <button
@@ -125,7 +130,11 @@ export function IlSecici({
                   role="option"
                   aria-selected={deger === ""}
                   onClick={() => sec("")}
-                  className="flex w-full items-center justify-between px-3 py-1.5 text-left text-[13px] text-metin hover:bg-yuzey-alt cursor-pointer"
+                  className={`flex w-full items-center justify-between px-3 py-2 text-left text-[13px] transition-colors cursor-pointer ${
+                    deger === ""
+                      ? "bg-marka-50 font-semibold text-marka-700"
+                      : "text-metin hover:bg-yuzey-alt"
+                  }`}
                 >
                   {tumuEtiketi}
                   {deger === "" && <Check className="size-3.5 text-marka-600" />}
@@ -140,7 +149,11 @@ export function IlSecici({
                   role="option"
                   aria-selected={deger === il}
                   onClick={() => sec(il)}
-                  className="flex w-full items-center justify-between px-3 py-1.5 text-left text-[13px] text-metin hover:bg-yuzey-alt cursor-pointer"
+                  className={`flex w-full items-center justify-between px-3 py-2 text-left text-[13px] transition-colors cursor-pointer ${
+                    deger === il
+                      ? "bg-marka-50 font-semibold text-marka-700"
+                      : "text-metin hover:bg-yuzey-alt"
+                  }`}
                 >
                   {il}
                   {deger === il && <Check className="size-3.5 text-marka-600" />}

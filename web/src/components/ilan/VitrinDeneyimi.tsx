@@ -246,22 +246,23 @@ export function VitrinDeneyimi({
     <div>
       {/* 1. ZILLOW FULL-BLEED ARCHITECTURAL HERO + AIRBNB FLOATING SEARCH PILL */}
       {!aramaYapildi && (
-        <section className="relative overflow-hidden bg-metin">
-          <div className="relative flex min-h-[480px] sm:h-[470px] w-full items-center py-10 sm:py-0">
-            <Image
-              src={HERO_FOTOGRAF}
-              alt="Modern mimari konut dış görünümü"
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center"
-              unoptimized
-            />
-            {/* Zillow tarzı sol okunaklılık gradyanı */}
-            <div
-              aria-hidden
-              className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/45 to-black/15"
-            />
+        // overflow-hidden kullanılmıyor: il seçicinin açılır listesi bölümün
+        // alt kenarından taşıyor ve kırpılmaması gerekiyor.
+        <section className="relative bg-metin">
+          <div className="relative flex min-h-[460px] sm:min-h-[440px] w-full items-start pt-10 pb-14 sm:pt-12 sm:pb-16">
+            <div aria-hidden className="absolute inset-0 overflow-hidden">
+              <Image
+                src={HERO_FOTOGRAF}
+                alt=""
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-center"
+                unoptimized
+              />
+              {/* Zillow tarzı sol okunaklılık gradyanı */}
+              <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/45 to-black/15" />
+            </div>
 
             <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
               <div className="max-w-[860px]">
