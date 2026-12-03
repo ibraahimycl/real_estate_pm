@@ -105,18 +105,27 @@ export function SohbetPaneli({
 
       /** Gelen parçayı son baloncuğa ekler; ilk parçada baloncuğu açar. */
       const parcaEkle = (parca: string) => {
-        setMesajlar((o) => {
-          if (!balonAcildi) return [...o, { rol: "assistant", icerik: parca }];
-          const kopya = [...o];
-          const son = kopya[kopya.length - 1];
-          kopya[kopya.length - 1] = { ...son, icerik: son.icerik + parca };
-          return kopya;
-        });
-        if (!balonAcildi) {
+        // Kararı çağrı anında sabitle: setMesajlar'a verilen fonksiyon
+        // DAHA SONRA çalışır, o yüzden içeride balonAcildi okunursa
+        // güncellenmiş değeri görür ve ilk parça kullanıcının
+        // baloncuğuna eklenir.
+        const ilkParca = !balonAcildi;
+        if (ilkParca) {
           balonAcildi = true;
           // İlk harf göründüğü anda "yazıyor" göstergesi kalkar.
           setBekliyor(false);
         }
+
+        setMesajlar((o) => {
+          const son = o[o.length - 1];
+          // Ek güvenlik: hiçbir koşulda kullanıcı baloncuğuna yazılmaz.
+          if (ilkParca || !son || son.rol !== "assistant") {
+            return [...o, { rol: "assistant", icerik: parca }];
+          }
+          const kopya = [...o];
+          kopya[kopya.length - 1] = { ...son, icerik: son.icerik + parca };
+          return kopya;
+        });
       };
 
       // Satır satır NDJSON çözümlemesi; son satır yarım kalabilir.
