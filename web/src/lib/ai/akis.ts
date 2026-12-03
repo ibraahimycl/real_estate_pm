@@ -2,7 +2,8 @@ import "server-only";
 
 import type OpenAI from "openai";
 import { aiIstemcisi, aiModeli } from "./openai";
-import { danismanTalimati } from "./prompts";
+import { danismanTalimati, type OturumBilgisi } from "./prompts";
+import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { isyeriGetir } from "@/modules/isyeri/queries";
 import {
   ARAC_TANIMLARI,
@@ -75,10 +76,31 @@ export async function* gorusmeAkisi(
 
   const ofis = await isyeriGetir();
   const unvan = ofis?.unvan?.trim() || "Emlak Ofisi";
-  const iletisimVar = iletisimPaylasildiMi(gecmis);
+
+  // Giriş yapmış kullanıcıyı danışmana tanıt: adını ve kayıtlı telefonunu
+  // tekrar sormasın, mevcut numarayı teyit etsin.
+  let oturum: OturumBilgisi = null;
+  if (profilId) {
+    const supabase = await sunucuIstemcisi();
+    const { data } = await supabase
+      .from("profiller")
+      .select("ad, soyad, cep_telefon")
+      .eq("id", profilId)
+      .maybeSingle();
+    if (data) {
+      oturum = {
+        adSoyad: `${data.ad} ${data.soyad}`.trim(),
+        telefon: data.cep_telefon,
+      };
+    }
+  }
+
+  // Giriş yapmamış kullanıcıda iletişim bilgisi sorulmaz; bildirim
+  // gönderilemeyeceği için kayıt da teklif edilmez.
+  const iletisimVar = Boolean(oturum) || iletisimPaylasildiMi(gecmis);
 
   const mesajlar: OpenAI.Chat.ChatCompletionMessageParam[] = [
-    { role: "system", content: danismanTalimati(unvan) },
+    { role: "system", content: danismanTalimati(unvan, oturum) },
     ...gecmis.map((m) => ({
       role: m.rol === "user" ? ("user" as const) : ("assistant" as const),
       content: m.icerik,
@@ -169,7 +191,7 @@ export async function* gorusmeAkisi(
             cagrilar.length === 1 &&
             kisaDevreUygun(arama)
           ) {
-            const yanit = bosSonucYaniti(arama, iletisimVar);
+            const yanit = bosSonucYaniti(arama, iletisimVar, oturum);
             yield { tip: "parca", metin: yanit };
             yield {
               tip: "son",

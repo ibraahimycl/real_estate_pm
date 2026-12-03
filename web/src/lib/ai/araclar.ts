@@ -180,6 +180,20 @@ export async function talepKaydet(
   gorusmeId: string,
   profilId: string | null,
 ): Promise<{ basarili: boolean; mesaj: string; talepId?: string }> {
+  // Giriş yapmamış kişiye bildirim gönderilemez: mesajlar profil kimliğiyle
+  // teslim edilir, telefonla değil. Böyle bir talep kaydedilirse hiçbir yere
+  // ulaşmayan mesajlar üretilir. Bu yüzden kayıt reddedilir ve modele ne
+  // söylemesi gerektiği bildirilir.
+  if (!profilId) {
+    return {
+      basarili: false,
+      mesaj:
+        "Kayıt yapılamadı: arayanın sistemde hesabı yok. Bildirim yalnızca " +
+        "üyelere gönderilebiliyor. Arayana üye olmasını öner; üye olup giriş " +
+        "yaptığında kriterlerine uyan ilan düştüğünde bildirim alacağını söyle.",
+    };
+  }
+
   const telefon = (args.telefon ?? "").replace(/\D/g, "");
   if (!/^[0-9]{10,11}$/.test(telefon)) {
     return {

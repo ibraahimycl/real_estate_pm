@@ -82,17 +82,29 @@ export function kisaDevreUygun(args: IlanAramaArgumanlari): boolean {
 
 /**
  * Arama sonuçsuz kaldığında gösterilecek yanıt.
- * @param iletisimVar Müşteri telefonunu zaten paylaştıysa tekrar sorulmaz.
+ *
+ * Kapanış cümlesi arayanın durumuna göre değişir:
+ *  - Giriş yapmış: adıyla hitap edilir, kayıtlı numarası teyit edilir.
+ *  - Telefonunu konuşmada paylaşmış: doğrudan kayıt teklif edilir.
+ *  - Giriş yapmamış: bildirim gönderilemeyeceği için üyelik önerilir.
  */
 export function bosSonucYaniti(
   args: IlanAramaArgumanlari,
   iletisimVar: boolean,
+  oturum?: { adSoyad: string; telefon: string } | null,
 ): string {
-  const kapanis = iletisimVar
-    ? "İsterseniz bu kriterleri kaydedeyim; uygun bir ilan düştüğünde size haber verelim. Kaydedeyim mi?"
-    : "İsterseniz adınızı ve telefonunuzu alıp kriterlerinizi kaydedeyim; uygun bir ilan düştüğünde ilk siz haberdar olun. Kaydedeyim mi?";
+  const bulunmuyor = `Şu anda ${butceOnEki(args)}${arananOzeti(args)} portföyümüzde bulunmuyor.`;
 
-  return `Şu anda ${butceOnEki(args)}${arananOzeti(args)} portföyümüzde bulunmuyor. ${kapanis}`;
+  if (oturum) {
+    const ad = oturum.adSoyad.split(" ")[0];
+    return `${ad}, ${bulunmuyor.charAt(0).toLocaleLowerCase("tr")}${bulunmuyor.slice(1)} Uygun bir ilan düştüğünde ${oturum.telefon} numarasından size haber verelim mi?`;
+  }
+
+  if (iletisimVar) {
+    return `${bulunmuyor} İsterseniz bu kriterleri kaydedeyim; uygun bir ilan düştüğünde size haber verelim. Kaydedeyim mi?`;
+  }
+
+  return `${bulunmuyor} Aradığınız kriterlerde bir ilan düştüğünde size haber verebilmem için üyelik gerekiyor; hesap oluşturup giriş yaparsanız uygun ilan girildiği anda size bildirim gönderirim.`;
 }
 
 /**

@@ -58,10 +58,15 @@ export function SohbetPaneli({
   const [hata, setHata] = useState<string | null>(null);
   const [gorusmeId, setGorusmeId] = useState<string | null>(null);
   const [talepKaydedildi, setTalepKaydedildi] = useState(false);
-  const sonRef = useRef<HTMLDivElement>(null);
+  const listeRef = useRef<HTMLDivElement>(null);
 
+  // Yalnızca mesaj kutusunu kaydır. scrollIntoView en yakın kaydırılabilir
+  // atayı arayıp sayfanın kendisini de kaydırdığı için, mesaj gönderince
+  // ekran yukarı zıplıyordu.
   useEffect(() => {
-    sonRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const liste = listeRef.current;
+    if (!liste) return;
+    liste.scrollTo({ top: liste.scrollHeight, behavior: "smooth" });
   }, [mesajlar, bekliyor]);
 
   async function gonder(metin: string) {
@@ -194,7 +199,10 @@ export function SohbetPaneli({
       </div>
 
       {/* Mesaj Alanı */}
-      <div className="flex-1 space-y-3.5 overflow-y-auto px-5 py-5">
+      <div
+        ref={listeRef}
+        className="flex-1 space-y-3.5 overflow-y-auto px-5 py-5"
+      >
         {mesajlar.map((m, i) => (
           <div
             key={i}
@@ -254,7 +262,6 @@ export function SohbetPaneli({
           </div>
         )}
 
-        <div ref={sonRef} />
       </div>
 
       {/* Mesaj Giriş Çubuğu */}
