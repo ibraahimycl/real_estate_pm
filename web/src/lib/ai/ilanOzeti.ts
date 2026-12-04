@@ -91,7 +91,10 @@ async function geminiIleOzetle(ilan: IlanPublic): Promise<string | null> {
 
   try {
     const res = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      // gemini-3.8-flash bu istemde 60 sn zaman aşımına uğruyordu; özet hiç
+      // görünmeden kural tabanlı yedeğe düşüyordu. flash-lite aynı işi
+      // ~1 saniyede yapıyor.
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",
       {
         method: "POST",
         headers: {
