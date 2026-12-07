@@ -69,6 +69,12 @@ export function SiteHeader({
     };
   }, []);
 
+  // Emlakçı kendi girdiği ilanı onaylamak zorunda kalmasın: panelden
+  // girilen ilan doğrudan yayına girer, müşteri ise talep formuna gider.
+  const ilanVerYolu = profil?.yonetici
+    ? "/panel/emlaklar/yeni"
+    : "/hesabim/ilanlarim/yeni";
+
   const basHarfler = profil
     ? `${profil.ad.charAt(0)}${profil.soyad.charAt(0)}`.toUpperCase()
     : "";
@@ -128,7 +134,7 @@ export function SiteHeader({
 
           {/* İlan Ver */}
           <Link
-            href="/hesabim/ilanlarim/yeni"
+            href={ilanVerYolu}
             className={`hidden lg:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13.5px] font-semibold transition-all ${
               ilanVerAktif
                 ? "border-metin bg-metin text-white shadow-xs"
@@ -259,7 +265,7 @@ export function SiteHeader({
                         Vergi &amp; Finansal Araçlar
                       </MenuLink>
                       <MenuLink
-                        href="/hesabim/ilanlarim/yeni"
+                        href={ilanVerYolu}
                         onClick={() => setMenuAcik(false)}
                         ikon={<PlusCircle className="size-4" />}
                       >
@@ -363,7 +369,7 @@ export function SiteHeader({
                         Vergi &amp; Finansal Araçlar
                       </MenuLink>
                       <MenuLink
-                        href="/hesabim/ilanlarim/yeni"
+                        href={ilanVerYolu}
                         onClick={() => setMenuAcik(false)}
                       >
                         Mülkünü ilan ver

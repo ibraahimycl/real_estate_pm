@@ -26,6 +26,41 @@ export type EslesmeSonucu = {
   gerekceler: string[];
 };
 
+/**
+ * Talepteki konum adını ilanın ilçesi VEYA mahallesi ile karşılaştırır.
+ *
+ * `talepler` tablosunda ayrı bir mahalle alanı yok: müşteri "Demetevler'de
+ * 2+1 arıyorum" dediğinde AI bunu `ilce` alanına yazar. Oysa ilanda Demetevler
+ * `mahalle`, ilçe ise Yenimahalle'dir. Sadece ilce↔ilce bakılırsa bu talep
+ * hiçbir zaman eşleşmez. Arama aracındaki konum toleransının (bkz. araclar.ts
+ * `konumTerimi`) eşleştirme tarafındaki karşılığı.
+ *
+ * Karşılaştırma harf dışı karakterlerden arındırılır ("Demetevler Mah." =
+ * "demetevler") ve iki yönlü kapsama kabul edilir.
+ */
+function konumTutuyor(talepKonum: string, emlak: Emlak): boolean {
+  // "Demetevler Mah." → "demetevler". Son ek olarak geçen mahalle sözcüğü
+  // atılır; "Yenimahalle" gibi bitişik adlar bozulmasın diye sözcük sonuna
+  // bağlıdır.
+  const sadelestir = (d: string | null) =>
+    (d ?? "")
+      .toLocaleLowerCase("tr")
+      .replace(/\s+(mah\.?|mahallesi)$/, "")
+      .replace(/[^a-zçğıöşü]/g, "");
+
+  const aranan = sadelestir(talepKonum);
+  if (!aranan) return true;
+
+  // Kapsama yalnızca yeterince uzun adlarda kabul edilir; üç harflik bir
+  // parça çok sayıda ilçeye rastgele tutar.
+  const tutar = (alan: string) =>
+    alan === aranan ||
+    (aranan.length >= 5 && alan.includes(aranan)) ||
+    (alan.length >= 5 && aranan.includes(alan));
+
+  return [emlak.ilce, emlak.mahalle].map(sadelestir).filter(Boolean).some(tutar);
+}
+
 /** Bir talep ile bir ilanın uyumunu değerlendirir. */
 export function talebiDegerlendir(
   talep: Talep,
@@ -39,7 +74,7 @@ export function talebiDegerlendir(
   if (talep.islem_turu !== emlak.islem_turu) return bos();
   if (talep.emlak_turu && talep.emlak_turu !== emlak.emlak_turu) return bos();
   if (talep.il && !esitMi(talep.il, emlak.il)) return bos();
-  if (talep.ilce && !esitMi(talep.ilce, emlak.ilce)) return bos();
+  if (talep.ilce && !konumTutuyor(talep.ilce, emlak)) return bos();
   if (talep.max_fiyat !== null && Number(emlak.fiyat) > Number(talep.max_fiyat))
     return bos();
   if (talep.min_fiyat !== null && Number(emlak.fiyat) < Number(talep.min_fiyat))
@@ -66,7 +101,9 @@ export function talebiDegerlendir(
   if (talep.ilce) {
     kriter++;
     tutan++;
-    gerekceler.push(`Konum: ${emlak.ilce}`);
+    gerekceler.push(
+      `Konum: ${emlak.mahalle ? `${emlak.mahalle}, ${emlak.ilce}` : emlak.ilce}`,
+    );
   } else if (talep.il) {
     kriter++;
     tutan++;

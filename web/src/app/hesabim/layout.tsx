@@ -23,6 +23,12 @@ export default async function HesabimLayout({
   const profil = await gerektirGiris();
   const supabase = await sunucuIstemcisi();
 
+  // Emlakçı kendi girdiği ilanı onaylamak zorunda kalmasın: panelden girilen
+  // ilan doğrudan yayına girer, müşterinin ilanını ise danışman onaylar.
+  const ilanVerYolu = emlakciMi(profil)
+    ? "/panel/emlaklar/yeni"
+    : "/hesabim/ilanlarim/yeni";
+
   const [
     { data: sahipIlanlari },
     { count: okunmamis },
@@ -90,7 +96,7 @@ export default async function HesabimLayout({
     {
       baslik: "Mülklerim",
       ogeler: [
-        { yol: "/hesabim/ilanlarim/yeni", etiket: "Yeni İlan Oluştur" },
+        { yol: ilanVerYolu, etiket: "Yeni İlan Oluştur" },
         {
           yol: "/hesabim/ilanlarim",
           etiket: "İlanlarım",

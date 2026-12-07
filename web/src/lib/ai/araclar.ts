@@ -239,6 +239,18 @@ export async function talepKaydet(
     return { basarili: false, mesaj: "Ad soyad eksik. Müşteriden adını iste." };
   }
 
+  // Konumsuz talep "ülkenin her yerinde olur" demektir: aynı oda ve bütçedeki
+  // her ilan %100 eşleşir, müşteriye alakasız bildirim gider. En az bir konum
+  // bilgisi şart.
+  if (!args.il?.trim() && !args.ilce?.trim()) {
+    return {
+      basarili: false,
+      mesaj:
+        "Konum bilgisi eksik. Müşteriden hangi il, ilçe veya mahallede " +
+        "aradığını sor; konum olmadan kayıt yapılamıyor.",
+    };
+  }
+
   const admin = yoneticiIstemcisi();
   const { data, error } = await admin
     .from("talepler")

@@ -10,7 +10,7 @@ import {
   PlusCircle,
   Sparkles,
 } from "lucide-react";
-import { gerektirGiris } from "@/lib/auth";
+import { gerektirGiris, emlakciMi } from "@/lib/auth";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { Kart, KartGovde } from "@/components/ui/Kart";
 import { SayfaBasligi } from "@/components/panel/SayfaBasligi";
@@ -21,6 +21,12 @@ export const metadata: Metadata = { title: "Hesabım" };
 
 export default async function HesabimSayfasi() {
   const profil = await gerektirGiris();
+  // Emlakçı kendi girdiği ilanı onaylamak zorunda kalmasın: panelden girilen
+  // ilan doğrudan yayına girer, müşterinin ilanını ise danışman onaylar.
+  const ilanVerYolu = emlakciMi(profil)
+    ? "/panel/emlaklar/yeni"
+    : "/hesabim/ilanlarim/yeni";
+
   const supabase = await sunucuIstemcisi();
 
   const [
@@ -173,7 +179,7 @@ export default async function HesabimSayfasi() {
               )}
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
-              <BagButon href="/hesabim/ilanlarim/yeni">
+              <BagButon href={ilanVerYolu}>
                 <PlusCircle className="size-4" />
                 Yeni İlan Oluştur
               </BagButon>

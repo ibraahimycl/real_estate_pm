@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Check, CheckCheck } from "lucide-react";
-import { gerektirGiris } from "@/lib/auth";
+import { gerektirGiris, emlakciMi } from "@/lib/auth";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { ilanEtkilesimi } from "@/modules/emlak/queries";
 import {
@@ -35,6 +35,12 @@ export default async function IlanlarimSayfasi({
   searchParams,
 }: PageProps<"/hesabim/ilanlarim">) {
   const profil = await gerektirGiris("/hesabim/ilanlarim");
+  // Emlakçı kendi girdiği ilanı onaylamak zorunda kalmasın: panelden girilen
+  // ilan doğrudan yayına girer, müşterinin ilanını ise danışman onaylar.
+  const ilanVerYolu = emlakciMi(profil)
+    ? "/panel/emlaklar/yeni"
+    : "/hesabim/ilanlarim/yeni";
+
   const sp = await searchParams;
   const supabase = await sunucuIstemcisi();
 
@@ -82,7 +88,7 @@ export default async function IlanlarimSayfasi({
               </Buton>
             </form>
           )}
-          <BagButon href="/hesabim/ilanlarim/yeni">Yeni İlan Oluştur</BagButon>
+          <BagButon href={ilanVerYolu}>Yeni İlan Oluştur</BagButon>
         </div>
       </div>
 
@@ -101,7 +107,7 @@ export default async function IlanlarimSayfasi({
             baslik="Adınıza kayıtlı ilan yok"
             aciklama="Satmak veya kiralamak istediğiniz mülk için yeni ilan oluşturup emlakçı onayına gönderebilirsiniz."
             eylem={
-              <BagButon href="/hesabim/ilanlarim/yeni">
+              <BagButon href={ilanVerYolu}>
                 Yeni İlan Oluştur
               </BagButon>
             }
