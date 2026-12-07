@@ -192,6 +192,23 @@ export async function* gorusmeAkisi(
             kisaDevreUygun(arama)
           ) {
             const yanit = bosSonucYaniti(arama, iletisimVar, oturum);
+
+            // Aynı cümleyi daha önce kurduysak kısa devreyi atla: kullanıcı
+            // büyük ihtimalle bizi düzeltiyor ya da ekliyor, birebir aynı
+            // yanıtı tekrarlamak bozuk görünür. Cevabı model kursun.
+            const ayniyiSoylemisiz = gecmis.some(
+              (m) => m.rol === "assistant" && m.icerik.trim() === yanit.trim(),
+            );
+            if (ayniyiSoylemisiz) {
+              sonuc = ilanlariOzetle(ilanlar);
+              mesajlar.push({
+                role: "tool",
+                tool_call_id: cagri.id,
+                content: sonuc,
+              });
+              continue;
+            }
+
             yield { tip: "parca", metin: yanit };
             yield {
               tip: "son",

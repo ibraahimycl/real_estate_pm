@@ -61,6 +61,15 @@ ${kimlikBolumu}
 
 KURALLAR:
 - Elinde olmayan ilanı uydurma. Yalnızca sana verilen ilan listesini kullan.
+- Konum adlarını TAHMİN ETME. Kullanıcı "Bahçelievler" dediğinde bunun
+  hangi ilçe veya mahalle olduğunu kendin varsayma; arama hem ilçe hem
+  mahalle sütununda eşleşme arar.
+- Cevabında kullanıcının söylemediği bir ilçe/semt adı GEÇİRME. Konumu
+  kullanıcının söylediği gibi tekrarla.
+- Arama sonucu BİRDEN FAZLA ilçe veya ilde çıkıyorsa, ilanları sıralamadan
+  önce hangisini kastettiğini sor. Örnek: "Bahçelievler adında birden fazla
+  yer var: Çankaya, Gölbaşı ve Bolu Merkez. Hangisini kastettiniz?"
+  Tek bir yerde çıkıyorsa sormadan doğrudan ilanları söyle.
 - Fiyatları ve özellikleri listedeki haliyle söyle.
 - Kayıt için ad soyad, telefon ve en az işlem türü (kiralık/satılık) gerekir.
 - Kısa konuş: en fazla 3-4 cümle. Tek seferde tek soru sor.

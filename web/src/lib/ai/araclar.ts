@@ -100,6 +100,7 @@ export type IlanAramaArgumanlari = {
   islem_turu?: IslemTuru;
   il?: string;
   ilce?: string;
+  mahalle?: string;
   max_fiyat?: number;
   min_fiyat?: number;
   oda_sayilari?: string[];
@@ -109,6 +110,28 @@ export type IlanAramaArgumanlari = {
   esyali?: boolean;
   ilan_no?: number;
 };
+
+/**
+ * Türkçe karakter farkını yok sayan ILIKE deseni üretir.
+ *
+ * Kullanıcı "Koruturk" yazarken veri tabanında "Korutürk" yazıyor olabilir;
+ * ILIKE bu ikisini eşleştirmez. Ayrımı yalnızca Türkçe karakterlerde olan
+ * harfler tek karakter joker'ine (_) çevrilerek her iki yazım da bulunur.
+ * PostgREST söz dizimini bozacak karakterler ayrıca temizlenir.
+ */
+function turkceToleransliDesen(terim: string): string {
+  const esdeger: Record<string, string> = {
+    i: "_", "ı": "_", "İ": "_", "I": "_",
+    u: "_", "ü": "_", "U": "_", "Ü": "_",
+    o: "_", "ö": "_", "O": "_", "Ö": "_",
+    s: "_", "ş": "_", "S": "_", "Ş": "_",
+    g: "_", "ğ": "_", "G": "_", "Ğ": "_",
+    c: "_", "ç": "_", "C": "_", "Ç": "_",
+  };
+  return [...terim.replace(/[,()*%\\]/g, " ").trim()]
+    .map((h) => esdeger[h] ?? h)
+    .join("");
+}
 
 /** ilan_ara aracının gerçek uygulaması. */
 export async function ilanAra(
@@ -124,7 +147,17 @@ export async function ilanAra(
   if (args.ilan_no) sorgu = sorgu.eq("ilan_no", args.ilan_no);
   if (args.islem_turu) sorgu = sorgu.eq("islem_turu", args.islem_turu);
   if (args.il) sorgu = sorgu.ilike("il", `%${args.il}%`);
-  if (args.ilce) sorgu = sorgu.ilike("ilce", `%${args.ilce}%`);
+  // Konum terimi hangi alana yazıldığına bakılmaksızın hem ilçe hem mahalle
+  // sütununda aranır. Model, mahalle adlarını sık sık ilce alanına koyuyor
+  // (örn. "Bahçelievler" İstanbul'da bir ilçe ama Çankaya'da bir mahalle);
+  // talimatla düzeltmeye çalışmak yerine arama hoşgörülü yapıldı.
+  const konumTerimi = (terim: string) => {
+    const desen = turkceToleransliDesen(terim);
+    return `ilce.ilike.%${desen}%,mahalle.ilike.%${desen}%`;
+  };
+
+  if (args.ilce?.trim()) sorgu = sorgu.or(konumTerimi(args.ilce.trim()));
+  if (args.mahalle?.trim()) sorgu = sorgu.or(konumTerimi(args.mahalle.trim()));
   const maxFiyat = pozitif(args.max_fiyat);
   const minFiyat = pozitif(args.min_fiyat);
   const minM2 = pozitif(args.min_m2);

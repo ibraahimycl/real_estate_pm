@@ -21,7 +21,18 @@ import type { IlanAramaArgumanlari } from "./araclar";
 function arananOzeti(args: IlanAramaArgumanlari): string {
   const parcalar: string[] = [];
 
-  if (args.ilce?.trim()) parcalar.push(`${args.ilce.trim()} bölgesinde`);
+  // Mahalle verilmişse konum olarak o söylenir; kullanıcı "Fahri Korutürk
+  // mahallesi" dediğinde cevapta başka bir ilçe adı duymamalı.
+  const mahalle = args.mahalle?.trim();
+  const ilce = args.ilce?.trim();
+  // Model mahalle adını bazen ilce alanına yazdığı için ikisi aynıysa tek
+  // kez söylenir. "bölgesinde" bilinçli olarak nötr: hem ilçe hem mahalle
+  // için doğru, ayrıca Türkçe bulunma eki sorununu da çözüyor.
+  if (mahalle && ilce && mahalle.toLocaleLowerCase("tr") !== ilce.toLocaleLowerCase("tr")) {
+    parcalar.push(`${ilce} ${mahalle} bölgesinde`);
+  } else if (mahalle || ilce) {
+    parcalar.push(`${mahalle || ilce} bölgesinde`);
+  }
 
   const odalar = args.oda_sayilari?.filter((o) => /^\d+\+\d+$/.test(o)) ?? [];
   if (odalar.length === 1) parcalar.push(odalar[0]);
@@ -70,7 +81,7 @@ function butceOnEki(args: IlanAramaArgumanlari): string {
  */
 export function kisaDevreUygun(args: IlanAramaArgumanlari): boolean {
   const belirginKriterler = [
-    Boolean(args.ilce?.trim()),
+    Boolean(args.ilce?.trim() || args.mahalle?.trim()),
     Boolean(args.oda_sayilari?.length),
     Boolean(args.max_fiyat && args.max_fiyat > 0),
     Boolean(args.min_m2 && args.min_m2 > 0),
